@@ -1,11 +1,13 @@
 import DbUser from '../models/user.js'
 import DbRefreshToken from '../models/refreshToken.js';
+import DbCalendar from '../models/calendar.js'
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hash, matchHash, hashToken } from '../utils/hasher.js';
 import { generateToken } from '../utils/jwt.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import crypto from 'node:crypto'
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } from '../utils/error.js';
+import { GetHolidays } from '../services/holiday.js';
 
 const REFRESH_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const EMAIL_TOKEN_LIFETIME_MS = 10 * 60 * 60 * 1000;
@@ -175,8 +177,24 @@ export default class AuthController {
             throw new BadRequestError(ERROR_MESSAGES.EMAIL_TOKEN_ERROR);
         }
 
-        //todo: create default calendar
-        //todo: create holiday calendar
+        await DbCalendar.create([
+            {
+                title: "Calendar",
+                description: "Your default calendar.",
+                owner: user._id,
+                is_default: true,
+            },
+            {
+                title: "Holiday Calendar",
+                description: "This calendar contains holidays",
+                owner: user._id,
+                is_holiday: true,
+            },
+        ]);
+
+        //todo: get the Holiday calendar
+        // GetHolidays({user.country_code, user.year}); 
+        //create events
 
         return res.json({ message: "Account verified successfully." });
     }
