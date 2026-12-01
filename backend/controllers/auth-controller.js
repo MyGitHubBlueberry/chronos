@@ -1,15 +1,15 @@
-import DbUser from '../models/user.js';
+import DbUser from '../models/user.js'
 import DbRefreshToken from '../models/refreshToken.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hash, matchHash, hashToken } from '../utils/hasher.js';
 import { generateToken } from '../utils/jwt.js';
-import { sendAuthMail } from '../services/auth-mail.js';
+import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import crypto from 'node:crypto'
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } from '../utils/error.js';
 
 const REFRESH_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
-const EMAIL_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
-
+const EMAIL_TOKEN_LIFETIME_MS = 10 * 60 * 60 * 1000;
+const PASSWORD_REFRESH_TOKEN_LIFETIME_MS = 5 * 60 * 60 * 1000;
 
 export default class AuthController {
     static async register(req, res) {
@@ -35,7 +35,7 @@ export default class AuthController {
 
         await user.save();
 
-        await sendAuthMail(email, email_verification_token);
+        await sendMail(email, email_verification_token, EMAIL_PRESETS.emailConfirm);
 
         return res.status(201).json({
             message: "User registered. " +
@@ -75,6 +75,20 @@ export default class AuthController {
         });
     }
 
+    static async logout(req, res) {
+        await DbRefreshToken.findOneAndUpdate(
+            {
+                user: req.user.id
+            },
+            {
+                $set: {
+                    revoked: true,
+                }
+            });
+
+        res.status(204).end();
+    }
+
     static async refreshJwt(req, res) {
         const { token } = req.body;
         const tokenTable = await DbRefreshToken.findOne({ token_hash: hashToken(token) }).populate('user');
@@ -105,18 +119,33 @@ export default class AuthController {
         });
     }
 
-    static async requestPasswordResetEmail(req, res) { }
+    static async requestPasswordResetEmail(req, res) {
+        const token = generateRandomToken();
+        const user = await DbUser.findOneAndUpdate(
+            { email: req.body.email },
+            {
+                $set: {
+                    password_reset_token: hashToken(token),
+                    password_reset_token_expires: new Date(Date.now() + PASSWORD_REFRESH_TOKEN_LIFETIME_MS),
+                }
+            },
+        );
+        if (user) await sendMail(user.email, token, EMAIL_PRESETS.passwordReset);
+        return res.status(202).json({ message: 'If eligible, the account will receive a password reset email.' });
+    }
 
     static async requestEmailVerification(req, res) {
         const token = generateRandomToken();
         const user = await DbUser.findOneAndUpdate(
             { email: req.body.email, is_email_confirmed: false },
-            { $set: {
-                email_verification_token: hashToken(token),
-                email_verification_token_expires: new Date(Date.now() + EMAIL_TOKEN_LIFETIME_MS),
-            } },
+            {
+                $set: {
+                    email_verification_token: hashToken(token),
+                    email_verification_token_expires: new Date(Date.now() + EMAIL_TOKEN_LIFETIME_MS),
+                }
+            },
         );
-        if (user) await sendAuthMail(user.email, token);
+        if (user) await sendMail(user.email, token, EMAIL_PRESETS.confirmEmail);
         return res.status(202).json({ message: 'If eligible, the account will receive a verification email.' });
     }
 
@@ -133,16 +162,21 @@ export default class AuthController {
                 email_verification_token_expires: { $gt: new Date() },
                 is_email_confirmed: false,
             },
-            { $set: {
-                is_email_confirmed: true,
-                email_verification_token: null,
-                email_verification_token_expires: null,
-            } },
+            {
+                $set: {
+                    is_email_confirmed: true,
+                    email_verification_token: null,
+                    email_verification_token_expires: null,
+                }
+            },
         );
 
         if (!user) {
             throw new BadRequestError(ERROR_MESSAGES.EMAIL_TOKEN_ERROR);
         }
+
+        //todo: create default calendar
+        //todo: create holiday calendar
 
         return res.json({ message: "Account verified successfully." });
     }
@@ -151,7 +185,10 @@ export default class AuthController {
         const { confirm_token } = req.params;
         const { new_password } = req.body;
 
-        const user = await DbUser.findOne({ password_reset_token: confirm_token });
+        const user = await DbUser.findOne({
+            password_reset_token: hashToken(confirm_token),
+            password_reset_token_expires: { $gt: Date.now() },
+        });
 
         if (!user) {
             throw new BadRequestError(ERROR_MESSAGES.RESET_TOKEN_ERROR);

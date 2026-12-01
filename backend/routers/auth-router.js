@@ -12,6 +12,9 @@ router.post("/register",
 router.post("/login",
     validate(loginSchema),
     auth.login);
+router.post("/logout",
+    authenticateToken,
+    auth.logout);
 router.post("/refresh-jwt",
     validate(jwtRefreshSchema),
     auth.refreshJwt);
@@ -20,13 +23,12 @@ router.post("/resend-email-verification",
     validate(emailSchema),
     auth.requestEmailVerification);
 router.post("/resend-password-reset-verification",
-    authenticateToken,
     validate(emailSchema),
     auth.requestPasswordResetEmail);
 
 router.post("/confirm-email/:confirm_token",
     auth.confirmEmail);
-router.post("/password-reset/:confirm_token",
+router.post("/reset-password/:confirm_token",
     validate(passwordResetSchema),
     auth.confirmPasswordReset);
 
