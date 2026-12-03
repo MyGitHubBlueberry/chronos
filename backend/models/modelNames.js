@@ -6,7 +6,7 @@ const ModelNames = Object.freeze({
     Invitation: 'Invitation',
     EventModification: 'EventModification',
     RefreshToken: 'RefreshToken',
-    HolidayCashe: 'HolidayCashe',
+    HolidayCache: 'HolidayCache',
 });
 
 export default ModelNames;

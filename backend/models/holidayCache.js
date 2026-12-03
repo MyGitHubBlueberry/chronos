@@ -15,4 +15,4 @@ const holidayCacheSchema = new Schema({
 
 holidayCacheSchema.index({ country_code: 1, year: 1 }, { unique: true });
 
-export default mongoose.model(ModelNames.HolidayCashe, holidayCacheSchema);
+export default mongoose.model(ModelNames.HolidayCache, holidayCacheSchema);

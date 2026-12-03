@@ -7,7 +7,8 @@ import { generateToken } from '../utils/jwt.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import crypto from 'node:crypto'
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } from '../utils/error.js';
-import { GetHolidays } from '../services/holiday.js';
+import getHolidays from '../services/holiday.js';
+import { Arrangement } from '../models/event.js';
 
 const REFRESH_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const EMAIL_TOKEN_LIFETIME_MS = 10 * 60 * 60 * 1000;
@@ -177,24 +178,39 @@ export default class AuthController {
             throw new BadRequestError(ERROR_MESSAGES.EMAIL_TOKEN_ERROR);
         }
 
-        await DbCalendar.create([
-            {
-                title: "Calendar",
-                description: "Your default calendar.",
-                owner: user._id,
-                is_default: true,
-            },
-            {
-                title: "Holiday Calendar",
-                description: "This calendar contains holidays",
-                owner: user._id,
-                is_holiday: true,
-            },
-        ]);
+        const [defaultCalendar, holidayCalendar]
+            = await DbCalendar.create([
+                {
+                    title: "Calendar",
+                    description: "Your default calendar.",
+                    owner: user._id,
+                    is_default: true,
+                },
+                {
+                    title: "Holiday Calendar",
+                    description: "This calendar contains holidays",
+                    owner: user._id,
+                    is_holiday: true,
+                },
+            ]);
 
-        //todo: get the Holiday calendar
-        // GetHolidays({user.country_code, user.year}); 
-        //create events
+        const holidays = await getHolidays({
+            country_code: user.country_code,
+            year: new Date().getFullYear()
+        });
+
+        //todo: maybe add category
+        if (holidays) {
+            await Arrangement.insertMany(holidays.map((holiday) => {
+                return {
+                    title: holiday.name,
+                    calendar: holidayCalendar._id,
+                    author: user._id,
+                    start_at: new Date(holiday.date),
+                    is_all_day: true,
+                }
+            }));
+        }
 
         return res.json({ message: "Account verified successfully." });
     }
