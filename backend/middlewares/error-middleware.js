@@ -13,6 +13,9 @@ export default function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     return res.status(400).json({ error: 'Malformed JSON in request body.' });
   }
+  if (err.name === 'CastError') {
+    return res.status(400).json({ error: 'Invalid identifier format.' });
+  }
 
   if (err.isOperational) {
     const response = { error: err.message };

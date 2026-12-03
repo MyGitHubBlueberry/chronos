@@ -4,6 +4,7 @@ import cors from "cors";
 import { appConfig } from "./config/app.js";
 import { connectDatabase } from "./database/connect.js";
 import authRouter from "./routers/auth-router.js";
+import calendarRouter from "./routers/calendar-router.js";
 import errorHandler from "./middlewares/error-middleware.js"
 import logger from "./utils/logger.js"
 
@@ -13,6 +14,7 @@ app.use(cors({ origin: `http://localhost:${process.env.CLIENT_PORT}` }));
 app.use(express.json());
 
 app.use('/api/auth', authRouter);
+app.use('/api/calendar', calendarRouter);
 
 app.get("/health", (req, res) => {
     res.json({ status: "ok", app: "app is OK" });

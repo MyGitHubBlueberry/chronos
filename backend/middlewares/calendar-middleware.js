@@ -1,0 +1,34 @@
+import DbCalendar from '../models/calendar.js';
+import { NotFoundError, ForbiddenError } from '../utils/error.js';
+import { ERROR_MESSAGES } from '../utils/error-messages.js';
+
+async function loadCalendar(req) {
+    const calendar = await DbCalendar.findById(req.params.id);
+    if (!calendar) throw new NotFoundError(ERROR_MESSAGES.MISSING_CALENDAR);
+    return calendar;
+}
+
+export function authorizeCalendar(permission) {
+    return async function (req, res, next) {
+        const calendar = await loadCalendar(req);
+        const isOwner = calendar.owner.equals(req.user.id);
+        const member = calendar.members.find(m => m.user.equals(req.user.id));
+
+        const allowed = isOwner || (permission ? member?.permissions[permission] : !!member);
+        if (!allowed) throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+
+        req.calendar = calendar;
+        next();
+    };
+}
+
+export function authorizeCalendarOwner() {
+    return async function (req, res, next) {
+        const calendar = await loadCalendar(req);
+        if (!calendar.owner.equals(req.user.id)) {
+            throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+        }
+        req.calendar = calendar;
+        next();
+    };
+}

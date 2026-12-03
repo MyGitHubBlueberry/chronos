@@ -1,4 +1,5 @@
 import express from 'express';
+
 import auth from '../controllers/auth-controller.js';
 import validate from   '../middlewares/validate-middleware.js';
 import authenticateToken from '../middlewares/auth-middleware.js';

@@ -4,6 +4,7 @@ const ModelNames = Object.freeze({
     Event: 'Event',
     Category: 'Category',
     Invitation: 'Invitation',
+    Invite: 'Invite',
     EventModification: 'EventModification',
     RefreshToken: 'RefreshToken',
     HolidayCache: 'HolidayCache',
