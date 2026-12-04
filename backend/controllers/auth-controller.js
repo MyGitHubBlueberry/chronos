@@ -7,7 +7,7 @@ import { generateToken } from '../utils/jwt.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import crypto from 'node:crypto'
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } from '../utils/error.js';
-import getHolidays from '../services/holiday.js';
+import { getHolidays } from '../services/holiday.js';
 import { Arrangement } from '../models/event.js';
 
 const REFRESH_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
