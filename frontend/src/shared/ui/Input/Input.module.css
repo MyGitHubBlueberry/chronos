@@ -1,0 +1,80 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-inline-size: 0;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+}
+
+.input {
+  --input-bg: var(--color-surface);
+  --input-fg: var(--color-text-primary);
+  --input-border: var(--color-border);
+
+  display: block;
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding-block: var(--spacing-sm);
+  padding-inline: var(--spacing-md);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--input-bg);
+  color: var(--input-fg);
+  font-family: var(--font-family-base);
+  font-size: max(1rem, var(--font-size-body));
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+  caret-color: var(--color-accent);
+  appearance: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .input:hover:not(:disabled, :focus, [aria-invalid="true"]) {
+    --input-border: color-mix(in oklab, var(--color-border) 60%, var(--color-text-primary));
+  }
+}
+
+.input:focus {
+  --input-border: var(--color-accent);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.input[aria-invalid="true"] {
+  --input-border: var(--color-error);
+}
+
+.input:disabled {
+  --input-bg: var(--color-border);
+  --input-fg: var(--color-text-muted);
+  --input-border: var(--color-text-muted);
+
+  cursor: not-allowed;
+  opacity: 1;
+  -webkit-text-fill-color: var(--input-fg);
+}
+
+.error {
+  color: var(--color-error);
+  font-size: var(--font-size-footnote);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+}
