@@ -10,6 +10,28 @@
   --spacing-lg: 16px;
   --spacing-xl: 24px;
   --spacing-xxl: 32px;
+
+  --font-family-base: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --line-height-base: 1.2;
+
+  --font-size-h1: 1.5rem;
+  --font-size-h2: 1.125rem;
+  --font-size-h3: 0.875rem;
+  --font-size-h4: 0.75rem;
+  --font-size-body: 0.875rem;
+  --font-size-footnote: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --font-size-h1: 3rem;
+    --font-size-h2: 2.25rem;
+    --font-size-h3: 1.5rem;
+    --font-size-h4: 1.125rem;
+    --font-size-body: 1.125rem;
+  }
 }
 
 :root {
