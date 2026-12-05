@@ -18,7 +18,7 @@ inviteSchema.index({ calendar: 1 });
 
 const Invite = mongoose.model(ModelNames.Invite, inviteSchema);
 
-const invitationSchema = new Schema({
+const directInviteSchema = new Schema({
     // set when registered
     invited_user: { type: Schema.Types.ObjectId, ref: ModelNames.User },
     // set when not registered yet
@@ -32,13 +32,13 @@ const invitationSchema = new Schema({
     expires_at: Date,
 });
 
-invitationSchema.index({ event: 1 });
+directInviteSchema.index({ event: 1 });
 
-const Invitation = Invite.discriminator(InviteTypes.Invitation, invitationSchema);
+const DirectInvite = Invite.discriminator(InviteTypes.DirectInvite, directInviteSchema);
 
 const JoinLink = Invite.discriminator(InviteTypes.JoinLink, new Schema({
     expires_at: { type: Date, required: true },
 }));
 
 export default Invite;
-export { Invitation, JoinLink };
+export { DirectInvite, JoinLink };

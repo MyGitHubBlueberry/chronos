@@ -1,35 +1,194 @@
-import DbCalendar from '../models/calendar.js';
+import { DbCalendar, DbCalendarPreferences } from '../models/calendar.js';
+import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
+import DbUser from '../models/user.js';
+import InviteTypes from '../models/inviteTypes.js';
 import { NotFoundError, ForbiddenError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
+import { hashToken, generateRandomToken } from '../utils/hasher.js';
 
 export default class CalendarController {
-    static async create(req, res) {
-        await DbCalendar.create({
-            owner: req.user.id,
-            ...req.body
-        });
-        res.status(201);
+  static async create(req, res) {
+    await DbCalendar.create({
+      owner: req.user.id,
+      ...req.body
+    });
+    res.status(201);
+  }
+
+  static async get(req, res) {
+    res.json(req.calendar);
+  }
+
+  static async getAll(req, res) {
+    const { page, limit, skip } = req.pagination;
+    const filter = {
+      $or: [
+        { owner: req.user.id },
+        { 'members.user': req.user.id },
+      ]
+    };
+
+    const [calendars, total] = await DbCalendar.findAndCount(filter, null, {
+      sort: { created_at: 1 },
+      skip,
+      limit,
+    });
+
+    res.json({
+      data: calendars,
+      page,
+      limit,
+      total,
+      total_pages: Math.ceil(total / limit),
+    });
+  }
+
+  static async update(req, res) {
+    Object.assign(req.calendar, req.body);
+    await req.calendar.save();
+    res.json(req.calendar);
+  }
+
+  static async delete(req, res) {
+    if (!req.calendar.is_delitable()) {
+      throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+    }
+    await DbCalendar.findByIdAndDelete(req.params.id);
+    res.status(204).end();
+  }
+
+  static async getMembers(req, res) {
+    const { page, limit, skip } = req.pagination;
+    const allMembers = [
+      { user: req.calendar.owner, is_owner: true },
+      ...req.calendar.members,
+    ];
+    const total = allMembers.length;
+
+    res.json({
+      data: allMembers.slice(skip, skip + limit),
+      page,
+      limit,
+      total,
+      total_pages: Math.ceil(total / limit)
+    });
+  }
+
+  static async getMember(req, res) {
+    const member = req.calendar.members.find(m => m.user.equals(req.params.member_id));
+    if (!member) {
+      if (req.calendar.owner.equals(req.params.member_id)) {
+        return res.json(req.calendar.owner);
+      }
+      throw new NotFoundError(ERROR_MESSAGES.MISSING_MEMBER);
+    }
+    return res.json(member);
+  }
+
+  static async changeMemberPermissions(req, res) {
+    const member = req.calendar.members.find(m => m.user.equals(req.params.member_id));
+    if (!member) {
+      throw new NotFoundError(ERROR_MESSAGES.MISSING_MEMBER);
+    }
+    Object.assign(member.permissions, req.body);
+    await member.save();
+    res.json(member.permissions);
+  }
+
+  static async removeMember(req, res) {
+    if (req.calendar.owner.equals(req.params.member_id)) {
+      throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
     }
 
-    static async get(req, res) {
-        res.json(req.calendar);
+    const index = req.calendar.members.findIndex(m => m.user.equals(req.params.member_id));
+    if (index === -1) {
+      throw new NotFoundError(ERROR_MESSAGES.MISSING_MEMBER);
     }
 
-    static async getAll(req, res) {
-        DbCalendar.findAndCount();//todo
+    req.calendar.members.splice(index, 1);
+    await req.calendar.save();
+    res.status(204).end();
+  }
+
+  static async archive(req, res) {
+    req.calendar.is_archived = true;
+    await req.calendar.save();
+    res.json(req.calendar);
+  }
+
+  static async unarchive(req, res) {
+    req.calendar.is_archived = false;
+    await req.calendar.save();
+    res.json(req.calendar);
+  }
+
+  static async editPreferences(req, res) {
+    const preferences = await DbCalendarPreferences.findOneAndUpdate(
+      { user: req.user.id, calendar: req.params.id },
+      { $set: req.body },
+      { new: true, upsert: true }
+    );
+    res.json(preferences);
+  }
+
+  static async invite(req, res) {
+    const token = generateRandomToken();
+    const token_hash = hashToken(token);
+
+    if (req.body.type === InviteTypes.JoinLink) {
+      const joinLink = await JoinLink.create({
+        calendar: req.calendar._id,
+        created_by: req.user.id,
+        token_hash,
+        expires_at: req.body.expires_at,
+      });
+      return res.status(201).json({ ...joinLink.toObject(), token });
     }
 
-    static async update(req, res) {
-        Object.assign(req.calendar, req.body);
-        await req.calendar.save();
-        res.json(req.calendar);
+    const { invited_email, invited_login, event } = req.body;
+    let invited_user;
+
+    if (invited_login) {
+      const user = await DbUser.findOne({ login: invited_login });
+      if (!user) throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
+      invited_user = user._id;
     }
 
-    static async delete(req, res) {
-        if (!req.calendar.is_delitable()) {
-            throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
-        }
-        await DbCalendar.findByIdAndDelete(req.params.id);
-        res.status(204).end();
+    const directInvite = await DirectInvite.create({
+      calendar: req.calendar._id,
+      created_by: req.user.id,
+      token_hash,
+      invited_user,
+      invited_email: invited_user ? undefined : invited_email,
+      event,
+    });
+
+    //todo: send invite email when invited_email is set
+    res.status(201).json({ ...directInvite.toObject(), token });
+  }
+
+  static async getInvites(req, res) {
+    const { page, limit, skip } = req.pagination;
+    const [invites, total] = await DbInvite.findAndCount({ calendar: req.params.id }, null, {
+      sort: { created_at: 1 },
+      limit,
+      skip
+    });
+
+    res.json({
+      data: invites,
+      page,
+      limit,
+      total,
+      total_pages: Math.ceil(total / limit),
+    });
+  }
+
+  static async deleteInvite(req, res) {
+    const { deletedCount } = await DbInvite.deleteOne({ _id: req.params.invite_id, calendar: req.params.id });
+    if (deletedCount === 0) {
+      throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
     }
+    res.status(204).end();
+  }
 }

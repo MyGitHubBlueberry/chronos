@@ -13,8 +13,13 @@ function hashToken(token) {
     return crypto.createHash('sha256').update(token).digest('hex');
 }
 
+function generateRandomToken() {
+    return crypto.randomBytes(32).toString('hex');
+}
+
 export {
     hash,
     matchHash,
-    hashToken
+    hashToken,
+    generateRandomToken
 };

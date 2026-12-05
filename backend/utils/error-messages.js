@@ -15,6 +15,8 @@ const ERROR_MESSAGES = Object.freeze({
     EMAIL_IN_USE: 'Email is already in use.',
     LOGIN_IN_USE: 'Login is already in use.',
     MISSING_CALENDAR: 'Calendar not found.',
+    MISSING_MEMBER: 'Member not found.',
+    MISSING_INVITE: 'Invite not found.',
 });
 
 export { ERROR_MESSAGES };

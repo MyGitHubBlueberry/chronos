@@ -3,42 +3,68 @@ import express from 'express';
 import authenticateToken from '../middlewares/auth-middleware.js';
 import calendar from '../controllers/calendar-controller.js'
 import validate from '../middlewares/validate-middleware.js';
-import { calendarCreateSchema, calendarUpdateSchema } from '../validators/calendar-validator.js';
-import { authorizeCalendar, authorizeCalendarOwner } from '../middlewares/calendar-middleware.js';
+import paginate from '../middlewares/pagination-middleware.js';
+import { either } from '../middlewares/compose-middleware.js';
+import { calendarCreateSchema, calendarUpdateSchema, memberPermissionsSchema, memberPreferencesSchema, inviteCreateSchema } from '../validators/calendar-validator.js';
+import { authorizeCalendar, authorizeCalendarOwner, authorizeSelf } from '../middlewares/calendar-middleware.js';
 
 const router = express.Router();
 
 router.use(authenticateToken);
 
 router.post("/create",
-    validate(calendarCreateSchema),
-    calendar.create);
+  validate(calendarCreateSchema),
+  calendar.create);
 router.get("/:id",
-    authorizeCalendar(), //anyone who belongs to the calendar
-    calendar.get);
+  authorizeCalendar(), //anyone who belongs to the calendar
+  calendar.get);
 router.get("/",
-    calendar.getAll);
-
+  paginate(),
+  calendar.getAll);
 router.patch("/:id",
-    authorizeCalendar('can_edit_calendar'), //todo: use permission object?
-    validate(calendarUpdateSchema),
-    calendar.update);
-
-// router.post("/:id/members") //add members
-// router.get("/:id/members") //get members
-// router.delete("/:id/members") //delete yourself
-// router.get("/:id/members/:member_id") //get member
-// router.patch("/:id/members/:member_id") //manager member permissions
-// router.delete("/:id/members/:member_id") //delete member
-//
-// router.patch("/:id/archive") //owner only
-// router.get("/:id/preferences"),
-// router.patch("/:id/preferences")"
-// router.post("/:id/invites")// create invite (targeted or join-link), can_invite_users
-// router.get("/:id/invites")
-// router.delete("/:id/invites")
+  authorizeCalendar('can_edit_calendar'), //todo: use permission object?
+  validate(calendarUpdateSchema),
+  calendar.update);
 router.delete("/:id",
-    authorizeCalendarOwner(),
-    calendar.delete);
+  authorizeCalendarOwner(),
+  calendar.delete);
+
+router.get("/:id/members",
+  authorizeCalendar(),
+  paginate(),
+  calendar.getMembers);
+router.get("/:id/members/:member_id",
+  authorizeCalendar(),
+  calendar.getMember);
+router.patch("/:id/members/:member_id",
+  authorizeCalendar('can_manage_members'),
+  validate(memberPermissionsSchema),
+  calendar.changeMemberPermissions);
+router.delete("/:id/members/:member_id",
+  either(authorizeSelf(), authorizeCalendar('can_manage_members')),
+  calendar.removeMember);
+
+router.post("/:id/archive",
+  authorizeCalendarOwner(),
+  calendar.archive);
+router.delete("/:id/archive",
+  authorizeCalendarOwner(),
+  calendar.unarchive);
+router.patch("/:id/preferences",
+  authorizeCalendar(),
+  validate(memberPreferencesSchema),
+  calendar.editPreferences);
+
+router.get("/:id/invites",
+  authorizeCalendar('can_invite_users'),
+  paginate(),
+  calendar.getInvites);
+router.post("/:id/invites",
+  authorizeCalendar('can_invite_users'),
+  validate(inviteCreateSchema),
+  calendar.invite); // create invite (targeted or join-link)
+router.delete("/:id/invites/:invite_id",
+  authorizeCalendar('can_invite_users'),
+  calendar.deleteInvite);
 
 export default router;

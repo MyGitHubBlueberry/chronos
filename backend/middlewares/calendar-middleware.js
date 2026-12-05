@@ -1,4 +1,4 @@
-import DbCalendar from '../models/calendar.js';
+import { DbCalendar } from '../models/calendar.js';
 import { NotFoundError, ForbiddenError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 
@@ -18,6 +18,16 @@ export function authorizeCalendar(permission) {
         if (!allowed) throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
 
         req.calendar = calendar;
+        next();
+    };
+}
+
+export function authorizeSelf(paramName = 'member_id') {
+    return async function (req, res, next) {
+        if (req.params[paramName] !== req.user.id) {
+            throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+        }
+        req.calendar = await loadCalendar(req);
         next();
     };
 }

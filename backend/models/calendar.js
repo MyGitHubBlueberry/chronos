@@ -63,4 +63,10 @@ calendarSchema.pre('findOneAndDelete', async function () {
     await mongoose.model(ModelNames.Invite).deleteMany({ calendar: calendar._id });
 });
 
-export default mongoose.model(ModelNames.Calendar, calendarSchema);
+const DbCalendar = mongoose.model(ModelNames.Calendar, calendarSchema);
+const DbCalendarPreferences = mongoose.model(ModelNames.CalendarPreferences, calendarPreferenceSchema);
+
+export {
+  DbCalendar,
+  DbCalendarPreferences
+};

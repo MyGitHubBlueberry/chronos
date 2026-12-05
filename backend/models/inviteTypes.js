@@ -1,5 +1,5 @@
 const InviteTypes = Object.freeze({
-    Invitation: 'Invitation',
+    DirectInvite: 'DirectInvite',
     JoinLink: 'JoinLink',
 });
 

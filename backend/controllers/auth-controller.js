@@ -1,11 +1,10 @@
 import DbUser from '../models/user.js'
 import DbRefreshToken from '../models/refreshToken.js';
-import DbCalendar from '../models/calendar.js'
+import { DbCalendar } from '../models/calendar.js'
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
-import { hash, matchHash, hashToken } from '../utils/hasher.js';
+import { hash, matchHash, hashToken, generateRandomToken } from '../utils/hasher.js';
 import { generateToken } from '../utils/jwt.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
-import crypto from 'node:crypto'
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } from '../utils/error.js';
 import { getHolidays } from '../services/holiday.js';
 import { Arrangement } from '../models/event.js';
@@ -236,8 +235,4 @@ export default class AuthController {
 
         res.json({ message: "Password updated successfully." })
     }
-}
-
-function generateRandomToken() {
-    return crypto.randomBytes(32).toString('hex');
 }

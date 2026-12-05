@@ -48,7 +48,7 @@ userSchema.pre('findOneAndDelete', async function() {
         await EventModification.deleteMany({ event: { $in: ownedEvents.map((e) => e._id) } });
         await Event.deleteMany({ calendar: { $in: ownedCalendarIds } });
         await mongoose.model(ModelNames.Category).deleteMany({ calendar: { $in: ownedCalendarIds } });
-        await mongoose.model(ModelNames.Invitation).deleteMany({ calendar: { $in: ownedCalendarIds } });
+        await mongoose.model(ModelNames.DirectInvite).deleteMany({ calendar: { $in: ownedCalendarIds } });
         await Calendar.deleteMany({ _id: { $in: ownedCalendarIds } });
     }
 
@@ -59,7 +59,7 @@ userSchema.pre('findOneAndDelete', async function() {
     await Calendar.updateMany({ 'members.user': user._id }, { $pull: { members: { user: user._id } } });
     await Event.updateMany({ attendees: user._id }, { $pull: { attendees: user._id } });
 
-    await mongoose.model(ModelNames.Invitation).deleteMany({ created_by: user._id });
+    await mongoose.model(ModelNames.DirectInvite).deleteMany({ created_by: user._id });
 });
 
 export default mongoose.model(ModelNames.User, userSchema);

@@ -3,11 +3,12 @@ const ModelNames = Object.freeze({
     Calendar: 'Calendar',
     Event: 'Event',
     Category: 'Category',
-    Invitation: 'Invitation',
+    DirectInvite: 'DirectInvite',
     Invite: 'Invite',
     EventModification: 'EventModification',
     RefreshToken: 'RefreshToken',
     HolidayCache: 'HolidayCache',
+    CalendarPreferences: 'CalendarPreferences',
 });
 
 export default ModelNames;
