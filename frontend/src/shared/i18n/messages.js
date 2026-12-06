@@ -1,0 +1,12 @@
+import app from '../../locales/en/app.json'
+import auth from '../../locales/en/auth.json'
+import brand from '../../locales/en/brand.json'
+
+/**
+* This logic is like a placeholder before i18n (internationalization) integration.
+* we probably won't have time enough for, but I tried
+* to make it as easy to integrate as possible for 
+* future development, if it'll happen.
+* @author capynq
+*/
+export const messages = { app, auth, brand }

@@ -1,0 +1,20 @@
+import { ROUTES } from '../../app/routes.constants.js'
+import ConfirmEmailPage from './pages/ConfirmEmailPage.jsx'
+import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
+import ForgotPasswordSentPage from './pages/ForgotPasswordSentPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
+import ResetPasswordSuccessPage from './pages/ResetPasswordSuccessPage.jsx'
+import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
+
+export const authRoutes = [
+  { path: ROUTES.login, Component: LoginPage },
+  { path: ROUTES.register, Component: RegisterPage },
+  { path: ROUTES.verifyEmail, Component: VerifyEmailPage },
+  { path: ROUTES.confirmEmail, Component: ConfirmEmailPage },
+  { path: ROUTES.forgotPassword, Component: ForgotPasswordPage },
+  { path: ROUTES.forgotPasswordSent, Component: ForgotPasswordSentPage },
+  { path: ROUTES.resetPassword, Component: ResetPasswordPage },
+  { path: ROUTES.resetPasswordSuccess, Component: ResetPasswordSuccessPage },
+]

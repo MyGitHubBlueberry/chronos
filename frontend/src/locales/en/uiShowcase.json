@@ -1,0 +1,27 @@
+{
+  "buttons": {
+    "primary": "Primary",
+    "default": "Default",
+    "disabled": "Disabled"
+  },
+  "inputs": {
+    "login": {
+      "label": "Login:",
+      "placeholder": "Enter your login"
+    },
+    "password": {
+      "label": "Password:",
+      "placeholder": "Enter your password",
+      "error": "Incorrect login or password"
+    },
+    "disabled": {
+      "label": "Disabled:",
+      "placeholder": "Not editable"
+    }
+  },
+  "links": {
+    "standalone": "Standalone link",
+    "forgotPrompt": "Forgot password?",
+    "reset": "Reset it."
+  }
+}
