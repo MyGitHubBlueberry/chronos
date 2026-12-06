@@ -1,5 +1,6 @@
 import Button from '../shared/ui/Button/Button.jsx'
 import Input from '../shared/ui/Input/Input.jsx'
+import Link from '../shared/ui/Link/Link.jsx'
 
 function UiShowcase() {
   return (
@@ -20,6 +21,12 @@ function UiShowcase() {
           error="Incorrect login or password"
         />
         <Input label="Disabled:" placeholder="Not editable" disabled />
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+        <Link href="#">Standalone link</Link>
+        <p className="text-footnote">
+          Forgot password? <Link href="#">Reset it.</Link>
+        </p>
       </div>
     </div>
   )

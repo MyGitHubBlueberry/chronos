@@ -39,7 +39,7 @@
 
 .primary {
   --button-bg: var(--color-accent);
-  --button-fg: white;
+  --button-fg: var(--color-on-accent);
 
   font-weight: var(--font-weight-bold);
 }

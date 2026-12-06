@@ -15,7 +15,7 @@
 .input {
   --input-bg: var(--color-surface);
   --input-fg: var(--color-text-primary);
-  --input-border: var(--color-border);
+  --input-border: var(--color-border-strong);
 
   display: block;
   inline-size: 100%;
@@ -39,13 +39,13 @@
 }
 
 .input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   opacity: 1;
 }
 
 @media (hover: hover) {
   .input:hover:not(:disabled, :focus, [aria-invalid="true"]) {
-    --input-border: color-mix(in oklab, var(--color-border) 60%, var(--color-text-primary));
+    --input-border: color-mix(in oklab, var(--color-border-strong) 60%, var(--color-text-primary));
   }
 }
 
