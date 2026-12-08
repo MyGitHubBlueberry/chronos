@@ -8,6 +8,7 @@ import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } from '../utils/error.js';
 import { getHolidays } from '../services/holiday.js';
 import { Arrangement } from '../models/event.js';
+import logger from '../utils/logger.js';
 
 const REFRESH_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const EMAIL_TOKEN_LIFETIME_MS = 10 * 60 * 60 * 1000;
@@ -37,7 +38,8 @@ export default class AuthController {
 
         await user.save();
 
-        await sendMail(email, email_verification_token, EMAIL_PRESETS.emailConfirm);
+        sendMail(email, email_verification_token, EMAIL_PRESETS.emailConfirm)
+            .catch(err => logger.error({ err }, 'Failed to send mail'));
 
         return res.status(201).json({
             message: "User registered. " +
@@ -132,7 +134,10 @@ export default class AuthController {
                 }
             },
         );
-        if (user) await sendMail(user.email, token, EMAIL_PRESETS.passwordReset);
+        if (user) {
+            sendMail(user.email, token, EMAIL_PRESETS.passwordReset)
+                .catch(err => logger.error({ err }, 'Failed to send mail'));
+        }
         return res.status(202).json({ message: 'If eligible, the account will receive a password reset email.' });
     }
 
@@ -147,7 +152,10 @@ export default class AuthController {
                 }
             },
         );
-        if (user) await sendMail(user.email, token, EMAIL_PRESETS.confirmEmail);
+        if (user) {
+            sendMail(user.email, token, EMAIL_PRESETS.confirmEmail)
+                .catch(err => logger.error({ err }, 'Failed to send mail'));
+        }
         return res.status(202).json({ message: 'If eligible, the account will receive a verification email.' });
     }
 

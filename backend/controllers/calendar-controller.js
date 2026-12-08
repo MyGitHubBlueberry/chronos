@@ -1,18 +1,21 @@
 import { DbCalendar, DbCalendarPreferences } from '../models/calendar.js';
 import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
 import DbUser from '../models/user.js';
+import DbEvent from '../models/event.js';
 import InviteTypes from '../models/inviteTypes.js';
-import { NotFoundError, ForbiddenError } from '../utils/error.js';
+import { NotFoundError, ForbiddenError, BadRequestError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken, generateRandomToken } from '../utils/hasher.js';
+import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
+import logger from '../utils/logger.js';
 
 export default class CalendarController {
   static async create(req, res) {
-    await DbCalendar.create({
+    const calendar = await DbCalendar.create({
       owner: req.user.id,
       ...req.body
     });
-    res.status(201);
+    res.status(201).json(calendar);
   }
 
   static async get(req, res) {
@@ -76,13 +79,11 @@ export default class CalendarController {
 
   static async getMember(req, res) {
     const member = req.calendar.members.find(m => m.user.equals(req.params.member_id));
-    if (!member) {
-      if (req.calendar.owner.equals(req.params.member_id)) {
-        return res.json(req.calendar.owner);
-      }
+    const isOwner = req.calendar.owner.equals(req.params.member_id);
+    if (!member && !isOwner) {
       throw new NotFoundError(ERROR_MESSAGES.MISSING_MEMBER);
     }
-    return res.json(member);
+    return res.json({ user: member, is_owner: isOwner },);
   }
 
   static async changeMemberPermissions(req, res) {
@@ -122,6 +123,19 @@ export default class CalendarController {
     res.json(req.calendar);
   }
 
+  static async getPreferences(req, res) {
+    const preferences = await DbCalendarPreferences.findOne({ user: req.user.id, calendar: req.params.id });
+
+    res.json(preferences ?? {
+      user: req.user.id,
+      calendar: req.params.id,
+      color: null,
+      is_hidden: false,
+      is_muted: false,
+      is_favorited: false,
+    });
+  }
+
   static async editPreferences(req, res) {
     const preferences = await DbCalendarPreferences.findOneAndUpdate(
       { user: req.user.id, calendar: req.params.id },
@@ -147,6 +161,12 @@ export default class CalendarController {
 
     const { invited_email, invited_login, event } = req.body;
     let invited_user;
+    let eventDoc;
+
+    if (event) {
+      eventDoc = await DbEvent.findOne({ _id: event, calendar: req.calendar._id });
+      if (!eventDoc) throw new BadRequestError("Event doesn't belong to the calendar.");
+    }
 
     if (invited_login) {
       const user = await DbUser.findOne({ login: invited_login });
@@ -154,16 +174,27 @@ export default class CalendarController {
       invited_user = user._id;
     }
 
-    const directInvite = await DirectInvite.create({
+    const filter = {
       calendar: req.calendar._id,
-      created_by: req.user.id,
-      token_hash,
-      invited_user,
-      invited_email: invited_user ? undefined : invited_email,
-      event,
-    });
+      event: event ?? null,
+      status: 'pending',
+      ...(invited_user ? { invited_user } : { invited_email }),
+    };
 
-    //todo: send invite email when invited_email is set
+    const directInvite = await DirectInvite.findOneAndUpdate(
+      filter,
+      { $set: { token_hash, created_by: req.user.id } },
+      { new: true, upsert: true },
+    );
+
+    if (invited_email) {
+      const inviter = await DbUser.findById(req.user.id);
+      sendMail(invited_email, token, eventDoc
+        ? EMAIL_PRESETS.eventInvite(inviter.display_name, eventDoc.title)
+        : EMAIL_PRESETS.calendarInvite(inviter.display_name, req.calendar.title))
+        .catch(err => logger.error({ err }, 'Failed to send invite email'));
+    }
+
     res.status(201).json({ ...directInvite.toObject(), token });
   }
 
@@ -176,7 +207,7 @@ export default class CalendarController {
     });
 
     res.json({
-      data: invites,
+      data: invites.map(i => i.getPublicFields()),
       page,
       limit,
       total,

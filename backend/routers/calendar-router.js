@@ -50,6 +50,9 @@ router.post("/:id/archive",
 router.delete("/:id/archive",
   authorizeCalendarOwner(),
   calendar.unarchive);
+router.get("/:id/preferences",
+  authorizeCalendar(),
+  calendar.getPreferences);
 router.patch("/:id/preferences",
   authorizeCalendar(),
   validate(memberPreferencesSchema),

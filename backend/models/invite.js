@@ -15,8 +15,17 @@ const inviteSchema = new Schema({
 }, { discriminatorKey: 'type' });
 
 inviteSchema.index({ calendar: 1 });
+inviteSchema.methods.getPublicFields = function() {
+  const {
+    token_hash, code_hash,
+    ...publicFields
+  } = this.toObject();
+
+  return publicFields;
+}
 
 const Invite = mongoose.model(ModelNames.Invite, inviteSchema);
+
 
 const directInviteSchema = new Schema({
     // set when registered
@@ -33,6 +42,14 @@ const directInviteSchema = new Schema({
 });
 
 directInviteSchema.index({ event: 1 });
+directInviteSchema.index(
+    { invited_user: 1, calendar: 1, event: 1 },
+    { unique: true, partialFilterExpression: { invited_user: { $exists: true }, status: 'pending' } },
+);
+directInviteSchema.index(
+    { invited_email: 1, calendar: 1, event: 1 },
+    { unique: true, partialFilterExpression: { invited_email: { $exists: true }, status: 'pending' } },
+);
 
 const DirectInvite = Invite.discriminator(InviteTypes.DirectInvite, directInviteSchema);
 

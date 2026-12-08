@@ -59,7 +59,7 @@ export async function sendMail(to, token, emailPreset) {
             text: `${emailPreset.subject}: ${emailPreset.aboutTheLink}${link.href}\n\n${ignoreNotice}`,
             html: `
                 <h3>${emailPreset.subject}</h3>
-                <p>${emailPreset.aboutTheLink}<a href="${htmlLink}">${subject}</a></p>
+                <p>${emailPreset.aboutTheLink}<a href="${htmlLink}">${emailPreset.subject}</a></p>
                 <p>${ignoreNotice}</p>`,
         });
     } catch {
