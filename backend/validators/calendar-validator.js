@@ -38,11 +38,11 @@ const memberPreferencesSchema = z.object({
 
 const directInviteCreateSchema = z.object({
   type: z.literal(InviteTypes.DirectInvite),
-  invited_email: z.string().email().optional(),
-  invited_login: z.string().optional(),
-  event: z.string().optional(),
-}).refine(data => data.invited_email || data.invited_login, {
-  message: "Either invited_email or invited_login must be provided.",
+  invited_email: z.string().trim().email().max(254).optional(),
+  invited_login: z.string().trim().min(3).max(32).optional(),
+  event: z.string().regex(/^[a-f\d]{24}$/i).optional(),
+}).refine(data => Boolean(data.invited_email) !== Boolean(data.invited_login), {
+  message: "Provide either invited_email or invited_login.",
 });
 
 const joinLinkCreateSchema = z.object({

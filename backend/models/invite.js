@@ -21,6 +21,10 @@ inviteSchema.methods.getPublicFields = function() {
     ...publicFields
   } = this.toObject();
 
+  if (publicFields.status === 'pending' && publicFields.expires_at && publicFields.expires_at <= new Date()) {
+    publicFields.status = 'expired';
+  }
+
   return publicFields;
 }
 
@@ -36,9 +40,9 @@ const directInviteSchema = new Schema({
     // invite to event only if set
     event: { type: Schema.Types.ObjectId, ref: ModelNames.Event },
 
-    status: { type: String, enum: ['pending', 'accepted', 'declined', 'expired'], default: 'pending' },
+    status: { type: String, enum: ['pending', 'accepting', 'accepted', 'declined', 'expired'], default: 'pending' },
 
-    expires_at: Date,
+    expires_at: { type: Date, default: () => new Date(Date.now() + 7 * 86400000) },
 });
 
 directInviteSchema.index({ event: 1 });
