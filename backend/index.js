@@ -5,6 +5,7 @@ import { appConfig } from "./config/app.js";
 import { connectDatabase } from "./database/connect.js";
 import authRouter from "./routers/auth-router.js";
 import calendarRouter from "./routers/calendar-router.js";
+import inviteRouter from "./routers/invite-router.js";
 import errorHandler from "./middlewares/error-middleware.js"
 import logger from "./utils/logger.js"
 
@@ -15,6 +16,7 @@ app.use(express.json());
 
 app.use('/api/auth', authRouter);
 app.use('/api/calendar', calendarRouter);
+app.use('/api/invites', inviteRouter);
 
 app.get("/health", (req, res) => {
     res.json({ status: "ok", app: "app is OK" });

@@ -3,13 +3,13 @@ const { Schema } = mongoose;
 
 import ModelNames from './modelNames.js';
 import InviteTypes from './inviteTypes.js';
+import InviteStatuses from './inviteStatuses.js';
 
 const inviteSchema = new Schema({
     calendar: { type: Schema.Types.ObjectId, ref: ModelNames.Calendar, required: true },
     created_by: { type: Schema.Types.ObjectId, ref: ModelNames.User, required: true },
 
-    token_hash: { type: String, unique: true, sparse: true }, // click-link redemption
-    code_hash: { type: String, unique: true, sparse: true },  // type-it-in redemption
+    token_hash: { type: String, unique: true, sparse: true },
 
     created_at: { type: Date, default: Date.now },
 }, { discriminatorKey: 'type' });
@@ -17,7 +17,7 @@ const inviteSchema = new Schema({
 inviteSchema.index({ calendar: 1 });
 inviteSchema.methods.getPublicFields = function() {
   const {
-    token_hash, code_hash,
+    token_hash,
     ...publicFields
   } = this.toObject();
 
@@ -36,7 +36,7 @@ const directInviteSchema = new Schema({
     // invite to event only if set
     event: { type: Schema.Types.ObjectId, ref: ModelNames.Event },
 
-    status: { type: String, enum: ['pending', 'accepted', 'declined', 'expired'], default: 'pending' },
+    status: { type: String, enum: Object.values(InviteStatuses), default: InviteStatuses.Pending },
 
     expires_at: Date,
 });
@@ -44,11 +44,11 @@ const directInviteSchema = new Schema({
 directInviteSchema.index({ event: 1 });
 directInviteSchema.index(
     { invited_user: 1, calendar: 1, event: 1 },
-    { unique: true, partialFilterExpression: { invited_user: { $exists: true }, status: 'pending' } },
+    { unique: true, partialFilterExpression: { invited_user: { $exists: true }, status: InviteStatuses.Pending } },
 );
 directInviteSchema.index(
     { invited_email: 1, calendar: 1, event: 1 },
-    { unique: true, partialFilterExpression: { invited_email: { $exists: true }, status: 'pending' } },
+    { unique: true, partialFilterExpression: { invited_email: { $exists: true }, status: InviteStatuses.Pending } },
 );
 
 const DirectInvite = Invite.discriminator(InviteTypes.DirectInvite, directInviteSchema);
