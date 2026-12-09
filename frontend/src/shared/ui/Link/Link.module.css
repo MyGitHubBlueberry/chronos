@@ -1,5 +1,5 @@
 .link {
-  --link-fg: var(--color-accent);
+  --link-fg: var(--color-link);
   --link-decoration: color-mix(in oklab, currentColor 45%, transparent);
 
   color: var(--link-fg);
@@ -20,7 +20,7 @@
 }
 
 .link:visited {
-  --link-fg: var(--color-accent);
+  --link-fg: var(--color-link);
 }
 
 @media (hover: hover) {
@@ -37,6 +37,6 @@
 }
 
 .link:active {
-  --link-fg: color-mix(in oklab, var(--color-accent) 78%, var(--color-text-primary));
+  --link-fg: color-mix(in oklab, var(--color-link) 78%, var(--color-text-primary));
   --link-decoration: currentColor;
 }

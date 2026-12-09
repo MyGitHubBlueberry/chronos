@@ -1,9 +1,12 @@
 import { StatusCodes } from 'http-status-codes'
 import { NetworkError } from '../api/index.js'
-import { FORM_ERROR_KEYS } from './forms.constants.js'
+import { FORM_ERROR_KEYS, UNREACHABLE_SERVER_STATUSES } from './forms.constants.js'
+
+const isServerUnreachable = (error) =>
+  error instanceof NetworkError || UNREACHABLE_SERVER_STATUSES.includes(error.status)
 
 export const toFormError = (error, errorKeysByStatus = {}) => {
-  if (error instanceof NetworkError) {
+  if (isServerUnreachable(error)) {
     return { formError: FORM_ERROR_KEYS.network, status: StatusCodes.SERVICE_UNAVAILABLE }
   }
 

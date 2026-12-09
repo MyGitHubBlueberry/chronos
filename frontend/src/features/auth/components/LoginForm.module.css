@@ -19,7 +19,9 @@
 
 .forgot {
   align-self: flex-end;
-  font-size: var(--font-size-footnote);
+  margin-block: calc(-1 * var(--spacing-xs));
+  padding-block: var(--spacing-xs);
+  font-size: var(--font-size-body);
 }
 
 .footer {

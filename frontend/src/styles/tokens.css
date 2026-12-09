@@ -15,6 +15,7 @@
   --font-weight-regular: 400;
   --font-weight-bold: 700;
   --line-height-base: 1.2;
+  --line-height-body: 1.47;
 
   --font-size-h1: 1.5rem;
   --font-size-h2: 1.125rem;
@@ -40,6 +41,7 @@
   --color-primary: #000000;
   --color-secondary: #86868b;
   --color-accent: #0071e3;
+  --color-link: #0066cc;
   --color-on-accent: #ffffff;
   --color-background: #ffffff;
   --color-surface: #f5f5f7;
@@ -60,6 +62,7 @@
   --color-primary: #ffffff;
   --color-secondary: #98989d;
   --color-accent: #2997ff;
+  --color-link: #2997ff;
   --color-on-accent: #000000;
   --color-background: #000000;
   --color-surface: #1d1d1f;

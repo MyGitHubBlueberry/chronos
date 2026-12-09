@@ -10,9 +10,9 @@ const LoginPage = () => {
 
   return (
     <AuthLayout
+      greeting={t('login.welcome')}
       aside={
         <>
-          <h2>{t('login.welcome')}</h2>
           <p><strong>{t('login.lead')}</strong></p>
           <Link as={RouterLink} to={ROUTES.register}>{t('login.switchLabel')}</Link>
         </>

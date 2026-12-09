@@ -9,9 +9,9 @@ const RegisterPage = () => {
 
   return (
     <AuthLayout
+      greeting={t('register.welcome')}
       aside={
         <>
-          <h2>{t('register.welcome')}</h2>
           <p><strong>{t('register.lead')}</strong></p>
           <Link as={RouterLink} to={ROUTES.login}>{t('register.switchLabel')}</Link>
         </>

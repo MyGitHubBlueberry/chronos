@@ -1,5 +1,6 @@
 {
   "notFound": {
-    "title": "Page not found"
+    "title": "Page not found",
+    "backToLogin": "Go to log in"
   }
 }
