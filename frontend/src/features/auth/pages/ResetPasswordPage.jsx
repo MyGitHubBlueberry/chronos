@@ -1,13 +1,15 @@
-import { messages } from '../../../shared/i18n/messages.js'
+import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
 
-const { status } = messages.auth
+const ResetPasswordPage = () => {
+  const { t } = useTranslation('auth')
 
-const ResetPasswordPage = () => (
-  <AuthStatusLayout>
-    <h1>{status.resetPassword.title}</h1>
-    <p><strong>{status.comingSoon}</strong></p>
-  </AuthStatusLayout>
-)
+  return (
+    <AuthStatusLayout>
+      <h1>{t('status.resetPassword.title')}</h1>
+      <p><strong>{t('status.comingSoon')}</strong></p>
+    </AuthStatusLayout>
+  )
+}
 
 export default ResetPasswordPage
