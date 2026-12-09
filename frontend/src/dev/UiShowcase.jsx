@@ -5,34 +5,32 @@ import showcaseMessages from '../locales/en/uiShowcase.json'
 
 const { buttons, inputs, links } = showcaseMessages
 
-function UiShowcase() {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xl)', padding: 'var(--spacing-lg)' }}>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-md)' }}>
-        <Button>{buttons.primary}</Button>
-        <Button variant="default">{buttons.default}</Button>
-        <Button disabled>{buttons.disabled}</Button>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', maxInlineSize: '360px' }}>
-        <Input label={inputs.login.label} name="login" placeholder={inputs.login.placeholder} autoComplete="username" />
-        <Input
-          label={inputs.password.label}
-          name="password"
-          type="password"
-          placeholder={inputs.password.placeholder}
-          autoComplete="current-password"
-          error={inputs.password.error}
-        />
-        <Input label={inputs.disabled.label} placeholder={inputs.disabled.placeholder} disabled />
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
-        <Link href="#">{links.standalone}</Link>
-        <p className="text-footnote">
-          {links.forgotPrompt} <Link href="#">{links.reset}</Link>
-        </p>
-      </div>
+const UiShowcase = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-xl)', padding: 'var(--spacing-lg)' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-md)' }}>
+      <Button>{buttons.primary}</Button>
+      <Button variant="default">{buttons.default}</Button>
+      <Button disabled>{buttons.disabled}</Button>
     </div>
-  )
-}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', maxInlineSize: '360px' }}>
+      <Input label={inputs.login.label} name="login" placeholder={inputs.login.placeholder} autoComplete="username" />
+      <Input
+        label={inputs.password.label}
+        name="password"
+        type="password"
+        placeholder={inputs.password.placeholder}
+        autoComplete="current-password"
+        error={inputs.password.error}
+      />
+      <Input label={inputs.disabled.label} placeholder={inputs.disabled.placeholder} disabled />
+    </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)' }}>
+      <Link href="#">{links.standalone}</Link>
+      <p className="text-footnote">
+        {links.forgotPrompt} <Link href="#">{links.reset}</Link>
+      </p>
+    </div>
+  </div>
+)
 
 export default UiShowcase

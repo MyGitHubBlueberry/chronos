@@ -27,7 +27,16 @@ export default defineConfig([
           message:
             'Use const. Derive values, extract a function, or use useState/useRef in components; hold module state in a const object.',
         },
+        {
+          selector: 'FunctionDeclaration',
+          message: 'Use an arrow function: const name = () => {}.',
+        },
+        {
+          selector: ':not(MethodDefinition) > FunctionExpression',
+          message: 'Use an arrow function.',
+        },
       ],
+      'prefer-arrow-callback': 'error',
     },
   },
 ])

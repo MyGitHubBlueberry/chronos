@@ -6,20 +6,18 @@ import AuthLayout from '../layouts/AuthLayout.jsx'
 
 const copy = messages.auth.register
 
-function RegisterPage() {
-  return (
-    <AuthLayout
-      aside={
-        <>
-          <h2>{copy.welcome}</h2>
-          <p><strong>{copy.lead}</strong></p>
-          <Link as={RouterLink} to={ROUTES.login}>{copy.switchLabel}</Link>
-        </>
-      }
-    >
-      <h1>{copy.title}</h1>
-    </AuthLayout>
-  )
-}
+const RegisterPage = () => (
+  <AuthLayout
+    aside={
+      <>
+        <h2>{copy.welcome}</h2>
+        <p><strong>{copy.lead}</strong></p>
+        <Link as={RouterLink} to={ROUTES.login}>{copy.switchLabel}</Link>
+      </>
+    }
+  >
+    <h1>{copy.title}</h1>
+  </AuthLayout>
+)
 
 export default RegisterPage

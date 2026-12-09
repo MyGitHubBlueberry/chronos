@@ -3,13 +3,11 @@ import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
 
 const { status } = messages.auth
 
-function ForgotPasswordSentPage() {
-  return (
-    <AuthStatusLayout footer={status.spamTip}>
-      <h1>{status.forgotPasswordSent.title}</h1>
-      <p><strong>{status.comingSoon}</strong></p>
-    </AuthStatusLayout>
-  )
-}
+const ForgotPasswordSentPage = () => (
+  <AuthStatusLayout footer={status.spamTip}>
+    <h1>{status.forgotPasswordSent.title}</h1>
+    <p><strong>{status.comingSoon}</strong></p>
+  </AuthStatusLayout>
+)
 
 export default ForgotPasswordSentPage

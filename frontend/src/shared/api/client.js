@@ -10,12 +10,12 @@ const refreshState = { pending: null }
 
 const isAuthed = (options) => options.context.auth !== false
 
-function attachAuthorization({ request, options }) {
+const attachAuthorization = ({ request, options }) => {
   const jwt = getJwt()
   if (isAuthed(options) && jwt) request.headers.set('Authorization', `Bearer ${jwt}`)
 }
 
-async function refreshSession() {
+const refreshSession = async () => {
   const token = getRefreshToken()
 
   if (!token) {
@@ -34,14 +34,14 @@ async function refreshSession() {
   }
 }
 
-function refreshOnce() {
+const refreshOnce = () => {
   refreshState.pending ??= refreshSession().finally(() => {
     refreshState.pending = null
   })
   return refreshState.pending
 }
 
-async function retryUnauthorized({ request, response, options, retryCount }) {
+const retryUnauthorized = async ({ request, response, options, retryCount }) => {
   const canRefresh = response.status === StatusCodes.UNAUTHORIZED && retryCount === 0 && isAuthed(options)
   if (!canRefresh || !(await refreshOnce())) return
 
@@ -51,7 +51,7 @@ async function retryUnauthorized({ request, response, options, retryCount }) {
   return ky.retry({ request: new Request(request, { headers }) })
 }
 
-function toApiError({ error }) {
+const toApiError = ({ error }) => {
   if (isHTTPError(error)) {
     return new ApiError(error.response.status, error.data?.error ?? error.response.statusText, error.data?.details)
   }
@@ -59,7 +59,7 @@ function toApiError({ error }) {
   return error
 }
 
-async function fetchOrNetworkError(request) {
+const fetchOrNetworkError = async (request) => {
   try {
     return await fetch(request)
   } catch {
@@ -67,7 +67,6 @@ async function fetchOrNetworkError(request) {
   }
 }
 
-/* limit 1 with no retryable methods: ky never auto-retries, but the forced ky.retry() above is still allowed once (limit 0 would reject it) */
 const api = ky.create({
   prefix: API_BASE_URL,
   timeout: false,
@@ -80,7 +79,7 @@ const api = ky.create({
   },
 })
 
-export async function apiRequest(path, { method = 'GET', body, auth = true } = {}) {
+export const apiRequest = async (path, { method = 'GET', body, auth = true } = {}) => {
   const response = await api(path, { method, json: body, context: { auth } })
 
   if (response.status === StatusCodes.NO_CONTENT) return null
