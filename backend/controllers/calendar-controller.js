@@ -207,7 +207,7 @@ export default class CalendarController {
   static async getInvites(req, res) {
     const { page, limit, skip } = req.pagination;
     const [invites, total] = await DbInvite.findAndCount({ calendar: req.params.id }, null, {
-      sort: { created_at: 1 },
+      sort: { created_at: -1, _id: -1 },
       limit,
       skip,
       populate: { path: 'invited_user', select: 'display_name' },
