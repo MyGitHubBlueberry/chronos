@@ -1,4 +1,5 @@
 import express from 'express';
+import eventRouter from './event-router.js';
 
 import authenticateToken from '../middlewares/auth-middleware.js';
 import calendar from '../controllers/calendar-controller.js'
@@ -11,6 +12,7 @@ import { authorizeCalendar, authorizeCalendarOwner, authorizeSelf } from '../mid
 const router = express.Router();
 
 router.use(authenticateToken);
+router.use('/:id/events', eventRouter);
 
 router.post("/create",
   validate(calendarCreateSchema),

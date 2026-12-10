@@ -3,7 +3,8 @@ import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
 import DbUser from '../models/user.js';
 import DbEvent from '../models/event.js';
 import InviteTypes from '../models/inviteTypes.js';
-import { NotFoundError, ForbiddenError, BadRequestError } from '../utils/error.js';
+import InviteStatuses from '../models/inviteStatuses.js';
+import { NotFoundError, ForbiddenError, BadRequestError, ConflictError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken, generateRandomToken } from '../utils/hasher.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
@@ -92,7 +93,8 @@ export default class CalendarController {
       throw new NotFoundError(ERROR_MESSAGES.MISSING_MEMBER);
     }
     Object.assign(member.permissions, req.body);
-    await member.save();
+    member.permissions.updated_at = new Date();
+    await req.calendar.save();
     res.json(member.permissions);
   }
 
@@ -156,7 +158,7 @@ export default class CalendarController {
         token_hash,
         expires_at: req.body.expires_at,
       });
-      return res.status(201).json({ ...joinLink.toObject(), token });
+      return res.status(201).json({ ...joinLink.getPublicFields(), token });
     }
 
     const { invited_email, invited_login, event } = req.body;
@@ -177,13 +179,17 @@ export default class CalendarController {
     const filter = {
       calendar: req.calendar._id,
       event: event ?? null,
-      status: 'pending',
+      status: InviteStatuses.Pending,
       ...(invited_user ? { invited_user } : { invited_email }),
     };
 
+    if (await DirectInvite.exists({ ...filter, status: InviteStatuses.Accepting })) {
+      throw new ConflictError('Invitation is being accepted.');
+    }
+
     const directInvite = await DirectInvite.findOneAndUpdate(
       filter,
-      { $set: { token_hash, created_by: req.user.id } },
+      { $set: { token_hash, created_by: req.user.id, expires_at: new Date(Date.now() + 7 * 86400000) } },
       { new: true, upsert: true },
     );
 
@@ -195,7 +201,7 @@ export default class CalendarController {
         .catch(err => logger.error({ err }, 'Failed to send invite email'));
     }
 
-    res.status(201).json({ ...directInvite.toObject(), token });
+    res.status(201).json({ ...directInvite.getPublicFields(), token });
   }
 
   static async getInvites(req, res) {
@@ -217,8 +223,11 @@ export default class CalendarController {
   }
 
   static async deleteInvite(req, res) {
-    const { deletedCount } = await DbInvite.deleteOne({ _id: req.params.invite_id, calendar: req.params.id });
+    const { deletedCount } = await DbInvite.deleteOne({ _id: req.params.invite_id, calendar: req.params.id, status: { $ne: InviteStatuses.Accepting } });
     if (deletedCount === 0) {
+      if (await DbInvite.exists({ _id: req.params.invite_id, calendar: req.params.id, status: InviteStatuses.Accepting })) {
+        throw new ConflictError('Invitation is being accepted.');
+      }
       throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
     }
     res.status(204).end();

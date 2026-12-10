@@ -1,91 +1,164 @@
-import DbInvite from '../models/invite.js';
+import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
 import DbEvent from '../models/event.js';
 import { DbCalendar } from '../models/calendar.js';
 import InviteStatuses from '../models/inviteStatuses.js';
-import { BadRequestError, NotFoundError, ForbiddenError } from '../utils/error.js';
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../utils/error.js';
+import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken } from '../utils/hasher.js';
 
 async function getLiveInvite(token) {
-  const token_hash = hashToken(token);
-  const invite = await DbInvite.findOne({ token_hash });
-  if (!invite) throw new NotFoundError("Invite doesn't exist.");
+    const token_hash = hashToken(token);
+    const invite = await DbInvite.findOne({ token_hash });
+    if (!invite) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
 
-  if (invite.status && invite.status !== InviteStatuses.Pending) {
-    throw new BadRequestError(`Invite is ${invite.status}.`);
-  }
-
-  if (invite.expires_at && invite.expires_at < new Date()) {
-    if (invite.status) {
-      invite.status = InviteStatuses.Expired;
-      await invite.save();
+    if (invite.status && invite.status !== InviteStatuses.Pending) {
+        throw new BadRequestError(`Invite is ${invite.status}.`);
     }
-    throw new BadRequestError('Invite has expired.');
-  }
 
-  return invite;
+    if (invite.expires_at && invite.expires_at < new Date()) {
+        if (invite.status) {
+            invite.status = InviteStatuses.Expired;
+            await invite.save();
+        }
+        throw new BadRequestError('Invite has expired.');
+    }
+
+    return invite;
+}
+
+async function checkExpiration(invite) {
+    if (invite.status === InviteStatuses.Expired ||
+        (invite.status === InviteStatuses.Pending && invite.expires_at && invite.expires_at <= new Date())) {
+        await DirectInvite.updateOne(
+            { _id: invite._id, status: InviteStatuses.Pending },
+            { $set: { status: InviteStatuses.Expired } },
+        );
+        throw new ConflictError('Invitation has expired.');
+    }
+}
+
+async function joinCalendarOrEvent(invite, userId) {
+    if (invite.event) {
+        const result = await DbEvent.updateOne(
+            { _id: invite.event, calendar: invite.calendar },
+            { $addToSet: { attendees: userId } },
+        );
+        if (!result.matchedCount) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+        return;
+    }
+
+    await DbCalendar.updateOne({
+        _id: invite.calendar,
+        owner: { $ne: userId },
+        'members.user': { $ne: userId },
+        is_archived: false,
+        is_holiday: false,
+    }, {
+        $push: { members: { user: userId, permissions: { can_create_events: true } } },
+    }, { runValidators: true });
+
+    if (!await DbCalendar.exists({ _id: invite.calendar, is_archived: false, is_holiday: false })) {
+        throw new ConflictError('Calendar is no longer available.');
+    }
 }
 
 export default class InviteController {
-  static async view(req, res) {
-    const invite = await getLiveInvite(req.params.token);
+    static async preview(req, res) {
+        const invite = await getLiveInvite(req.params.token);
 
-    const populatePaths = [
-      { path: 'calendar', select: 'title' },
-      { path: 'created_by', select: 'display_name' },
-    ];
-    if (invite.event) populatePaths.push({ path: 'event', select: 'title' });
-    await invite.populate(populatePaths);
+        const populatePaths = [
+            { path: 'calendar', select: 'title' },
+            { path: 'created_by', select: 'display_name' },
+        ];
+        if (invite.event) populatePaths.push({ path: 'event', select: 'title' });
+        await invite.populate(populatePaths);
 
-    res.json(invite.getPublicFields());
-  }
-
-  static async accept(req, res) {
-    const invite = await getLiveInvite(req.params.token);
-
-    if (invite.invited_user && !invite.invited_user.equals(req.user.id)) {
-      throw new ForbiddenError("This invite isn't addressed to you.");
+        res.json(invite.getPublicFields());
     }
 
-    if (invite.event) {
-      const event = await DbEvent.findById(invite.event);
-      if (!event.attendees.some(a => a.equals(req.user.id))) {
-        event.attendees.push(req.user.id);
-        await event.save();
-      }
-    } else {
-      const calendar = await DbCalendar.findById(invite.calendar);
-      if (!calendar.members.some(m => m.user.equals(req.user.id))) {
-        calendar.members.push({
-          user: req.user.id,
-          joined_at: Date.now()
-        });
-        await calendar.save();
-      }
+    static async acceptJoinLink(req, res) {
+        const token_hash = hashToken(req.params.token);
+        const joinLink = await JoinLink.findOne({ token_hash });
+        if (!joinLink) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
+
+        if (joinLink.expires_at < new Date()) {
+            throw new BadRequestError('Invite has expired.');
+        }
+
+        await joinCalendarOrEvent(joinLink, req.user.id);
+
+        res.json(joinLink.getPublicFields());
     }
 
-    if (invite.status) {
-      invite.status = InviteStatuses.Accepted;
-      invite.invited_user = req.user.id;
-      await invite.save();
+    static async getAll(req, res) {
+        const { page, limit, skip } = req.pagination;
+        const filter = req.inviteRecipientFilter;
+        const [invites, total] = await Promise.all([
+            DirectInvite.find(filter).sort({ created_at: -1, _id: -1 }).skip(skip).limit(limit),
+            DirectInvite.countDocuments(filter),
+        ]);
+        res.json({ data: invites.map(invite => invite.getPublicFields()), page, limit, total, total_pages: Math.ceil(total / limit) });
     }
 
-    res.json(invite.getPublicFields());
-  }
-
-  static async decline(req, res) {
-    const invite = await getLiveInvite(req.params.token);
-
-    if (!invite.status) {
-      throw new BadRequestError("Join links can't be declined.");
+    static async get(req, res) {
+        res.json(req.invite.getPublicFields());
     }
 
-    if (invite.invited_user && !invite.invited_user.equals(req.user.id)) {
-      throw new ForbiddenError("This invite isn't addressed to you.");
+    static async accept(req, res) {
+        let invite = req.invite;
+        if (invite.status === InviteStatuses.Accepted) return res.json(invite.getPublicFields());
+        await checkExpiration(invite);
+        if (![InviteStatuses.Pending, InviteStatuses.Accepting].includes(invite.status)) {
+            throw new ConflictError('Invitation is already declined.');
+        }
+
+        const calendar = await DbCalendar.findById(invite.calendar);
+        if (!calendar) throw new NotFoundError(ERROR_MESSAGES.MISSING_CALENDAR);
+        if (calendar.is_holiday || calendar.is_archived) {
+            throw new ForbiddenError('Cannot join holiday or archived calendars.');
+        }
+        const inviter = calendar.members.find(member => member.user.equals(invite.created_by));
+        if (!calendar.owner.equals(invite.created_by) && !inviter?.permissions.can_invite_users) {
+            throw new ForbiddenError('The sender can no longer invite users to this calendar.');
+        }
+        if (invite.event && !await DbEvent.exists({ _id: invite.event, calendar: invite.calendar })) {
+            throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+        }
+
+        if (invite.status === InviteStatuses.Pending) {
+            const claimed = await DirectInvite.findOneAndUpdate({
+                _id: invite._id,
+                status: InviteStatuses.Pending,
+                $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }],
+            }, { $set: { status: InviteStatuses.Accepting } }, { new: true });
+
+            invite = claimed ?? await DirectInvite.findById(invite._id);
+            if (!invite) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
+            if (invite.status === InviteStatuses.Accepted) return res.json(invite.getPublicFields());
+            if (invite.status !== InviteStatuses.Accepting) throw new ConflictError('Invitation is no longer pending.');
+        }
+
+        await joinCalendarOrEvent(invite, req.inviteRecipient._id);
+
+        invite = await DirectInvite.findOneAndUpdate({
+            _id: invite._id,
+            status: { $in: [InviteStatuses.Accepting, InviteStatuses.Accepted] },
+        }, {
+            $set: { status: InviteStatuses.Accepted, invited_user: req.inviteRecipient._id },
+        }, { new: true });
+        if (!invite) throw new ConflictError('Invitation is no longer available.');
+        res.json(invite.getPublicFields());
     }
 
-    invite.status = InviteStatuses.Declined;
-    await invite.save();
-
-    res.status(204).end();
-  }
+    static async decline(req, res) {
+        if (req.invite.status === InviteStatuses.Declined) return res.json(req.invite.getPublicFields());
+        await checkExpiration(req.invite);
+        const invite = await DirectInvite.findOneAndUpdate({
+            _id: req.invite._id,
+            status: InviteStatuses.Pending,
+            $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }],
+        }, { $set: { status: InviteStatuses.Declined } }, { new: true });
+        if (!invite) throw new ConflictError('Invitation is no longer pending.');
+        res.json(invite.getPublicFields());
+    }
 }
