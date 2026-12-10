@@ -2,6 +2,7 @@ import DbEvent from '../models/event.js';
 import { DbCalendar } from '../models/calendar.js';
 import { ForbiddenError, NotFoundError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
+import CalendarPermissions from '../models/calendarPermissions.js';
 
 export function authorizeEvent(action = 'read') {
     return async function(req, res, next) {
@@ -20,9 +21,9 @@ export function authorizeEvent(action = 'read') {
         const member = req.calendar.members.find(item => item.user.equals(req.user.id));
         const isAuthor = req.event?.author.equals(req.user.id);
         const permission = {
-            create: 'can_create_events',
-            update: 'can_edit_events',
-            delete: 'can_delete_events',
+            create: CalendarPermissions.CanCreateEvents,
+            update: CalendarPermissions.CanEditEvents,
+            delete: CalendarPermissions.CanDeleteEvents,
         }[action];
 
         if (!isOwner && !(member && ((action !== 'create' && isAuthor) || member.permissions[permission]))) {

@@ -184,7 +184,7 @@ export default class CalendarController {
     };
 
     if (await DirectInvite.exists({ ...filter, status: InviteStatuses.Accepting })) {
-      throw new ConflictError('Invitation is being accepted.');
+      throw new ConflictError(ERROR_MESSAGES.INVITE_BEING_ACCEPTED);
     }
 
     const directInvite = await DirectInvite.findOneAndUpdate(
@@ -226,7 +226,7 @@ export default class CalendarController {
     const { deletedCount } = await DbInvite.deleteOne({ _id: req.params.invite_id, calendar: req.params.id, status: { $ne: InviteStatuses.Accepting } });
     if (deletedCount === 0) {
       if (await DbInvite.exists({ _id: req.params.invite_id, calendar: req.params.id, status: InviteStatuses.Accepting })) {
-        throw new ConflictError('Invitation is being accepted.');
+        throw new ConflictError(ERROR_MESSAGES.INVITE_BEING_ACCEPTED);
       }
       throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
     }

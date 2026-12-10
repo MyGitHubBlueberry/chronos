@@ -11,4 +11,12 @@ const categorySchema = new Schema({
 
 categorySchema.index({ calendar: 1, title: 1 }, { unique: true });
 
+categorySchema.pre('findOneAndDelete', async function () {
+    const category = await this.model.findOne(this.getFilter());
+    if (!category) return;
+
+    const Event = mongoose.model(ModelNames.Event);
+    await Event.updateMany({ category: category._id }, { $unset: { category: '' } });
+});
+
 export default mongoose.model(ModelNames.Category, categorySchema);

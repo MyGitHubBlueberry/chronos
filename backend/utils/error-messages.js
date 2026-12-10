@@ -18,6 +18,13 @@ const ERROR_MESSAGES = Object.freeze({
     MISSING_EVENT: 'Event not found.',
     MISSING_MEMBER: 'Member not found.',
     MISSING_INVITE: 'Invite not found.',
+    MISSING_CATEGORY: 'Category not found.',
+    CATEGORY_TITLE_IN_USE: 'A category with this title already exists in this calendar.',
+    VALIDATION_FAILED: 'Validation Failed',
+    EMAIL_NOT_CONFIRMED: 'Please, verify your email.',
+    INVITE_EXPIRED: 'Invite has expired.',
+    INVITE_NOT_PENDING: 'Invitation is no longer pending.',
+    INVITE_BEING_ACCEPTED: 'Invitation is being accepted.',
 });
 
 export { ERROR_MESSAGES };

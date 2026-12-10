@@ -7,7 +7,7 @@ import { ERROR_MESSAGES } from '../utils/error-messages.js';
 export async function loadInviteRecipient(req, res, next) {
     const user = await DbUser.findById(req.user.id);
     if (!user) throw new UnauthorizedError(ERROR_MESSAGES.USER_NOT_FOUND);
-    if (!user.is_email_confirmed) throw new ForbiddenError('Please, verify your email.');
+    if (!user.is_email_confirmed) throw new ForbiddenError(ERROR_MESSAGES.EMAIL_NOT_CONFIRMED);
 
     req.inviteRecipient = user;
     const email = new RegExp(`^${user.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');

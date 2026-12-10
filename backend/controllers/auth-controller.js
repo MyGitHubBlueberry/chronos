@@ -57,7 +57,7 @@ export default class AuthController {
         }
 
         if (!user.is_email_confirmed) {
-            throw new ForbiddenError("Please, verify your email.");
+            throw new ForbiddenError(ERROR_MESSAGES.EMAIL_NOT_CONFIRMED);
         }
 
         const refresh = generateRandomToken();

@@ -1,4 +1,5 @@
 import { ValidationError } from '../utils/error.js';
+import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { paginationSchema } from '../validators/pagination-validator.js';
 
 export default function paginate({ defaultLimit, maxLimit } = {}) {
@@ -8,7 +9,7 @@ export default function paginate({ defaultLimit, maxLimit } = {}) {
         const result = schema.safeParse(req.query);
 
         if (!result.success) {
-            throw new ValidationError('Validation Failed', result.error.flatten());
+            throw new ValidationError(ERROR_MESSAGES.VALIDATION_FAILED, result.error.flatten());
         }
 
         const { page, limit } = result.data;

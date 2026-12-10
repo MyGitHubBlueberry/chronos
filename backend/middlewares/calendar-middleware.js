@@ -8,15 +8,18 @@ async function loadCalendar(req) {
     return calendar;
 }
 
+export function isOwnerOrHasPermission(calendar, userId, permission) {
+    if (calendar.owner.equals(userId)) return true;
+    const member = calendar.members.find(m => m.user.equals(userId));
+    return permission ? !!member?.permissions[permission] : !!member;
+}
+
 export function authorizeCalendar(permission) {
     return async function (req, res, next) {
         const calendar = await loadCalendar(req);
-        const isOwner = calendar.owner.equals(req.user.id);
-        const member = calendar.members.find(m => m.user.equals(req.user.id));
-
-        const allowed = isOwner || (permission ? member?.permissions[permission] : !!member);
-        if (!allowed) throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
-
+        if (!isOwnerOrHasPermission(calendar, req.user.id, permission)) {
+            throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+        }
         req.calendar = calendar;
         next();
     };

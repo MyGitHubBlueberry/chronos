@@ -2,6 +2,7 @@ import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
 import DbEvent from '../models/event.js';
 import { DbCalendar } from '../models/calendar.js';
 import InviteStatuses from '../models/inviteStatuses.js';
+import CalendarPermissions from '../models/calendarPermissions.js';
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken } from '../utils/hasher.js';
@@ -20,7 +21,7 @@ async function getLiveInvite(token) {
             invite.status = InviteStatuses.Expired;
             await invite.save();
         }
-        throw new BadRequestError('Invite has expired.');
+        throw new BadRequestError(ERROR_MESSAGES.INVITE_EXPIRED);
     }
 
     return invite;
@@ -33,7 +34,7 @@ async function checkExpiration(invite) {
             { _id: invite._id, status: InviteStatuses.Pending },
             { $set: { status: InviteStatuses.Expired } },
         );
-        throw new ConflictError('Invitation has expired.');
+        throw new ConflictError(ERROR_MESSAGES.INVITE_EXPIRED);
     }
 }
 
@@ -54,7 +55,7 @@ async function joinCalendarOrEvent(invite, userId) {
         is_archived: false,
         is_holiday: false,
     }, {
-        $push: { members: { user: userId, permissions: { can_create_events: true } } },
+        $push: { members: { user: userId, permissions: { [CalendarPermissions.CanCreateEvents]: true } } },
     }, { runValidators: true });
 
     if (!await DbCalendar.exists({ _id: invite.calendar, is_archived: false, is_holiday: false })) {
@@ -82,7 +83,7 @@ export default class InviteController {
         if (!joinLink) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
 
         if (joinLink.expires_at < new Date()) {
-            throw new BadRequestError('Invite has expired.');
+            throw new BadRequestError(ERROR_MESSAGES.INVITE_EXPIRED);
         }
 
         await joinCalendarOrEvent(joinLink, req.user.id);
@@ -93,10 +94,11 @@ export default class InviteController {
     static async getAll(req, res) {
         const { page, limit, skip } = req.pagination;
         const filter = req.inviteRecipientFilter;
-        const [invites, total] = await Promise.all([
-            DirectInvite.find(filter).sort({ created_at: -1, _id: -1 }).skip(skip).limit(limit),
-            DirectInvite.countDocuments(filter),
-        ]);
+        const [invites, total] = await DirectInvite.findAndCount(filter, null, {
+            sort: { created_at: -1, _id: -1 },
+            skip,
+            limit,
+        });
         res.json({ data: invites.map(invite => invite.getPublicFields()), page, limit, total, total_pages: Math.ceil(total / limit) });
     }
 
@@ -118,7 +120,7 @@ export default class InviteController {
             throw new ForbiddenError('Cannot join holiday or archived calendars.');
         }
         const inviter = calendar.members.find(member => member.user.equals(invite.created_by));
-        if (!calendar.owner.equals(invite.created_by) && !inviter?.permissions.can_invite_users) {
+        if (!calendar.owner.equals(invite.created_by) && !inviter?.permissions[CalendarPermissions.CanInviteUsers]) {
             throw new ForbiddenError('The sender can no longer invite users to this calendar.');
         }
         if (invite.event && !await DbEvent.exists({ _id: invite.event, calendar: invite.calendar })) {
@@ -135,7 +137,7 @@ export default class InviteController {
             invite = claimed ?? await DirectInvite.findById(invite._id);
             if (!invite) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
             if (invite.status === InviteStatuses.Accepted) return res.json(invite.getPublicFields());
-            if (invite.status !== InviteStatuses.Accepting) throw new ConflictError('Invitation is no longer pending.');
+            if (invite.status !== InviteStatuses.Accepting) throw new ConflictError(ERROR_MESSAGES.INVITE_NOT_PENDING);
         }
 
         await joinCalendarOrEvent(invite, req.inviteRecipient._id);
@@ -158,7 +160,7 @@ export default class InviteController {
             status: InviteStatuses.Pending,
             $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }],
         }, { $set: { status: InviteStatuses.Declined } }, { new: true });
-        if (!invite) throw new ConflictError('Invitation is no longer pending.');
+        if (!invite) throw new ConflictError(ERROR_MESSAGES.INVITE_NOT_PENDING);
         res.json(invite.getPublicFields());
     }
 }

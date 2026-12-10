@@ -43,7 +43,7 @@ async function prepareEvent(body, calendar, event) {
     if (input.category) input.category = input.category.toString();
 
     const result = eventCreateSchema.safeParse(input);
-    if (!result.success) throw new ValidationError('Validation Failed', result.error.flatten());
+    if (!result.success) throw new ValidationError(ERROR_MESSAGES.VALIDATION_FAILED, result.error.flatten());
 
     if (result.data.category && !await DbCategory.exists({ _id: result.data.category, calendar: calendar._id })) {
         throw new BadRequestError('Category does not belong to the calendar.');
@@ -73,10 +73,11 @@ export default class EventController {
                 { end_at: null, start_at: { $gte: from } },
             ],
         };
-        const [events, total] = await Promise.all([
-            DbEvent.find(filter).sort({ start_at: 1, _id: 1 }).skip((page - 1) * limit).limit(limit),
-            DbEvent.countDocuments(filter),
-        ]);
+        const [events, total] = await DbEvent.findAndCount(filter, null, {
+            sort: { start_at: 1, _id: 1 },
+            skip: (page - 1) * limit,
+            limit,
+        });
         res.json({ data: events, page, limit, total, total_pages: Math.ceil(total / limit) });
     }
 

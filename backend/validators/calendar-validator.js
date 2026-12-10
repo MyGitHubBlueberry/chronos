@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import InviteTypes from "../models/inviteTypes.js";
+import CalendarPermissions from "../models/calendarPermissions.js";
 
 const calendarCreateSchema = z.object({
   title: z.string().max(32).nonempty(),
@@ -17,12 +18,13 @@ const calendarUpdateSchema = z.object({
 });
 
 const memberPermissionsSchema = z.object({
-  can_create_events: z.boolean().optional(),
-  can_edit_events: z.boolean().optional(),
-  can_delete_events: z.boolean().optional(),
-  can_invite_users: z.boolean().optional(),
-  can_manage_members: z.boolean().optional(),
-  can_edit_calendar: z.boolean().optional(),
+  [CalendarPermissions.CanCreateEvents]: z.boolean().optional(),
+  [CalendarPermissions.CanEditEvents]: z.boolean().optional(),
+  [CalendarPermissions.CanDeleteEvents]: z.boolean().optional(),
+  [CalendarPermissions.CanInviteUsers]: z.boolean().optional(),
+  [CalendarPermissions.CanManageMembers]: z.boolean().optional(),
+  [CalendarPermissions.CanEditCalendar]: z.boolean().optional(),
+  [CalendarPermissions.CanManageCategories]: z.boolean().optional(),
 }).refine(data => Object.keys(data).length > 0, {
   message: "At least one field must be provided.",
 });
