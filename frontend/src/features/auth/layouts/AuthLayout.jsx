@@ -1,19 +1,26 @@
 import BrandLogo from '../../../shared/ui/BrandLogo/BrandLogo.jsx'
-import { messages } from '../../../shared/i18n/messages.js'
+import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import styles from './AuthLayout.module.css'
 
-function AuthLayout({ aside, children }) {
+const AuthLayout = ({ greeting, aside, children }) => {
+  const { t } = useTranslation('brand')
+
   return (
     <div className={styles.layout}>
       <header className={styles.side}>
         <div className={styles.brand}>
           <BrandLogo className={styles.logo} />
           <div className={styles.brandText}>
-            <p className={styles.name}>{messages.brand.name}</p>
-            <p className={styles.tagline}>{messages.brand.tagline}</p>
+            <p className={styles.name}>{t('name')}</p>
+            <p className={styles.tagline}>{t('tagline')}</p>
           </div>
         </div>
-        {aside ? <div className={styles.intro}>{aside}</div> : null}
+        {greeting || aside ? (
+          <div className={styles.intro}>
+            {greeting ? <p className={styles.greeting}>{greeting}</p> : null}
+            {aside}
+          </div>
+        ) : null}
       </header>
       <main className={styles.panel}>
         <div className={styles.panelInner}>{children}</div>

@@ -1,4 +1,5 @@
 import { ROUTES } from '../../app/routes.constants.js'
+import { loginAction } from './actions/loginAction.js'
 import ConfirmEmailPage from './pages/ConfirmEmailPage.jsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import ForgotPasswordSentPage from './pages/ForgotPasswordSentPage.jsx'
@@ -9,7 +10,7 @@ import ResetPasswordSuccessPage from './pages/ResetPasswordSuccessPage.jsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
 
 export const authRoutes = [
-  { path: ROUTES.login, Component: LoginPage },
+  { path: ROUTES.login, Component: LoginPage, action: loginAction },
   { path: ROUTES.register, Component: RegisterPage },
   { path: ROUTES.verifyEmail, Component: VerifyEmailPage },
   { path: ROUTES.confirmEmail, Component: ConfirmEmailPage },

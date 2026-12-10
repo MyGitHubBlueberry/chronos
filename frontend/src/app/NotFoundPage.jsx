@@ -1,10 +1,17 @@
-import { messages } from '../shared/i18n/messages.js'
+import { Link as RouterLink } from 'react-router'
+import AuthStatusLayout from '../features/auth/layouts/AuthStatusLayout.jsx'
+import { useTranslation } from '../shared/i18n/useTranslation.js'
+import Link from '../shared/ui/Link/Link.jsx'
+import { ROUTES } from './routes.constants.js'
 
-function NotFoundPage() {
+const NotFoundPage = () => {
+  const { t } = useTranslation('app')
+
   return (
-    <main>
-      <h1>{messages.app.notFound.title}</h1>
-    </main>
+    <AuthStatusLayout>
+      <h1>{t('notFound.title')}</h1>
+      <Link as={RouterLink} to={ROUTES.login}>{t('notFound.backToLogin')}</Link>
+    </AuthStatusLayout>
   )
 }
 

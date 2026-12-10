@@ -2,7 +2,7 @@ import { useId } from 'react'
 import clsx from 'clsx'
 import styles from './Input.module.css'
 
-function Input({ label, error, id, className, type = 'text', 'aria-describedby': describedBy, ...props }) {
+const Input = ({ label, error, id, className, type = 'text', 'aria-describedby': describedBy, ...props }) => {
   const generatedId = useId()
   const inputId = id ?? generatedId
   const errorId = `${inputId}-error`

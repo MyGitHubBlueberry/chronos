@@ -1,6 +1,7 @@
 import app from '../../locales/en/app.json'
 import auth from '../../locales/en/auth.json'
 import brand from '../../locales/en/brand.json'
+import calendar from '../../locales/en/calendar.json'
 
 /**
 * This logic is like a placeholder before i18n (internationalization) integration.
@@ -9,4 +10,4 @@ import brand from '../../locales/en/brand.json'
 * future development, if it'll happen.
 * @author capynq
 */
-export const messages = { app, auth, brand }
+export const messages = { app, auth, brand, calendar }

@@ -1,23 +1,23 @@
 import { Link as RouterLink } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
-import { messages } from '../../../shared/i18n/messages.js'
+import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Link from '../../../shared/ui/Link/Link.jsx'
 import AuthLayout from '../layouts/AuthLayout.jsx'
 
-const copy = messages.auth.register
+const RegisterPage = () => {
+  const { t } = useTranslation('auth')
 
-function RegisterPage() {
   return (
     <AuthLayout
+      greeting={t('register.welcome')}
       aside={
         <>
-          <h2>{copy.welcome}</h2>
-          <p><strong>{copy.lead}</strong></p>
-          <Link as={RouterLink} to={ROUTES.login}>{copy.switchLabel}</Link>
+          <p><strong>{t('register.lead')}</strong></p>
+          <Link as={RouterLink} to={ROUTES.login}>{t('register.switchLabel')}</Link>
         </>
       }
     >
-      <h1>{copy.title}</h1>
+      <h1>{t('register.title')}</h1>
     </AuthLayout>
   )
 }

@@ -1,14 +1,16 @@
 import BrandLogo from '../../../shared/ui/BrandLogo/BrandLogo.jsx'
-import { messages } from '../../../shared/i18n/messages.js'
+import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import styles from './AuthStatusLayout.module.css'
 
-function AuthStatusLayout({ icon, children, footer }) {
+const AuthStatusLayout = ({ icon, children, footer }) => {
+  const { t } = useTranslation('brand')
+
   return (
     <div className={styles.layout}>
       <header className={styles.header}>
         <div className={styles.brand}>
           <BrandLogo className={styles.logo} />
-          <p className={styles.name}>{messages.brand.name}</p>
+          <p className={styles.name}>{t('name')}</p>
         </div>
       </header>
       <main className={styles.main}>

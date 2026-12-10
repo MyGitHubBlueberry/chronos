@@ -23,6 +23,7 @@
 .name {
   font-size: var(--font-size-h1);
   font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-base);
 }
 
 .main {
@@ -49,7 +50,7 @@
   color: var(--color-accent);
 }
 
-.icon > svg {
+.icon>svg {
   inline-size: 100%;
   block-size: 100%;
 }
