@@ -9,6 +9,7 @@ import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken, generateRandomToken } from '../utils/hasher.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import logger from '../utils/logger.js';
+import getInviteStatusFilter from '../utils/invite-filter.js';
 
 export default class CalendarController {
   static async create(req, res) {
@@ -31,6 +32,10 @@ export default class CalendarController {
         { 'members.user': req.user.id },
       ]
     };
+
+    if (req.validatedQuery.is_archived !== undefined) {
+      filter.is_archived = req.validatedQuery.is_archived;
+    }
 
     const [calendars, total] = await DbCalendar.findAndCount(filter, null, {
       sort: { created_at: 1 },
@@ -206,7 +211,8 @@ export default class CalendarController {
 
   static async getInvites(req, res) {
     const { page, limit, skip } = req.pagination;
-    const [invites, total] = await DbInvite.findAndCount({ calendar: req.params.id }, null, {
+    const filter = { calendar: req.params.id, ...getInviteStatusFilter(req.validatedQuery.status) };
+    const [invites, total] = await DbInvite.findAndCount(filter, null, {
       sort: { created_at: -1, _id: -1 },
       limit,
       skip,

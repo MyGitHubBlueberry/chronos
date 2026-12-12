@@ -64,7 +64,7 @@ export default class EventController {
     }
 
     static async getAll(req, res) {
-        const { from, to, page, limit } = req.validatedQuery;
+        const { from, to, page, limit, type, category } = req.validatedQuery;
         const filter = {
             calendar: req.calendar._id,
             start_at: { $lt: to },
@@ -73,6 +73,8 @@ export default class EventController {
                 { end_at: null, start_at: { $gte: from } },
             ],
         };
+        if (type !== undefined) filter.type = type;
+        if (category !== undefined) filter.category = category;
         const [events, total] = await DbEvent.findAndCount(filter, null, {
             sort: { start_at: 1, _id: 1 },
             skip: (page - 1) * limit,

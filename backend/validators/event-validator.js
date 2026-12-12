@@ -56,6 +56,8 @@ const eventParamsSchema = calendarParamsSchema.extend({ event_id: objectIdSchema
 const eventQuerySchema = z.strictObject({
     from: dateSchema,
     to: dateSchema,
+    type: z.enum(Object.values(EventTypes)).optional(),
+    category: objectIdSchema.optional(),
     page: z.coerce.number().int().min(1).max(1000000).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(100),
 }).superRefine((data, ctx) => {

@@ -3,6 +3,10 @@ import { z } from "zod";
 import InviteTypes from "../models/inviteTypes.js";
 import CalendarPermissions from "../models/calendarPermissions.js";
 
+const calendarQuerySchema = z.object({
+  is_archived: z.enum(['true', 'false']).transform(value => value === 'true').optional(),
+});
+
 const calendarCreateSchema = z.object({
   title: z.string().max(32).nonempty(),
   description: z.string().optional(),
@@ -55,6 +59,7 @@ const joinLinkCreateSchema = z.object({
 const inviteCreateSchema = z.discriminatedUnion('type', [directInviteCreateSchema, joinLinkCreateSchema]);
 
 export {
+  calendarQuerySchema,
   calendarCreateSchema,
   calendarUpdateSchema,
   memberPermissionsSchema,

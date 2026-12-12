@@ -5,7 +5,7 @@ import authenticateToken from '../middlewares/auth-middleware.js';
 import validate from '../middlewares/validate-middleware.js';
 import paginate from '../middlewares/pagination-middleware.js';
 import { loadInviteRecipient, loadInvite } from '../middlewares/invite-middleware.js';
-import { inviteParamsSchema, inviteTokenSchema } from '../validators/invite-validator.js';
+import { inviteParamsSchema, inviteTokenSchema, inviteQuerySchema } from '../validators/invite-validator.js';
 
 const router = express.Router();
 
@@ -14,7 +14,7 @@ router.post('/join/:token', authenticateToken, invite.acceptJoinLink);
 
 router.use(authenticateToken, loadInviteRecipient);
 
-router.get('/', paginate(), invite.getAll);
+router.get('/', validate(inviteQuerySchema, 'query'), paginate(), invite.getAll);
 router.post('/accept', validate(inviteTokenSchema), loadInvite, invite.accept);
 router.post('/decline', validate(inviteTokenSchema), loadInvite, invite.decline);
 router.get('/:invite_id', validate(inviteParamsSchema, 'params'), loadInvite, invite.get);

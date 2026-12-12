@@ -6,6 +6,7 @@ import CalendarPermissions from '../models/calendarPermissions.js';
 import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken } from '../utils/hasher.js';
+import getInviteStatusFilter from '../utils/invite-filter.js';
 
 async function getLiveInvite(token) {
     const token_hash = hashToken(token);
@@ -93,7 +94,7 @@ export default class InviteController {
 
     static async getAll(req, res) {
         const { page, limit, skip } = req.pagination;
-        const filter = req.inviteRecipientFilter;
+        const filter = { $and: [req.inviteRecipientFilter, getInviteStatusFilter(req.validatedQuery.status)] };
         const [invites, total] = await DirectInvite.findAndCount(filter, null, {
             sort: { created_at: -1, _id: -1 },
             skip,

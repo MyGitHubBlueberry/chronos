@@ -7,7 +7,8 @@ import calendar from '../controllers/calendar-controller.js'
 import validate from '../middlewares/validate-middleware.js';
 import paginate from '../middlewares/pagination-middleware.js';
 import { either } from '../middlewares/compose-middleware.js';
-import { calendarCreateSchema, calendarUpdateSchema, memberPermissionsSchema, memberPreferencesSchema, inviteCreateSchema } from '../validators/calendar-validator.js';
+import { calendarCreateSchema, calendarUpdateSchema, calendarQuerySchema, memberPermissionsSchema, memberPreferencesSchema, inviteCreateSchema } from '../validators/calendar-validator.js';
+import { inviteQuerySchema } from '../validators/invite-validator.js';
 import { authorizeCalendar, authorizeCalendarOwner, authorizeSelf } from '../middlewares/calendar-middleware.js';
 import CalendarPermissions from '../models/calendarPermissions.js';
 
@@ -24,6 +25,7 @@ router.get("/:id",
   authorizeCalendar(), //anyone who belongs to the calendar
   calendar.get);
 router.get("/",
+  validate(calendarQuerySchema, 'query'),
   paginate(),
   calendar.getAll);
 router.patch("/:id",
@@ -65,6 +67,7 @@ router.patch("/:id/preferences",
 
 router.get("/:id/invites",
   authorizeCalendar(CalendarPermissions.CanInviteUsers),
+  validate(inviteQuerySchema, 'query'),
   paginate(),
   calendar.getInvites);
 router.post("/:id/invites",
