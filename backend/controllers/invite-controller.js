@@ -7,6 +7,8 @@ import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '.
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken } from '../utils/hasher.js';
 import getInviteStatusFilter from '../utils/invite-filter.js';
+import { notify } from '../services/notification.js';
+import NotificationTypes from '../models/notificationTypes.js';
 
 async function getLiveInvite(token) {
     const token_hash = hashToken(token);
@@ -49,7 +51,7 @@ async function joinCalendarOrEvent(invite, userId) {
         return;
     }
 
-    await DbCalendar.updateOne({
+    const result = await DbCalendar.updateOne({
         _id: invite.calendar,
         owner: { $ne: userId },
         'members.user': { $ne: userId },
@@ -61,6 +63,11 @@ async function joinCalendarOrEvent(invite, userId) {
 
     if (!await DbCalendar.exists({ _id: invite.calendar, is_archived: false, is_holiday: false })) {
         throw new ConflictError('Calendar is no longer available.');
+    }
+    if (result.modifiedCount) {
+        await notify(NotificationTypes.MemberJoined, invite, {
+            actor: userId, payload: { member: userId },
+        });
     }
 }
 
@@ -109,7 +116,10 @@ export default class InviteController {
 
     static async accept(req, res) {
         let invite = req.invite;
-        if (invite.status === InviteStatuses.Accepted) return res.json(invite.getPublicFields());
+        if (invite.status === InviteStatuses.Accepted) {
+            await notify(NotificationTypes.InviteAccepted, invite, { actor: req.user.id });
+            return res.json(invite.getPublicFields());
+        }
         await checkExpiration(invite);
         if (![InviteStatuses.Pending, InviteStatuses.Accepting].includes(invite.status)) {
             throw new ConflictError('Invitation is already declined.');
@@ -137,7 +147,10 @@ export default class InviteController {
 
             invite = claimed ?? await DirectInvite.findById(invite._id);
             if (!invite) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
-            if (invite.status === InviteStatuses.Accepted) return res.json(invite.getPublicFields());
+            if (invite.status === InviteStatuses.Accepted) {
+                await notify(NotificationTypes.InviteAccepted, invite, { calendar, actor: req.user.id });
+                return res.json(invite.getPublicFields());
+            }
             if (invite.status !== InviteStatuses.Accepting) throw new ConflictError(ERROR_MESSAGES.INVITE_NOT_PENDING);
         }
 
@@ -150,11 +163,15 @@ export default class InviteController {
             $set: { status: InviteStatuses.Accepted, invited_user: req.inviteRecipient._id },
         }, { new: true });
         if (!invite) throw new ConflictError('Invitation is no longer available.');
+        await notify(NotificationTypes.InviteAccepted, invite, { calendar, actor: req.user.id });
         res.json(invite.getPublicFields());
     }
 
     static async decline(req, res) {
-        if (req.invite.status === InviteStatuses.Declined) return res.json(req.invite.getPublicFields());
+        if (req.invite.status === InviteStatuses.Declined) {
+            await notify(NotificationTypes.InviteDeclined, req.invite, { actor: req.user.id });
+            return res.json(req.invite.getPublicFields());
+        }
         await checkExpiration(req.invite);
         const invite = await DirectInvite.findOneAndUpdate({
             _id: req.invite._id,
@@ -162,6 +179,7 @@ export default class InviteController {
             $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }],
         }, { $set: { status: InviteStatuses.Declined } }, { new: true });
         if (!invite) throw new ConflictError(ERROR_MESSAGES.INVITE_NOT_PENDING);
+        await notify(NotificationTypes.InviteDeclined, invite, { actor: req.user.id });
         res.json(invite.getPublicFields());
     }
 }

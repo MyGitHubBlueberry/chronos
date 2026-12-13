@@ -10,6 +10,8 @@ import { hashToken, generateRandomToken } from '../utils/hasher.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import logger from '../utils/logger.js';
 import getInviteStatusFilter from '../utils/invite-filter.js';
+import { notify } from '../services/notification.js';
+import NotificationTypes from '../models/notificationTypes.js';
 
 export default class CalendarController {
   static async create(req, res) {
@@ -63,6 +65,7 @@ export default class CalendarController {
       throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
     }
     await DbCalendar.findByIdAndDelete(req.params.id);
+    await notify(NotificationTypes.CalendarDeleted, req.calendar, { calendar: req.calendar, actor: req.user.id });
     res.status(204).end();
   }
 
@@ -97,9 +100,20 @@ export default class CalendarController {
     if (!member) {
       throw new NotFoundError(ERROR_MESSAGES.MISSING_MEMBER);
     }
+    const changes = {};
+    for (const [permission, value] of Object.entries(req.body)) {
+      if (member.permissions[permission] !== value) {
+        changes[permission] = { from: member.permissions[permission], to: value };
+      }
+    }
     Object.assign(member.permissions, req.body);
     member.permissions.updated_at = new Date();
     await req.calendar.save();
+    if (Object.keys(changes).length) {
+      await notify(NotificationTypes.PermissionsChanged, req.calendar, {
+        calendar: req.calendar, actor: req.user.id, users: [member.user], payload: { changes },
+      });
+    }
     res.json(member.permissions);
   }
 
@@ -115,12 +129,19 @@ export default class CalendarController {
 
     req.calendar.members.splice(index, 1);
     await req.calendar.save();
+    await notify(NotificationTypes.MemberRemoved, req.calendar, {
+      calendar: req.calendar, actor: req.user.id, users: [req.params.member_id],
+    });
     res.status(204).end();
   }
 
   static async archive(req, res) {
+    const wasArchived = req.calendar.is_archived;
     req.calendar.is_archived = true;
     await req.calendar.save();
+    if (!wasArchived) {
+      await notify(NotificationTypes.CalendarArchived, req.calendar, { calendar: req.calendar, actor: req.user.id });
+    }
     res.json(req.calendar);
   }
 
@@ -198,6 +219,8 @@ export default class CalendarController {
       { new: true, upsert: true },
     );
 
+    await notify(NotificationTypes.InviteReceived, directInvite, { calendar: req.calendar, actor: req.user.id });
+
     if (invited_email) {
       const inviter = await DbUser.findById(req.user.id);
       sendMail(invited_email, token, eventDoc
@@ -229,12 +252,15 @@ export default class CalendarController {
   }
 
   static async deleteInvite(req, res) {
-    const { deletedCount } = await DbInvite.deleteOne({ _id: req.params.invite_id, calendar: req.params.id, status: { $ne: InviteStatuses.Accepting } });
-    if (deletedCount === 0) {
+    const invite = await DbInvite.findOneAndDelete({ _id: req.params.invite_id, calendar: req.params.id, status: { $ne: InviteStatuses.Accepting } });
+    if (!invite) {
       if (await DbInvite.exists({ _id: req.params.invite_id, calendar: req.params.id, status: InviteStatuses.Accepting })) {
         throw new ConflictError(ERROR_MESSAGES.INVITE_BEING_ACCEPTED);
       }
       throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
+    }
+    if (invite.status === InviteStatuses.Pending && (!invite.expires_at || invite.expires_at > new Date())) {
+      await notify(NotificationTypes.InviteRevoked, invite, { calendar: req.calendar, actor: req.user.id });
     }
     res.status(204).end();
   }

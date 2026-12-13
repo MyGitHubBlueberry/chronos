@@ -6,6 +6,8 @@ import EventTypes from '../models/eventTypes.js';
 import { eventCreateSchema } from '../validators/event-validator.js';
 import { BadRequestError, ValidationError, NotFoundError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
+import { notify } from '../services/notification.js';
+import NotificationTypes from '../models/notificationTypes.js';
 
 const eventModels = {
     [EventTypes.Arrangement]: Arrangement,
@@ -56,6 +58,9 @@ export default class EventController {
     static async create(req, res) {
         const data = await prepareEvent(req.body, req.calendar);
         const event = await eventModels[data.type].create({ ...data, author: req.user.id, calendar: req.calendar._id });
+        if (!req.calendar.is_holiday) {
+            await notify(NotificationTypes.EventCreated, event, { calendar: req.calendar, actor: req.user.id });
+        }
         res.status(201).json(event);
     }
 
@@ -85,14 +90,32 @@ export default class EventController {
 
     static async update(req, res) {
         const data = await prepareEvent(req.body, req.calendar, req.event);
+        const changes = {};
+        for (const field of ['start_at', 'end_at', 'is_all_day']) {
+            const from = req.event[field];
+            const to = data[field];
+            if ((from instanceof Date ? from.getTime() : from) !== (to instanceof Date ? to.getTime() : to)) {
+                changes[field] = { from, to };
+            }
+        }
+        if (changes.start_at) {
+            req.event.notified_at = null;
+            req.event.notification_claimed_at = null;
+        }
         Object.assign(req.event, data);
         await req.event.save();
+        if (Object.keys(changes).length) {
+            await notify(NotificationTypes.EventUpdated, req.event, {
+                calendar: req.calendar, actor: req.user.id, payload: { changes },
+            });
+        }
         res.json(req.event);
     }
 
     static async delete(req, res) {
         const event = await DbEvent.findOneAndDelete({ _id: req.event._id, calendar: req.calendar._id });
         if (!event) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+        await notify(NotificationTypes.EventCancelled, event, { calendar: req.calendar, actor: req.user.id });
         res.status(204).end();
     }
 }

@@ -9,6 +9,7 @@ const ModelNames = Object.freeze({
     RefreshToken: 'RefreshToken',
     HolidayCache: 'HolidayCache',
     CalendarPreferences: 'CalendarPreferences',
+    Notification: 'Notification',
 });
 
 export default ModelNames;

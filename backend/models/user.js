@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 const { Schema } = mongoose;
 
 import ModelNames from './modelNames.js';
+import DbNotification from './notification.js';
 
 //todo: maybe add validator functions
 const userSchema = new Schema({
@@ -60,6 +61,7 @@ userSchema.pre('findOneAndDelete', async function() {
     await Event.updateMany({ attendees: user._id }, { $pull: { attendees: user._id } });
 
     await mongoose.model(ModelNames.DirectInvite).deleteMany({ created_by: user._id });
+    await DbNotification.deleteMany({ user: user._id });
 });
 
 export default mongoose.model(ModelNames.User, userSchema);

@@ -1,0 +1,101 @@
+import { randomUUID } from 'node:crypto';
+import DbNotification from '../models/notification.js';
+import DbUser from '../models/user.js';
+import { DirectInvite } from '../models/invite.js';
+import InviteStatuses from '../models/inviteStatuses.js';
+import { DbCalendar, DbCalendarPreferences } from '../models/calendar.js';
+import ModelNames from '../models/modelNames.js';
+import NotificationTypes from '../models/notificationTypes.js';
+import logger from '../utils/logger.js';
+
+export async function resolveRecipients(type, source, calendar, users) {
+    if (!users) {
+        switch (type) {
+            case NotificationTypes.InviteReceived:
+            case NotificationTypes.InviteRevoked: {
+                const email = source.invited_email?.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const user = source.invited_user || (email && (await DbUser.findOne({
+                    email: new RegExp(`^${email}$`, 'i'),
+                }))?._id);
+                users = [user];
+                break;
+            }
+            case NotificationTypes.InviteAccepted:
+            case NotificationTypes.InviteDeclined:
+                users = [source.created_by];
+                break;
+            case NotificationTypes.MemberJoined:
+                users = [calendar.owner];
+                break;
+            case NotificationTypes.CalendarArchived:
+            case NotificationTypes.CalendarDeleted:
+                users = calendar.members.map(member => member.user);
+                break;
+            case NotificationTypes.ReminderDue:
+                users = [source.author];
+                break;
+            case NotificationTypes.EventUpcoming:
+            case NotificationTypes.EventCancelled:
+                users = source.attendees;
+                break;
+            default:
+                users = [source.author, ...(source.attendees || [])];
+        }
+    }
+
+    const ids = [...new Set(users.filter(Boolean).map(user => user.toString()))];
+    if (!ids.length) return [];
+
+    const muted = await DbCalendarPreferences.find({ calendar: calendar._id, user: { $in: ids }, is_muted: true });
+    const mutedIds = new Set(muted.map(preference => preference.user.toString()));
+    return ids.filter(id => !mutedIds.has(id));
+}
+
+export async function createNotifications(type, source, { calendar, actor, users, payload = {}, key } = {}) {
+    calendar ??= await DbCalendar.findById(source.calendar);
+    if (!calendar) return;
+
+    const recipients = await resolveRecipients(type, source, calendar, users);
+    const ref_type = type.startsWith('invite_') ? ModelNames.Invite
+        : type.startsWith('event_') || type === NotificationTypes.ReminderDue ? ModelNames.Event : ModelNames.Calendar;
+    const ref = ref_type === ModelNames.Calendar ? calendar._id : source._id;
+    key ??= type.startsWith('invite_') ? `${type}:${source._id}` : randomUUID();
+
+    for (const user of recipients) {
+        if (actor && user === actor.toString()) continue;
+        await DbNotification.updateOne({ user, key }, {
+            $setOnInsert: {
+                user, key, calendar: calendar._id, type, ref_type, ref, actor,
+                payload: { calendar_title: calendar.title, title: source.title, ...payload },
+                read_at: null,
+                created_at: new Date(),
+            },
+        }, { upsert: true });
+    }
+}
+
+export async function notify(type, source, options) {
+    try {
+        await createNotifications(type, source, options);
+    } catch (err) {
+        logger.error({ err, type, sourceId: source._id }, 'Failed to create notification');
+    }
+}
+
+export async function notifyPendingInvites(user) {
+    try {
+        const email = new RegExp(`^${user.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+        const invites = await DirectInvite.find({
+            status: InviteStatuses.Pending,
+            $and: [
+                { $or: [{ invited_user: user._id }, { invited_user: null, invited_email: email }] },
+                { $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }] },
+            ],
+        });
+        for (const invite of invites) {
+            await createNotifications(NotificationTypes.InviteReceived, invite, { actor: invite.created_by, users: [user._id] });
+        }
+    } catch (err) {
+        logger.error({ err, userId: user._id }, 'Failed to create pending invite notifications');
+    }
+}

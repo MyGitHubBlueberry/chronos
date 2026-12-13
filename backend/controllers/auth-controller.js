@@ -9,6 +9,7 @@ import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } fro
 import { getHolidays } from '../services/holiday.js';
 import { Arrangement } from '../models/event.js';
 import logger from '../utils/logger.js';
+import { notifyPendingInvites } from '../services/notification.js';
 
 const REFRESH_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const EMAIL_TOKEN_LIFETIME_MS = 10 * 60 * 60 * 1000;
@@ -59,6 +60,8 @@ export default class AuthController {
         if (!user.is_email_confirmed) {
             throw new ForbiddenError(ERROR_MESSAGES.EMAIL_NOT_CONFIRMED);
         }
+
+        await notifyPendingInvites(user);
 
         const refresh = generateRandomToken();
 
