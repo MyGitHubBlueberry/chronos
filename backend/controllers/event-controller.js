@@ -3,11 +3,13 @@ import DbCategory from '../models/category.js';
 import '../models/eventModification.js';
 import '../models/invite.js';
 import EventTypes from '../models/eventTypes.js';
+import RecurrenceEndModes from '../models/recurrenceEndModes.js';
 import { eventCreateSchema } from '../validators/event-validator.js';
 import { BadRequestError, ValidationError, NotFoundError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
+import { expandOccurrences } from '../services/recurrence.js';
 
 const eventModels = {
     [EventTypes.Arrangement]: Arrangement,
@@ -65,27 +67,70 @@ export default class EventController {
     }
 
     static async get(req, res) {
-        res.json(req.event);
+        const { occurrence_start_at } = req.validatedQuery;
+        if (!occurrence_start_at || !req.event.recurrence) {
+            return res.json(req.event);
+        }
+
+        const windowEnd = new Date(occurrence_start_at.getTime() + 1);
+        const [occurrence] = expandOccurrences(req.event, occurrence_start_at, windowEnd)
+            .filter(candidate => candidate.occurrence_start_at.getTime() === occurrence_start_at.getTime());
+        if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+
+        // TODO(event-modification): apply a per-occurrence override/cancellation here.
+        const data = req.event.toObject();
+        delete data.recurrence;
+        res.json({ ...data, ...occurrence });
     }
 
     static async getAll(req, res) {
         const { from, to, page, limit, type, category } = req.validatedQuery;
-        const filter = {
-            calendar: req.calendar._id,
+        const baseFilter = { calendar: req.calendar._id };
+        if (type !== undefined) baseFilter.type = type;
+        if (category !== undefined) baseFilter.category = category;
+
+        const nonRecurring = await DbEvent.find({
+            ...baseFilter,
+            recurrence: null,
             start_at: { $lt: to },
             $or: [
                 { end_at: { $gt: from } },
                 { end_at: null, start_at: { $gte: from } },
             ],
-        };
-        if (type !== undefined) filter.type = type;
-        if (category !== undefined) filter.category = category;
-        const [events, total] = await DbEvent.findAndCount(filter, null, {
-            sort: { start_at: 1, _id: 1 },
-            skip: (page - 1) * limit,
-            limit,
         });
-        res.json({ data: events, page, limit, total, total_pages: Math.ceil(total / limit) });
+
+        const recurring = await DbEvent.find({
+            ...baseFilter,
+            recurrence: { $ne: null },
+            start_at: { $lt: to },
+            $or: [
+                { 'recurrence.end.mode': { $ne: RecurrenceEndModes.Until } },
+                { 'recurrence.end.until_at': { $gte: from } },
+            ],
+        });
+
+        const occurrences = nonRecurring.map(event => {
+            const data = event.toObject();
+            return { ...data, occurrence_start_at: data.start_at };
+        });
+
+        for (const event of recurring) {
+            for (const occurrence of expandOccurrences(event, from, to)) {
+                // todo (event-modification)
+
+                const data = event.toObject();
+                delete data.recurrence;
+                occurrences.push({ ...data, ...occurrence });
+            }
+        }
+
+        occurrences.sort((a, b) => a.start_at - b.start_at
+            || String(a._id).localeCompare(String(b._id))
+            || a.occurrence_start_at - b.occurrence_start_at);
+
+        const total = occurrences.length;
+        const skip = (page - 1) * limit;
+        res.json({ data: occurrences.slice(skip, skip + limit), page, limit, total, total_pages: Math.ceil(total / limit) });
     }
 
     static async update(req, res) {
