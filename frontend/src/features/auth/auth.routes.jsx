@@ -5,6 +5,7 @@ import { registerAction } from './actions/registerAction.js'
 import { resendEmailVerificationAction } from './actions/resendEmailVerificationAction.js'
 import { resetPasswordAction } from './actions/resetPasswordAction.js'
 import { confirmEmailLoader } from './loaders/confirmEmailLoader.js'
+import { resetPasswordLoader } from './loaders/resetPasswordLoader.js'
 import ConfirmEmailPage from './pages/ConfirmEmailPage.jsx'
 import ConfirmEmailPending from './pages/ConfirmEmailPending.jsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
@@ -22,6 +23,12 @@ export const authRoutes = [
   { path: ROUTES.confirmEmail, Component: ConfirmEmailPage, HydrateFallback: ConfirmEmailPending, loader: confirmEmailLoader },
   { path: ROUTES.forgotPassword, Component: ForgotPasswordPage, action: forgotPasswordAction },
   { path: ROUTES.forgotPasswordSent, Component: ForgotPasswordSentPage },
-  { path: ROUTES.resetPassword, Component: ResetPasswordPage, action: resetPasswordAction },
+  {
+    path: ROUTES.resetPassword,
+    Component: ResetPasswordPage,
+    loader: resetPasswordLoader,
+    shouldRevalidate: () => false,
+    action: resetPasswordAction,
+  },
   { path: ROUTES.resetPasswordSuccess, Component: ResetPasswordSuccessPage },
 ]
