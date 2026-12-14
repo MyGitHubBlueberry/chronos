@@ -1,6 +1,8 @@
 import { ROUTES } from '../../app/routes.constants.js'
 import { loginAction } from './actions/loginAction.js'
+import { confirmEmailLoader } from './loaders/confirmEmailLoader.js'
 import ConfirmEmailPage from './pages/ConfirmEmailPage.jsx'
+import ConfirmEmailPending from './pages/ConfirmEmailPending.jsx'
 import ForgotPasswordPage from './pages/ForgotPasswordPage.jsx'
 import ForgotPasswordSentPage from './pages/ForgotPasswordSentPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -13,7 +15,7 @@ export const authRoutes = [
   { path: ROUTES.login, Component: LoginPage, action: loginAction },
   { path: ROUTES.register, Component: RegisterPage },
   { path: ROUTES.verifyEmail, Component: VerifyEmailPage },
-  { path: ROUTES.confirmEmail, Component: ConfirmEmailPage },
+  { path: ROUTES.confirmEmail, Component: ConfirmEmailPage, HydrateFallback: ConfirmEmailPending, loader: confirmEmailLoader },
   { path: ROUTES.forgotPassword, Component: ForgotPasswordPage },
   { path: ROUTES.forgotPasswordSent, Component: ForgotPasswordSentPage },
   { path: ROUTES.resetPassword, Component: ResetPasswordPage },

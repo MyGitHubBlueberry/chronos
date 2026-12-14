@@ -12,3 +12,9 @@ export const login = async (credentials) => {
 
   return user
 }
+
+export const confirmEmail = (token) =>
+  apiRequest(AUTH_API_PATHS.confirmEmail(token), {
+    method: 'POST',
+    auth: false,
+  })

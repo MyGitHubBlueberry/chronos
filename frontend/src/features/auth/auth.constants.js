@@ -25,3 +25,11 @@ export const LOGIN_ERROR_KEYS_BY_STATUS = Object.freeze({
   [StatusCodes.UNAUTHORIZED]: AUTH_ERROR_KEYS.invalidCredentials,
   [StatusCodes.FORBIDDEN]: AUTH_ERROR_KEYS.emailNotVerified,
 })
+
+export const CONFIRM_EMAIL_STATUS = Object.freeze({
+  confirmed: 'confirmed',
+  invalid: 'invalid',
+  network: 'network',
+})
+
+export const CONFIRM_EMAIL_TOKEN_PARAM = 'token'
