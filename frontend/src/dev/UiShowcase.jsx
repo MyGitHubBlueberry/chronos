@@ -1,6 +1,7 @@
 import Button from '../shared/ui/Button/Button.jsx'
 import Input from '../shared/ui/Input/Input.jsx'
 import Link from '../shared/ui/Link/Link.jsx'
+import IconShowcase from './IconShowcase.jsx'
 import showcaseMessages from '../locales/en/uiShowcase.json'
 
 const { buttons, inputs, links } = showcaseMessages
@@ -30,6 +31,7 @@ const UiShowcase = () => (
         {links.forgotPrompt} <Link href="#">{links.reset}</Link>
       </p>
     </div>
+    <IconShowcase />
   </div>
 )
 

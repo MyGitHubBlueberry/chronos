@@ -23,5 +23,10 @@
     "standalone": "Standalone link",
     "forgotPrompt": "Forgot password?",
     "reset": "Reset it."
+  },
+  "icons": {
+    "heading": "Icons",
+    "sizes": "Each icon at 16, 24 and 32 px.",
+    "authHeading": "Auth status icons at 64 px"
   }
 }
