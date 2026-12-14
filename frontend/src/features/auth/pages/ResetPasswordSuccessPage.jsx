@@ -13,7 +13,7 @@ const ResetPasswordSuccessPage = () => {
     <AuthStatusLayout icon={<VerifiedIcon size={ICON_SIZES.hero} strokeWidth={ICON_STROKE_WIDTHS.hero} />}>
       <div className={styles.text}>
         <h1>{t('status.resetPasswordSuccess.title')}</h1>
-        <h3>{t('status.resetPasswordSuccess.body')}</h3>
+        <p className={styles.body}>{t('status.resetPasswordSuccess.body')}</p>
       </div>
       <Button as={RouterLink} to={ROUTES.login}>
         {t('status.resetPasswordSuccess.login')}

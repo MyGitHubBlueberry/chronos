@@ -8,3 +8,10 @@
   background-color: var(--color-surface);
   text-align: start;
 }
+
+.text {
+  font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-base);
+  text-wrap: balance;
+}

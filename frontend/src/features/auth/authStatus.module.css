@@ -4,6 +4,32 @@
   gap: var(--spacing-sm);
 }
 
+.body {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-base);
+  text-wrap: balance;
+}
+
+.hint {
+  font-size: var(--font-size-h4);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-base);
+  text-wrap: balance;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  inline-size: 100%;
+  text-align: start;
+}
+
+.formError {
+  text-align: center;
+}
+
 .actions {
   display: flex;
   flex-direction: column;

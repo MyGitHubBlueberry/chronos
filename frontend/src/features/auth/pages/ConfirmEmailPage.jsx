@@ -24,8 +24,8 @@ const ConfirmEmailPage = () => {
     >
       <div className={styles.text}>
         <h1>{copy('title')}</h1>
-        <h3>{copy('body')}</h3>
-        {status === CONFIRM_EMAIL_STATUS.confirmed && <h4>{copy('hint')}</h4>}
+        <p className={styles.body}>{copy('body')}</p>
+        {status === CONFIRM_EMAIL_STATUS.confirmed && <p className={styles.hint}>{copy('hint')}</p>}
       </div>
       <div className={styles.actions}>
         {status === CONFIRM_EMAIL_STATUS.network ? (

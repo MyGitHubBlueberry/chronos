@@ -14,7 +14,7 @@ const ForgotPasswordPage = () => {
     >
       <div className={styles.text}>
         <h1>{t('status.forgotPassword.title')}</h1>
-        <h3>{t('status.forgotPassword.body')}</h3>
+        <p className={styles.body}>{t('status.forgotPassword.body')}</p>
       </div>
       <ForgotPasswordForm />
     </AuthStatusLayout>

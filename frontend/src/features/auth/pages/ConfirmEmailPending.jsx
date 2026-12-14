@@ -9,7 +9,7 @@ const ConfirmEmailPending = () => {
     <AuthStatusLayout>
       <div className={styles.text} role="status">
         <h1>{t('status.confirmEmail.pending.title')}</h1>
-        <h3>{t('status.confirmEmail.pending.body')}</h3>
+        <p className={styles.body}>{t('status.confirmEmail.pending.body')}</p>
       </div>
     </AuthStatusLayout>
   )
