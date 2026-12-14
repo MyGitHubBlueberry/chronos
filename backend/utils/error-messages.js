@@ -16,6 +16,8 @@ const ERROR_MESSAGES = Object.freeze({
     LOGIN_IN_USE: 'Login is already in use.',
     MISSING_CALENDAR: 'Calendar not found.',
     MISSING_EVENT: 'Event not found.',
+    MISSING_MODIFICATION: 'Event modification not found.',
+    MODIFICATION_EXISTS: 'This occurrence already has a modification.',
     MISSING_MEMBER: 'Member not found.',
     MISSING_INVITE: 'Invite not found.',
     MISSING_CATEGORY: 'Category not found.',

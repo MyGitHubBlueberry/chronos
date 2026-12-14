@@ -7,6 +7,8 @@ import RecurrenceFrequencies from './recurrenceFrequencies.js';
 import RecurrenceModes from './recurrenceModes.js';
 import RecurrenceEndModes from './recurrenceEndModes.js';
 import RecurrenceOrdinals from './recurrenceOrdinals.js';
+import ReminderAnchors from './reminderAnchors.js';
+import ReminderOffsetUnits from './reminderOffsetUnits.js';
 
 const recurrenceSchema = new Schema({
     frequency: { type: String, enum: Object.values(RecurrenceFrequencies), required: true },
@@ -82,15 +84,16 @@ const Task = Event.discriminator(EventTypes.Task, new Schema({
 
 const Reminder = Event.discriminator(EventTypes.Reminder, new Schema({
     related_event: { type: Schema.Types.ObjectId, ref: ModelNames.Event },
+    related_occurrence_start_at: Date,
     anchor: {
         type: String,
-        enum: ['before_start', 'after_start', 'before_end', 'after_end', 'absolute'],
-        default: 'absolute', //absolute for start and end; other for offset.
+        enum: Object.values(ReminderAnchors),
+        default: ReminderAnchors.Absolute,
     },
     offset: Number,
     offset_unit: {
         type: String,
-        enum: ['minutes', 'hours', 'days'],
+        enum: Object.values(ReminderOffsetUnits),
     },
 }));
 

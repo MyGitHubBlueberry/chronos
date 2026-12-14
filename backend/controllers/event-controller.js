@@ -1,16 +1,19 @@
 import DbEvent, { Arrangement, Task, Reminder } from '../models/event.js';
 import DbCategory from '../models/category.js';
-import '../models/eventModification.js';
+import DbEventModification from '../models/eventModification.js';
+import EventModificationController from './event-modification-controller.js';
 import '../models/invite.js';
 import EventTypes from '../models/eventTypes.js';
 import RecurrenceEndModes from '../models/recurrenceEndModes.js';
 import { eventCreateSchema } from '../validators/event-validator.js';
-import { BadRequestError, ValidationError, NotFoundError, NotImplementedError } from '../utils/error.js';
+import { BadRequestError, ValidationError, NotFoundError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
-import { expandOccurrences } from '../services/recurrence.js';
+import { expandOccurrences, resolveOccurrence, applyModification } from '../services/recurrence.js';
 import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
+import ReminderAnchors from '../models/reminderAnchors.js';
+import { resolveReminder } from '../services/reminder.js';
 
 const eventModels = {
   [EventTypes.Arrangement]: Arrangement,
@@ -18,17 +21,20 @@ const eventModels = {
   [EventTypes.Reminder]: Reminder,
 };
 
-function resolveOccurrence(event, occurrence_start_at) {
-  const windowEnd = new Date(occurrence_start_at.getTime() + 1);
-  return expandOccurrences(event, occurrence_start_at, windowEnd)
-    .find(candidate => candidate.occurrence_start_at.getTime() === occurrence_start_at.getTime()) ?? null;
-}
-
 async function prepareEvent(body, calendar, event) {
-  const fields = ['type', 'title', 'description', 'start_at', 'end_at', 'is_all_day', 'color', 'category', 'duration_minutes', 'is_done'];
+  const fields = ['type', 'title', 'description', 'start_at', 'end_at', 'is_all_day', 'color', 'category', 'duration_minutes', 'is_done',
+    'recurrence', 'related_event', 'related_occurrence_start_at', 'anchor', 'offset', 'offset_unit'];
   const data = event ? Object.fromEntries(fields.filter(field => event[field] !== undefined && event[field] !== null)
     .map(field => [field, event[field]])) : {};
   Object.assign(data, body);
+
+  if (data.type === EventTypes.Reminder && data.anchor && data.anchor !== ReminderAnchors.Absolute) {
+    const reminder = await resolveReminder(data, calendar._id);
+    data.start_at = reminder.start_at;
+  } else if (data.type === EventTypes.Reminder && data.related_event) {
+    const related = await DbEvent.exists({ _id: data.related_event, calendar: calendar._id, type: { $ne: EventTypes.Reminder } });
+    if (!related) throw new BadRequestError('Related event must be an arrangement or task in the same calendar.');
+  }
 
   if (data.is_all_day && !data.end_at && data.type !== EventTypes.Arrangement) {
     data.end_at = new Date(data.start_at.getTime() + 86400000);
@@ -48,10 +54,12 @@ async function prepareEvent(body, calendar, event) {
   }
 
   const input = { ...data };
-  for (const field of ['start_at', 'end_at']) {
+  for (const field of ['start_at', 'end_at', 'related_occurrence_start_at']) {
     if (input[field] instanceof Date) input[field] = input[field].toISOString();
   }
   if (input.category) input.category = input.category.toString();
+  if (input.related_event) input.related_event = input.related_event.toString();
+  if (input.recurrence) input.recurrence = JSON.parse(JSON.stringify(input.recurrence));
 
   const result = eventCreateSchema.safeParse(input);
   if (!result.success) throw new ValidationError(ERROR_MESSAGES.VALIDATION_FAILED, result.error.flatten());
@@ -82,17 +90,17 @@ export default class EventController {
     const occurrence = resolveOccurrence(req.event, occurrence_start_at);
     if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
 
-    // TODO(event-modification): apply a per-occurrence override/cancellation here.
+    const modification = await DbEventModification.findOne({ event: req.event._id, occurrence_start_at });
+    if (modification?.is_cancelled) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
     const data = req.event.toObject();
     delete data.recurrence;
-    res.json({ ...data, ...occurrence });
+    res.json({ ...data, ...applyModification(occurrence, modification) });
   }
 
   static async getAll(req, res) {
     const { from, to, page, limit, type, category } = req.validatedQuery;
     const baseFilter = { calendar: req.calendar._id };
     if (type !== undefined) baseFilter.type = type;
-    if (category !== undefined) baseFilter.category = category;
 
     const nonRecurring = await DbEvent.find({
       ...baseFilter,
@@ -107,12 +115,8 @@ export default class EventController {
     const recurring = await DbEvent.find({
       ...baseFilter,
       recurrence: { $ne: null },
-      start_at: { $lt: to },
-      $or: [
-        { 'recurrence.end.mode': { $ne: RecurrenceEndModes.Until } },
-        { 'recurrence.end.until_at': { $gte: from } },
-      ],
     });
+    const modifications = await DbEventModification.find({ event: { $in: recurring.map(event => event._id) } });
 
     const occurrences = nonRecurring.map(event => {
       const data = event.toObject();
@@ -120,9 +124,8 @@ export default class EventController {
     });
 
     for (const event of recurring) {
-      for (const occurrence of expandOccurrences(event, from, to)) {
-        // todo (event-modification)
-
+      const overrides = modifications.filter(modification => modification.event.equals(event._id));
+      for (const occurrence of expandOccurrences(event, from, to, overrides)) {
         const data = event.toObject();
         delete data.recurrence;
         occurrences.push({ ...data, ...occurrence });
@@ -133,9 +136,10 @@ export default class EventController {
       || String(a._id).localeCompare(String(b._id))
       || a.occurrence_start_at - b.occurrence_start_at);
 
-    const total = occurrences.length;
+    const filtered = category === undefined ? occurrences : occurrences.filter(occurrence => String(occurrence.category) === category.toLowerCase());
+    const total = filtered.length;
     const skip = (page - 1) * limit;
-    res.json({ data: occurrences.slice(skip, skip + limit), page, limit, total, total_pages: Math.ceil(total / limit) });
+    res.json({ data: filtered.slice(skip, skip + limit), page, limit, total, total_pages: Math.ceil(total / limit) });
   }
 
   static async update(req, res) {
@@ -146,9 +150,8 @@ export default class EventController {
       if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
 
       if (scope === RecurrenceEditScopes.This) {
-        // todo (event-modification)
-        throw new NotImplementedError('Editing a single occurrence is not supported yet.');
-      } else { // this_and_future
+        return EventModificationController.updateOccurrence(req, res);
+      } else {
         const untilAt = new Date(occurrence_start_at.getTime() - 1);
         await DbEvent.updateOne({ _id: req.event._id }, {
           $set: { 'recurrence.end.mode': RecurrenceEndModes.Until, 'recurrence.end.until_at': untilAt },
@@ -188,7 +191,9 @@ export default class EventController {
         changes[field] = { from, to };
       }
     }
-    if (changes.start_at) {
+    const scheduleChanged = ['start_at', 'related_event', 'related_occurrence_start_at', 'anchor', 'offset', 'offset_unit']
+      .some(field => String(req.event[field] ?? '') !== String(data[field] ?? ''));
+    if (scheduleChanged) {
       req.event.notified_at = null;
       req.event.notification_claimed_at = null;
     }
@@ -210,9 +215,9 @@ export default class EventController {
       if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
 
       if (scope === RecurrenceEditScopes.This) {
-        // TODO(event-modification)
-        throw new NotImplementedError('Cancelling a single occurrence is not supported yet.');
-      } else { // this_and_future
+        req.body = { is_cancelled: true };
+        return EventModificationController.updateOccurrence(req, res);
+      } else {
         const untilAt = new Date(occurrence_start_at.getTime() - 1);
         const event = await DbEvent.findOneAndUpdate({ _id: req.event._id, calendar: req.calendar._id }, {
           $set: { 'recurrence.end.mode': RecurrenceEndModes.Until, 'recurrence.end.until_at': untilAt },

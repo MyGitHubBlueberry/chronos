@@ -62,20 +62,43 @@ function toRRuleOptions(recurrence, dtstart) {
   return options;
 }
 
-// Expands a recurring event's rule into concrete occurrence {start_at, end_at} pairs
-// overlapping [from, to).
-//
-// Does not account for EventModification overrides/cancellations.
-export function expandOccurrences(event, from, to) {
+export function applyModification(occurrence, modification) {
+  if (!modification) return occurrence;
+
+  const data = { ...occurrence };
+  if (modification.start_at) {
+    data.start_at = modification.start_at;
+    if (data.end_at) {
+      data.end_at = new Date(data.end_at.getTime() + data.start_at.getTime() - occurrence.start_at.getTime());
+    }
+  }
+  for (const field of ['title', 'description', 'end_at', 'color', 'category', 'is_cancelled']) {
+    if (modification[field] !== undefined) data[field] = modification[field];
+  }
+  return data;
+}
+
+export function resolveOccurrence(event, occurrence_start_at) {
+  return expandOccurrences(event, occurrence_start_at, new Date(occurrence_start_at.getTime() + 1))
+    .find(occurrence => occurrence.occurrence_start_at.getTime() === occurrence_start_at.getTime()) ?? null;
+}
+
+export function expandOccurrences(event, from, to, modifications = []) {
   const { recurrence, start_at, end_at } = event;
   if (!recurrence) return [];
 
   const durationMs = end_at ? end_at.getTime() - start_at.getTime() : 0;
   const rule = new RRule(toRRuleOptions(recurrence, start_at));
 
-  // widen the lower bound so a long occurrence starting before `from` but overlapping into it isn't missed
   const windowStart = new Date(from.getTime() - durationMs);
   const starts = rule.between(windowStart, to, true);
+  const overrides = new Map(modifications.map(modification => [modification.occurrence_start_at.getTime(), modification]));
+
+  for (const modification of modifications) {
+    const original = modification.occurrence_start_at;
+    if (starts.some(start => start.getTime() === original.getTime())) continue;
+    if (rule.between(original, original, true).length) starts.push(original);
+  }
 
   return starts
     .map(occurrenceStart => ({
@@ -83,6 +106,8 @@ export function expandOccurrences(event, from, to) {
       start_at: occurrenceStart,
       end_at: end_at ? new Date(occurrenceStart.getTime() + durationMs) : undefined,
     }))
-    .filter(occurrence => occurrence.start_at < to
-      && (occurrence.end_at ? occurrence.end_at > from : occurrence.start_at >= from));
+    .map(occurrence => applyModification(occurrence, overrides.get(occurrence.occurrence_start_at.getTime())))
+    .filter(occurrence => !occurrence.is_cancelled && occurrence.start_at < to
+      && (occurrence.end_at ? occurrence.end_at > from : occurrence.start_at >= from))
+    .sort((a, b) => a.start_at - b.start_at);
 }

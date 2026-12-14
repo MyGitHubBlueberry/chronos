@@ -5,6 +5,8 @@ import RecurrenceModes from '../models/recurrenceModes.js';
 import RecurrenceEndModes from '../models/recurrenceEndModes.js';
 import RecurrenceOrdinals from '../models/recurrenceOrdinals.js';
 import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
+import ReminderAnchors from '../models/reminderAnchors.js';
+import ReminderOffsetUnits from '../models/reminderOffsetUnits.js';
 
 const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid identifier format.');
 const dateSchema = z.iso.datetime({ offset: true }).transform(value => new Date(value));
@@ -101,6 +103,12 @@ const eventSchemas = {
   [EventTypes.Reminder]: z.strictObject({
     ...commonFields,
     type: z.literal(EventTypes.Reminder),
+    start_at: dateSchema.optional(),
+    related_event: objectIdSchema.nullable().optional(),
+    related_occurrence_start_at: dateSchema.nullable().optional(),
+    anchor: z.enum(Object.values(ReminderAnchors)).optional(),
+    offset: z.number().int().min(0).max(527040).nullable().optional(),
+    offset_unit: z.enum(Object.values(ReminderOffsetUnits)).nullable().optional(),
     recurrence: recurrenceSchema.optional(),
   }),
 };
@@ -118,7 +126,20 @@ function validateDates(data, ctx) {
   }
 }
 
-const eventCreateSchema = z.discriminatedUnion('type', Object.values(eventSchemas)).superRefine(validateDates);
+const eventCreateSchema = z.discriminatedUnion('type', Object.values(eventSchemas)).superRefine((data, ctx) => {
+  validateDates(data, ctx);
+  if (data.type !== EventTypes.Reminder) return;
+  if (!data.anchor || data.anchor === ReminderAnchors.Absolute) {
+    if (!data.start_at) ctx.addIssue({ code: 'custom', path: ['start_at'], message: 'start_at is required.' });
+    return;
+  }
+  for (const field of ['related_event', 'offset', 'offset_unit']) {
+    if (data[field] == null) ctx.addIssue({ code: 'custom', path: [field], message: 'Required for relative reminders.' });
+  }
+  if (data.recurrence || data.is_all_day) {
+    ctx.addIssue({ code: 'custom', path: ['anchor'], message: 'Relative reminders target one occurrence and cannot be recurring or all-day.' });
+  }
+});
 const eventUpdateSchemas = Object.fromEntries(Object.entries(eventSchemas).map(([type, schema]) => [
   type,
   schema.omit({ type: true, recurrence: true }).partial().refine(data => Object.keys(data).length > 0, {

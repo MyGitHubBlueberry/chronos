@@ -1,13 +1,17 @@
 import express from 'express';
+import modificationRouter from './event-modification-router.js';
 import event from '../controllers/event-controller.js';
 import validate from '../middlewares/validate-middleware.js';
 import { authorizeCalendar } from '../middlewares/calendar-middleware.js';
 import { authorizeEvent, authorizeEventRead } from '../middlewares/event-middleware.js';
 import { eventCreateSchema, eventUpdateSchemas, calendarParamsSchema, eventParamsSchema, eventQuerySchema, occurrenceQuerySchema, occurrenceScopeQuerySchema } from '../validators/event-validator.js';
+import { modificationUpdateSchema } from '../validators/event-modification-validator.js';
+import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
 
 const router = express.Router({ mergeParams: true });
 
 router.use(validate(calendarParamsSchema, 'params'));
+router.use('/:event_id/modifications', modificationRouter);
 
 router.post('/',
   authorizeCalendar(),
@@ -28,7 +32,8 @@ router.patch('/:event_id',
   validate(occurrenceScopeQuerySchema, 'query'),
   authorizeCalendar(),
   authorizeEvent('update'),
-  validate(req => eventUpdateSchemas[req.event.type]),
+  validate(req => req.event.recurrence && req.validatedQuery.scope === RecurrenceEditScopes.This
+    ? modificationUpdateSchema : eventUpdateSchemas[req.event.type]),
   event.update);
 router.delete('/:event_id',
   validate(eventParamsSchema, 'params'),
