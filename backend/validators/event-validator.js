@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import EventTypes from '../models/eventTypes.js';
+import RecurrenceFrequencies from '../models/recurrenceFrequencies.js';
+import RecurrenceModes from '../models/recurrenceModes.js';
+import RecurrenceEndModes from '../models/recurrenceEndModes.js';
+import RecurrenceOrdinals from '../models/recurrenceOrdinals.js';
 
 const objectIdSchema = z.string().regex(/^[a-f\d]{24}$/i, 'Invalid identifier format.');
 const dateSchema = z.iso.datetime({ offset: true }).transform(value => new Date(value));
@@ -13,20 +17,84 @@ const commonFields = {
     category: objectIdSchema.nullable().optional(),
 };
 
+const endSchema = z.object({
+    mode: z.enum(Object.values(RecurrenceEndModes)).default(RecurrenceEndModes.Never),
+    count: z.number().int().positive().optional(),
+    until_at: dateSchema.optional(),
+}).superRefine((data, ctx) => {
+    if (data.mode === RecurrenceEndModes.Count && data.count === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['count'], message: 'count is required when mode is "count".' });
+    }
+    if (data.mode === RecurrenceEndModes.Until && data.until_at === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['until_at'], message: 'until_at is required when mode is "until".' });
+    }
+});
+
+const recurrenceSchema = z.discriminatedUnion('frequency', [
+    z.object({
+        frequency: z.literal(RecurrenceFrequencies.Daily),
+        interval: z.number().int().positive().default(1),
+        end: endSchema,
+    }),
+    z.object({
+        frequency: z.literal(RecurrenceFrequencies.Weekly),
+        interval: z.number().int().positive().default(1),
+        days_of_week: z.array(z.number().int().min(0).max(6)).nonempty(),
+        end: endSchema,
+    }),
+    z.object({
+        frequency: z.literal(RecurrenceFrequencies.Monthly),
+        interval: z.number().int().positive().default(1),
+        mode: z.enum([RecurrenceModes.DayOfMonth, RecurrenceModes.WeekdayOrdinal]),
+        day_of_month: z.number().int().min(1).max(31).optional(),
+        is_last_day_of_month: z.boolean().optional(),
+        ordinal: z.enum(Object.values(RecurrenceOrdinals)).optional(),
+        days_of_week: z.array(z.number().int().min(0).max(6)).optional(),
+        end: endSchema,
+    }).superRefine((data, ctx) => {
+        if (data.mode === RecurrenceModes.DayOfMonth && data.day_of_month === undefined && !data.is_last_day_of_month) {
+            ctx.addIssue({ code: 'custom', path: ['day_of_month'], message: 'day_of_month or is_last_day_of_month is required.' });
+        }
+        if (data.mode === RecurrenceModes.WeekdayOrdinal && (!data.ordinal || !data.days_of_week?.length)) {
+            ctx.addIssue({ code: 'custom', path: ['ordinal'], message: 'ordinal and days_of_week are required for weekday_ordinal mode.' });
+        }
+    }),
+    z.object({
+        frequency: z.literal(RecurrenceFrequencies.Yearly),
+        interval: z.number().int().positive().default(1),
+        mode: z.enum([RecurrenceModes.Date, RecurrenceModes.WeekdayOrdinal]),
+        month: z.number().int().min(1).max(12),
+        day_of_month: z.number().int().min(1).max(31).optional(),
+        ordinal: z.enum(Object.values(RecurrenceOrdinals)).optional(),
+        days_of_week: z.array(z.number().int().min(0).max(6)).optional(),
+        end: endSchema,
+    }).superRefine((data, ctx) => {
+        if (data.mode === RecurrenceModes.Date && data.day_of_month === undefined) {
+            ctx.addIssue({ code: 'custom', path: ['day_of_month'], message: 'day_of_month is required for date mode.' });
+        }
+        if (data.mode === RecurrenceModes.WeekdayOrdinal && (!data.ordinal || !data.days_of_week?.length)) {
+            ctx.addIssue({ code: 'custom', path: ['ordinal'], message: 'ordinal and days_of_week are required for weekday_ordinal mode.' });
+        }
+    }),
+]);
+
 const eventSchemas = {
     [EventTypes.Arrangement]: z.strictObject({
         ...commonFields,
         type: z.literal(EventTypes.Arrangement),
         duration_minutes: z.number().positive().max(527040).optional(),
+        recurrence: recurrenceSchema.optional(),
     }),
     [EventTypes.Task]: z.strictObject({
         ...commonFields,
         type: z.literal(EventTypes.Task),
         is_done: z.boolean().optional(),
+        recurrence: recurrenceSchema.optional(),
     }),
     [EventTypes.Reminder]: z.strictObject({
         ...commonFields,
         type: z.literal(EventTypes.Reminder),
+        recurrence: recurrenceSchema.optional(),
     }),
 };
 
@@ -46,7 +114,7 @@ function validateDates(data, ctx) {
 const eventCreateSchema = z.discriminatedUnion('type', Object.values(eventSchemas)).superRefine(validateDates);
 const eventUpdateSchemas = Object.fromEntries(Object.entries(eventSchemas).map(([type, schema]) => [
     type,
-    schema.omit({ type: true }).partial().refine(data => Object.keys(data).length > 0, {
+    schema.omit({ type: true, recurrence: true }).partial().refine(data => Object.keys(data).length > 0, {
         message: 'At least one field must be provided.',
     }).superRefine(validateDates),
 ]));

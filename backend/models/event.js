@@ -3,11 +3,13 @@ const { Schema } = mongoose;
 
 import ModelNames from './modelNames.js';
 import EventTypes from './eventTypes.js';
-
-const weekdayOrdinals = ['first', 'second', 'third', 'fourth', 'fifth', 'last'];
+import RecurrenceFrequencies from './recurrenceFrequencies.js';
+import RecurrenceModes from './recurrenceModes.js';
+import RecurrenceEndModes from './recurrenceEndModes.js';
+import RecurrenceOrdinals from './recurrenceOrdinals.js';
 
 const recurrenceSchema = new Schema({
-    frequency: { type: String, enum: ['daily', 'weekly', 'monthly', 'yearly'], required: true },
+    frequency: { type: String, enum: Object.values(RecurrenceFrequencies), required: true },
     interval: { type: Number, default: 1, min: 1 },
 
     weekly: {
@@ -15,27 +17,27 @@ const recurrenceSchema = new Schema({
     },
 
     monthly: {
-        mode: { type: String, enum: ['day_of_month', 'weekday_ordinal'] },
+        mode: { type: String, enum: [RecurrenceModes.DayOfMonth, RecurrenceModes.WeekdayOrdinal] },
         day_of_month: { type: Number, min: 1, max: 31 },
         is_last_day_of_month: Boolean, // overrides day_of_month when true
         // 'weekday_ordinal'
-        ordinal: { type: String, enum: weekdayOrdinals },
+        ordinal: { type: String, enum: Object.values(RecurrenceOrdinals) },
         days_of_week: [{ type: Number, min: 0, max: 6 }],
     },
 
     yearly: {
-        mode: { type: String, enum: ['date', 'weekday_ordinal'] },
+        mode: { type: String, enum: [RecurrenceModes.Date, RecurrenceModes.WeekdayOrdinal] },
         month: { type: Number, min: 1, max: 12 },
         // 'date'
         day_of_month: { type: Number, min: 1, max: 31 },
 
         // 'weekday_ordinal'
-        ordinal: { type: String, enum: weekdayOrdinals },
-        weekday: { type: Number, min: 0, max: 6 },
+        ordinal: { type: String, enum: Object.values(RecurrenceOrdinals) },
+        days_of_week: [{ type: Number, min: 0, max: 6 }],
     },
 
     end: {
-        mode: { type: String, enum: ['never', 'count', 'until'], default: 'never' },
+        mode: { type: String, enum: Object.values(RecurrenceEndModes), default: RecurrenceEndModes.Never },
         count: Number,
         until_at: Date,
     },
