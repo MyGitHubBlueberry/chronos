@@ -54,9 +54,10 @@ Fix these backend issues first:
 
 1. Return the holiday array when reading from the cache.
 2. Use the correct email preset when sending a confirmation email again.
-3. Prevent users from hiding the main calendar.
-4. Make account setup safe to retry if calendar creation fails.
-5. Load holidays for later years.
+3. Make account setup safe to retry if calendar creation fails.
+4. Load holidays for later years.
+
+Calendar preferences now prevent users from hiding the main calendar.
 
 Then finish the calendar and invitation pages, check MongoDB and email flows,
 and configure production Nginx routing.

@@ -165,6 +165,10 @@ export default class CalendarController {
   }
 
   static async editPreferences(req, res) {
+    if (req.calendar.is_default && req.body.is_hidden === true) {
+      throw new ForbiddenError('The main calendar cannot be hidden.');
+    }
+
     const preferences = await DbCalendarPreferences.findOneAndUpdate(
       { user: req.user.id, calendar: req.params.id },
       { $set: req.body },
