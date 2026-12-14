@@ -43,6 +43,7 @@
   --color-on-accent: #ffffff;
   --color-background: light-dark(#ffffff, #000000);
   --color-surface: light-dark(#f5f5f7, #1d1d1f);
+  --color-surface-raised: light-dark(#ffffff, #2c2c2e);
   --color-border: light-dark(#d2d2d7, #424245);
   --color-border-strong: light-dark(#86868b, #6e6e73);
   --color-text-primary: light-dark(#1d1d1f, #f5f5f7);
@@ -52,6 +53,7 @@
   --color-warning: light-dark(#ff9500, #ff9f0a);
   --color-error: light-dark(#d70015, #ff453a);
   --color-info: light-dark(#5ac8fa, #64d2ff);
+  --color-backdrop: rgb(0 0 0 / 0.5);
 }
 
 :root[data-theme="light"] {

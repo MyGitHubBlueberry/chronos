@@ -1,0 +1,134 @@
+.dialog {
+  --dialog-max-inline-size: 560px;
+  --dialog-gutter: var(--spacing-lg);
+  --dialog-motion-scale: 1;
+
+  inline-size: min(100% - 2 * var(--dialog-gutter), var(--dialog-max-inline-size));
+  max-inline-size: none;
+  max-block-size: calc(100dvh - 2 * var(--dialog-gutter));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-xl);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: 0 24px 64px color-mix(in srgb, black 24%, transparent);
+  overflow: hidden;
+  opacity: 0;
+  scale: var(--dialog-motion-scale);
+  transition:
+    opacity 200ms ease,
+    scale 200ms ease,
+    overlay 200ms ease allow-discrete,
+    display 200ms ease allow-discrete;
+}
+
+.sm {
+  --dialog-max-inline-size: 480px;
+}
+
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  scale: 1;
+}
+
+@starting-style {
+  .dialog[open] {
+    opacity: 0;
+    scale: var(--dialog-motion-scale);
+  }
+}
+
+.dialog::backdrop {
+  background-color: transparent;
+  transition:
+    background-color 200ms ease,
+    overlay 200ms ease allow-discrete,
+    display 200ms ease allow-discrete;
+}
+
+.dialog[open]::backdrop {
+  background-color: var(--color-backdrop);
+}
+
+@starting-style {
+  .dialog[open]::backdrop {
+    background-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog {
+    --dialog-motion-scale: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog::backdrop {
+    transition-duration: 0.01ms;
+  }
+}
+
+.panel {
+  --color-surface: var(--color-surface-raised);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  min-block-size: 0;
+  padding: var(--spacing-xl);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+}
+
+.title {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block-start: var(--spacing-sm);
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+}
+
+.close {
+  margin-block-start: calc(-1 * var(--spacing-xs));
+  margin-inline-end: calc(-1 * var(--spacing-sm));
+}
+
+.description {
+  margin-block-start: calc(-1 * var(--spacing-sm));
+  color: var(--color-text-secondary);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  min-inline-size: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+  padding-block-start: var(--spacing-sm);
+}
+
+@media (max-width: 767.98px) {
+  .actions {
+    flex-direction: column-reverse;
+    flex-wrap: nowrap;
+  }
+
+  .actions > * {
+    inline-size: 100%;
+  }
+}
