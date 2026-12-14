@@ -18,6 +18,7 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
     rules: {
+      'no-unused-vars': ['error', { ignoreRestSiblings: true }],
       'prefer-const': 'error',
       'no-var': 'error',
       'no-restricted-syntax': [
