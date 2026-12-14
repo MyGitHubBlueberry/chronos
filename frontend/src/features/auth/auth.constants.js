@@ -12,6 +12,9 @@ export const LOGIN_FIELDS = Object.freeze({
 
 export const EMAIL_FIELD = 'email'
 
+export const EMAIL_RESENT_PARAM = 'resent'
+export const EMAIL_RESENT_VALUE = '1'
+
 export const REGISTER_FIELDS = Object.freeze({
   login: 'login',
   email: 'email',

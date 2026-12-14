@@ -1,17 +1,33 @@
-import { Form, Link as RouterLink, useSearchParams } from 'react-router'
+import { useRef } from 'react'
+import { Form, Link as RouterLink, useActionData, useNavigation, useSearchParams } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
+import { useFocusInvalidField } from '../../../shared/forms/index.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
+import FormError from '../../../shared/ui/FormError/FormError.jsx'
+import Input from '../../../shared/ui/Input/Input.jsx'
 import SurfaceCard from '../../../shared/ui/SurfaceCard/SurfaceCard.jsx'
 import { ShieldEnvelopeIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
-import { EMAIL_FIELD } from '../auth.constants.js'
+import { EMAIL_FIELD, EMAIL_RESENT_PARAM, EMAIL_RESENT_VALUE } from '../auth.constants.js'
 import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
 import styles from '../authStatus.module.css'
 
 const VerifyEmailPage = () => {
   const { t } = useTranslation('auth')
   const [searchParams] = useSearchParams()
+  const actionData = useActionData()
+  const navigation = useNavigation()
+  const formRef = useRef(null)
+  const submitRef = useRef(null)
+
+  const isSubmitting = navigation.state === 'submitting'
   const email = searchParams.get(EMAIL_FIELD) ?? ''
+  const isResent = Boolean(email) && searchParams.get(EMAIL_RESENT_PARAM) === EMAIL_RESENT_VALUE
+  const fieldErrors = actionData?.fieldErrors ?? {}
+  const formError = actionData?.formError && t(`errors.${actionData.formError}`, { defaultValue: t('errors.unknown') })
+  const needsEmailField = !email || Boolean(fieldErrors.email)
+
+  useFocusInvalidField(formRef, submitRef, [EMAIL_FIELD], actionData)
 
   return (
     <AuthStatusLayout
@@ -20,17 +36,39 @@ const VerifyEmailPage = () => {
     >
       <div className={styles.text}>
         <h1>{t('status.verifyEmail.title')}</h1>
-        <h3>{t('status.verifyEmail.body')}</h3>
+        <p className={styles.body}>{t('status.verifyEmail.body')}</p>
+        {isResent && (
+          <p role="status" className={styles.hint}>
+            {t('status.verifyEmail.sent')} <strong>{email}</strong>
+          </p>
+        )}
       </div>
       <SurfaceCard>{t('status.verifyEmail.hint')}</SurfaceCard>
-      <Form method="post" className={styles.actions}>
-        <input type="hidden" name={EMAIL_FIELD} value={email} />
-        <Button type="submit" variant="default">
-          {t('status.verifyEmail.resend')}
-        </Button>
-        <Button as={RouterLink} to={ROUTES.login}>
-          {t('status.verifyEmail.login')}
-        </Button>
+      <Form ref={formRef} method="post" noValidate className={styles.form} aria-busy={isSubmitting || undefined}>
+        {needsEmailField ? (
+          <Input
+            label={t('status.verifyEmail.emailLabel')}
+            name={EMAIL_FIELD}
+            type="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            defaultValue={email}
+            error={fieldErrors.email && t(`errors.${fieldErrors.email}`, { defaultValue: t('errors.unknown') })}
+          />
+        ) : (
+          <input type="hidden" name={EMAIL_FIELD} value={email} />
+        )}
+        <FormError className={styles.formError}>{formError}</FormError>
+        <div className={styles.actions}>
+          <Button ref={submitRef} type="submit" variant="default" disabled={isSubmitting}>
+            {isSubmitting ? t('status.verifyEmail.resending') : t('status.verifyEmail.resend')}
+          </Button>
+          <Button as={RouterLink} to={ROUTES.login}>
+            {t('status.verifyEmail.login')}
+          </Button>
+        </div>
       </Form>
     </AuthStatusLayout>
   )

@@ -1,7 +1,7 @@
 import { ROUTES } from '../../../app/routes.constants.js'
 import { createFormAction } from '../../../shared/forms/index.js'
 import { resendEmailVerification } from '../api.js'
-import { EMAIL_FIELD } from '../auth.constants.js'
+import { EMAIL_FIELD, EMAIL_RESENT_PARAM, EMAIL_RESENT_VALUE } from '../auth.constants.js'
 import { emailSchema } from '../auth.schemas.js'
 
 export const resendEmailVerificationAction = createFormAction({
@@ -11,5 +11,6 @@ export const resendEmailVerificationAction = createFormAction({
     return email
   },
   errorKeysByStatus: {},
-  redirectTo: (email) => `${ROUTES.verifyEmail}?email=${encodeURIComponent(email)}`,
+  redirectTo: (email) =>
+    `${ROUTES.verifyEmail}?${EMAIL_FIELD}=${encodeURIComponent(email)}&${EMAIL_RESENT_PARAM}=${EMAIL_RESENT_VALUE}`,
 })

@@ -1,7 +1,10 @@
-import { Form, Link as RouterLink, useSearchParams } from 'react-router'
+import { useRef } from 'react'
+import { Link as RouterLink, useFetcher, useSearchParams } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
+import { useFocusInvalidField } from '../../../shared/forms/index.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
+import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import SurfaceCard from '../../../shared/ui/SurfaceCard/SurfaceCard.jsx'
 import { MailBadgeIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
 import { EMAIL_FIELD } from '../auth.constants.js'
@@ -11,7 +14,16 @@ import styles from '../authStatus.module.css'
 const ForgotPasswordSentPage = () => {
   const { t } = useTranslation('auth')
   const [searchParams] = useSearchParams()
+  const fetcher = useFetcher()
+  const formRef = useRef(null)
+  const submitRef = useRef(null)
+
   const email = searchParams.get(EMAIL_FIELD) ?? ''
+  const isSubmitting = fetcher.state === 'submitting'
+  const errorKey = fetcher.data?.formError ?? fetcher.data?.fieldErrors?.[EMAIL_FIELD]
+  const errorMessage = errorKey && t(`errors.${errorKey}`, { defaultValue: t('errors.unknown') })
+
+  useFocusInvalidField(formRef, submitRef, [], fetcher.data)
 
   return (
     <AuthStatusLayout
@@ -24,15 +36,24 @@ const ForgotPasswordSentPage = () => {
         </h1>
       </div>
       <SurfaceCard>{t('status.forgotPasswordSent.hint')}</SurfaceCard>
-      <Form method="post" action={ROUTES.forgotPassword} className={styles.actions}>
+      <fetcher.Form
+        ref={formRef}
+        method="post"
+        action={ROUTES.forgotPassword}
+        className={styles.form}
+        aria-busy={isSubmitting || undefined}
+      >
         <input type="hidden" name={EMAIL_FIELD} value={email} />
-        <Button type="submit" variant="default">
-          {t('status.forgotPasswordSent.resend')}
-        </Button>
-        <Button as={RouterLink} to={ROUTES.login}>
-          {t('status.forgotPasswordSent.login')}
-        </Button>
-      </Form>
+        <FormError className={styles.formError}>{errorMessage}</FormError>
+        <div className={styles.actions}>
+          <Button ref={submitRef} type="submit" variant="default" disabled={isSubmitting}>
+            {isSubmitting ? t('status.forgotPasswordSent.resending') : t('status.forgotPasswordSent.resend')}
+          </Button>
+          <Button as={RouterLink} to={ROUTES.login}>
+            {t('status.forgotPasswordSent.login')}
+          </Button>
+        </div>
+      </fetcher.Form>
     </AuthStatusLayout>
   )
 }
