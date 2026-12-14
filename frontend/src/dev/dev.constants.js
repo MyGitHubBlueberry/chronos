@@ -70,3 +70,46 @@ export const SHOWCASE_HERO_ICON = {
   size: ICON_SIZES.hero,
   strokeWidth: ICON_STROKE_WIDTHS.hero,
 }
+
+export const SHOWCASE_CHIP_CATEGORIES = [
+  { id: 'work', color: '#5856d6', count: 12 },
+  { id: 'personal', color: 'var(--color-success)', count: 4 },
+  { id: 'family', color: 'var(--color-warning)', count: 7 },
+  { id: 'health', color: 'var(--color-error)' },
+  { id: 'travel', color: 'var(--color-info)', count: 2 },
+]
+
+export const SHOWCASE_INITIAL_CATEGORY_IDS = ['work', 'family']
+
+export const SHOWCASE_NOTIFICATION_TYPES = [
+  { id: 'all', count: 18 },
+  { id: 'invites', count: 3 },
+  { id: 'reminders', count: 9 },
+  { id: 'updates', count: 6 },
+]
+
+export const SHOWCASE_INITIAL_NOTIFICATION_TYPE = 'all'
+
+export const SHOWCASE_STATE_CHIP = {
+  color: 'var(--color-success)',
+  count: 5,
+}
+
+export const SHOWCASE_SECTION_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--spacing-lg)',
+}
+
+export const SHOWCASE_ROW_STYLE = {
+  display: 'flex',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  gap: 'var(--spacing-md)',
+}
+
+export const SHOWCASE_LIST_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  maxInlineSize: '420px',
+}

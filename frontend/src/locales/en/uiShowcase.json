@@ -28,5 +28,70 @@
     "heading": "Icons",
     "sizes": "Each icon at 16, 24 and 32 px.",
     "authHeading": "Auth status icons at 64 px"
+  },
+  "iconButtons": {
+    "heading": "Icon buttons",
+    "plain": "Plain, 40 px",
+    "small": "Small, 32 px",
+    "filled": "Filled",
+    "toggle": "Toggles (aria-pressed)",
+    "disabled": "Disabled",
+    "hint": "Hover or focus a button to see its tooltip.",
+    "labels": {
+      "search": "Search",
+      "edit": "Edit",
+      "delete": "Delete",
+      "settings": "Settings",
+      "addEvent": "Add event",
+      "previous": "Previous week",
+      "next": "Next week",
+      "archive": "Archive",
+      "favorite": "Favorite",
+      "mute": "Mute notifications",
+      "pinned": "Starred"
+    }
+  },
+  "switches": {
+    "heading": "Switches",
+    "notifications": "Email notifications",
+    "weekNumbers": "Show week numbers",
+    "declined": "Show declined events",
+    "disabledOff": "Sync with device",
+    "disabledOn": "Use 24-hour time"
+  },
+  "checkboxes": {
+    "heading": "Checkboxes",
+    "allDay": "All-day event",
+    "remind": {
+      "label": "Remind me",
+      "description": "Get a notification 10 minutes before the event starts."
+    },
+    "private": {
+      "label": "Private event",
+      "description": "Members see this time as busy, without details."
+    },
+    "disabledOff": "Repeat weekly",
+    "disabledOn": "Add to my calendar"
+  },
+  "chips": {
+    "heading": "Chips",
+    "categories": "Categories",
+    "notificationTypes": "Notification types",
+    "states": "States",
+    "unselected": "Unselected",
+    "selected": "Selected",
+    "disabled": "Disabled",
+    "disabledSelected": "Disabled selected",
+    "labels": {
+      "work": "Work",
+      "personal": "Personal",
+      "family": "Family",
+      "health": "Health",
+      "travel": "Travel",
+      "all": "All",
+      "invites": "Invites",
+      "reminders": "Reminders",
+      "updates": "Updates"
+    }
   }
 }
