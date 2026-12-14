@@ -1,0 +1,113 @@
+.fab {
+  --fab-size: 56px;
+  --fab-glyph-size: 28px;
+  --fab-bg: var(--color-accent);
+
+  position: var(--fab-position, fixed);
+  z-index: 10;
+  inset-block-end: calc(var(--fab-offset-bottom, 0px) + var(--spacing-lg) + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: calc(var(--fab-offset-end, 0px) + var(--spacing-lg) + env(safe-area-inset-right, 0px));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--fab-size);
+  block-size: var(--fab-size);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--fab-bg);
+  color: var(--color-on-accent);
+  box-shadow:
+    0 6px 16px color-mix(in oklab, var(--color-accent) 30%, transparent),
+    0 2px 4px color-mix(in oklab, var(--color-accent) 20%, transparent);
+  font-family: var(--font-family-base);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 150ms ease,
+    scale 150ms ease;
+}
+
+.glyph {
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.glyph > svg {
+  inline-size: var(--fab-glyph-size);
+  block-size: var(--fab-glyph-size);
+}
+
+.fab:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .fab:hover:not(:disabled) {
+    --fab-bg: color-mix(in oklab, var(--color-accent) 88%, var(--color-text-primary));
+  }
+}
+
+.fab:active:not(:disabled) {
+  --fab-bg: color-mix(in oklab, var(--color-accent) 78%, var(--color-text-primary));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fab:active:not(:disabled) {
+    scale: 0.94;
+  }
+}
+
+.fab:disabled {
+  --fab-bg: var(--color-border);
+
+  color: var(--color-text-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.tooltip {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: calc(100% + var(--spacing-sm));
+  padding-block: var(--spacing-xs);
+  padding-inline: var(--spacing-sm);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-text-primary);
+  color: var(--color-background);
+  font-size: var(--font-size-footnote);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+  white-space: nowrap;
+  pointer-events: none;
+  translate: 0 -50%;
+  scale: 0;
+  opacity: 0;
+  transition:
+    opacity 120ms ease,
+    scale 0s linear 120ms;
+}
+
+@media (hover: hover) {
+  .fab:hover .tooltip,
+  .fab:focus-visible .tooltip {
+    scale: 1;
+    opacity: 1;
+  }
+
+  .fab:hover .tooltip {
+    transition:
+      opacity 150ms ease 500ms,
+      scale 0s linear 500ms;
+  }
+
+  .fab:focus-visible .tooltip {
+    transition:
+      opacity 150ms ease,
+      scale 0s linear;
+  }
+}
