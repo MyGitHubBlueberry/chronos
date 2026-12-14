@@ -7,6 +7,10 @@ import SwitchShowcase from './SwitchShowcase.jsx'
 import CheckboxShowcase from './CheckboxShowcase.jsx'
 import ChipShowcase from './ChipShowcase.jsx'
 import AuthTabsShowcase from './AuthTabsShowcase.jsx'
+import SearchFieldShowcase from './SearchFieldShowcase.jsx'
+import CardShowcase from './CardShowcase.jsx'
+import AvatarShowcase from './AvatarShowcase.jsx'
+import FabShowcase from './FabShowcase.jsx'
 import showcaseMessages from '../locales/en/uiShowcase.json'
 
 const { buttons, inputs, links } = showcaseMessages
@@ -41,6 +45,10 @@ const UiShowcase = () => (
     <CheckboxShowcase />
     <ChipShowcase />
     <AuthTabsShowcase />
+    <SearchFieldShowcase />
+    <CardShowcase />
+    <AvatarShowcase />
+    <FabShowcase />
     <IconShowcase />
   </div>
 )

@@ -97,5 +97,71 @@
       "reminders": "Reminders",
       "updates": "Updates"
     }
+  },
+  "searchFields": {
+    "heading": "Search fields",
+    "empty": "Empty",
+    "filled": "Filled (uncontrolled)",
+    "controlled": "Controlled, filtering members",
+    "clear": "Clear search",
+    "calendars": {
+      "label": "Search calendars",
+      "placeholder": "Search calendars"
+    },
+    "categories": {
+      "label": "Search categories",
+      "placeholder": "Search categories",
+      "value": "Work"
+    },
+    "members": {
+      "label": "Search members",
+      "placeholder": "Search members"
+    },
+    "noResults": "No members found",
+    "memberNames": [
+      "Anna Petrova",
+      "Mark Chen",
+      "Sofia Rossi",
+      "Liam O'Connor",
+      "Yuki Tanaka"
+    ]
+  },
+  "cards": {
+    "heading": "Cards",
+    "plain": "Plain",
+    "interactive": "Interactive (link)",
+    "accent": "With accent",
+    "muted": "Muted (hidden calendar)",
+    "paddings": "Paddings",
+    "eventTitle": "Design review",
+    "eventMeta": "Today, 14:00 – 15:00",
+    "linkTitle": "Team calendar",
+    "linkMeta": "12 events this week",
+    "workTitle": "Work",
+    "workMeta": "Shared with 4 members",
+    "familyTitle": "Family",
+    "familyMeta": "Hidden from your calendar",
+    "paddingMd": "Medium padding",
+    "paddingLg": "Large padding",
+    "paddingMeta": "Default for lists; large for detail views."
+  },
+  "avatars": {
+    "heading": "Avatars",
+    "sizes": "Sizes: 32, 40 and 56 px",
+    "variants": "Image, initials, single word, empty and broken image",
+    "names": {
+      "photo": "Sofia Rossi",
+      "full": "Anna Petrova",
+      "single": "Mark",
+      "broken": "Liam O'Connor"
+    }
+  },
+  "fab": {
+    "heading": "Floating action button",
+    "hint": "Shown inside bounded frames here; in the app it is fixed to the bottom-right corner of the viewport.",
+    "default": "Default",
+    "lifted": "Lifted above a tab bar, custom icon",
+    "addEvent": "Add event",
+    "newCalendar": "New calendar"
   }
 }

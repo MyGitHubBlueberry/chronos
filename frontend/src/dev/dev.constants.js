@@ -120,3 +120,95 @@ export const SHOWCASE_AUTH_TABS_CARD_STYLE = {
   borderRadius: 'var(--radius-xl)',
   backgroundColor: 'var(--color-surface)',
 }
+
+export const SHOWCASE_SEARCH_FIELD_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--spacing-md)',
+  maxInlineSize: '420px',
+}
+
+export const SHOWCASE_MEMBER_LIST_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  padding: 0,
+  listStyle: 'none',
+}
+
+export const SHOWCASE_MEMBER_ROW_STYLE = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 'var(--spacing-md)',
+  minBlockSize: '44px',
+}
+
+export const SHOWCASE_CARD_GRID_STYLE = {
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))',
+  gap: 'var(--spacing-md)',
+}
+
+export const SHOWCASE_CARD_TITLE_STYLE = {
+  display: 'block',
+  fontSize: 'var(--font-size-subheadline)',
+  fontWeight: 'var(--font-weight-semibold)',
+  lineHeight: 'var(--line-height-base)',
+}
+
+export const SHOWCASE_CARD_META_STYLE = {
+  display: 'block',
+  marginBlockStart: 'var(--spacing-xs)',
+  color: 'var(--color-text-secondary)',
+  fontSize: 'var(--font-size-footnote)',
+}
+
+export const SHOWCASE_CARD_ACCENTS = {
+  work: '#5856d6',
+  family: 'var(--color-warning)',
+  event: 'var(--color-success)',
+}
+
+const SHOWCASE_AVATAR_SVG = [
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>",
+  "<defs><linearGradient id='b' x1='0' y1='0' x2='0' y2='1'>",
+  "<stop offset='0' stop-color='#64d2ff'/><stop offset='1' stop-color='#0a84ff'/>",
+  '</linearGradient></defs>',
+  "<rect width='64' height='64' fill='url(#b)'/>",
+  "<circle cx='32' cy='27' r='11' fill='#f2c9a5'/>",
+  "<path d='M21 25c0-9 5-14 11-14s11 5 11 14c-2-4-6-6-11-6s-9 2-11 6z' fill='#3a2a22'/>",
+  "<path d='M10 64c2-13 11-20 22-20s20 7 22 20z' fill='#ff9f0a'/>",
+  '</svg>',
+].join('')
+
+export const SHOWCASE_AVATAR_IMAGE = `data:image/svg+xml,${encodeURIComponent(SHOWCASE_AVATAR_SVG)}`
+
+export const SHOWCASE_AVATAR_BROKEN_IMAGE = 'data:image/png;base64,broken'
+
+export const SHOWCASE_FAB_FRAME_STYLE = {
+  '--fab-position': 'absolute',
+  position: 'relative',
+  flex: '1 1 280px',
+  blockSize: '220px',
+  padding: 'var(--spacing-lg)',
+  border: '1px solid var(--color-border)',
+  borderRadius: 'var(--radius-lg)',
+  backgroundColor: 'var(--color-background)',
+}
+
+export const SHOWCASE_FAB_TAB_BAR_HEIGHT = '49px'
+
+export const SHOWCASE_FAB_LIFTED_FRAME_STYLE = {
+  ...SHOWCASE_FAB_FRAME_STYLE,
+  '--fab-offset-bottom': SHOWCASE_FAB_TAB_BAR_HEIGHT,
+}
+
+export const SHOWCASE_FAB_TAB_BAR_STYLE = {
+  position: 'absolute',
+  insetInline: 0,
+  insetBlockEnd: 0,
+  blockSize: SHOWCASE_FAB_TAB_BAR_HEIGHT,
+  borderBlockStart: '1px solid var(--color-border)',
+  borderEndStartRadius: 'var(--radius-lg)',
+  borderEndEndRadius: 'var(--radius-lg)',
+  backgroundColor: 'var(--color-surface)',
+}
