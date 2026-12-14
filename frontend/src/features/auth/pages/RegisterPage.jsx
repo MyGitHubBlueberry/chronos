@@ -22,7 +22,7 @@ const RegisterPage = () => {
       tabs={<AuthTabs />}
       mirrored
     >
-      <h1 className={styles.title}>{t('register.title')}</h1>
+      <h1 className="visually-hidden-mobile">{t('register.title')}</h1>
       <RegisterForm />
     </AuthLayout>
   )

@@ -23,7 +23,7 @@ const LoginPage = () => {
       footer={<Link as={RouterLink} to={ROUTES.forgotPassword}>{t('login.forgotPassword')}</Link>}
       tabs={<AuthTabs />}
     >
-      <h1 className={styles.title}>{t('login.title')}</h1>
+      <h1 className="visually-hidden-mobile">{t('login.title')}</h1>
       <LoginForm />
     </AuthLayout>
   )

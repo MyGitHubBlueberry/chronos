@@ -1,16 +1,8 @@
-.title {
-  display: none;
-}
-
 a.switchButton {
   display: none;
 }
 
 @media (min-width: 768px) {
-  .title {
-    display: block;
-  }
-
   a.switchButton {
     display: inline-flex;
     align-self: center;
