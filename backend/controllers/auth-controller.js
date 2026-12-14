@@ -156,7 +156,7 @@ export default class AuthController {
             },
         );
         if (user) {
-            sendMail(user.email, token, EMAIL_PRESETS.confirmEmail)
+            sendMail(user.email, token, EMAIL_PRESETS.emailConfirm)
                 .catch(err => logger.error({ err }, 'Failed to send mail'));
         }
         return res.status(202).json({ message: 'If eligible, the account will receive a verification email.' });
