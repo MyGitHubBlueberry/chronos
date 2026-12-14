@@ -5,162 +5,228 @@ import '../models/invite.js';
 import EventTypes from '../models/eventTypes.js';
 import RecurrenceEndModes from '../models/recurrenceEndModes.js';
 import { eventCreateSchema } from '../validators/event-validator.js';
-import { BadRequestError, ValidationError, NotFoundError } from '../utils/error.js';
+import { BadRequestError, ValidationError, NotFoundError, NotImplementedError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
 import { expandOccurrences } from '../services/recurrence.js';
+import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
 
 const eventModels = {
-    [EventTypes.Arrangement]: Arrangement,
-    [EventTypes.Task]: Task,
-    [EventTypes.Reminder]: Reminder,
+  [EventTypes.Arrangement]: Arrangement,
+  [EventTypes.Task]: Task,
+  [EventTypes.Reminder]: Reminder,
 };
 
+function resolveOccurrence(event, occurrence_start_at) {
+  const windowEnd = new Date(occurrence_start_at.getTime() + 1);
+  return expandOccurrences(event, occurrence_start_at, windowEnd)
+    .find(candidate => candidate.occurrence_start_at.getTime() === occurrence_start_at.getTime()) ?? null;
+}
+
 async function prepareEvent(body, calendar, event) {
-    const fields = ['type', 'title', 'description', 'start_at', 'end_at', 'is_all_day', 'color', 'category', 'duration_minutes', 'is_done'];
-    const data = event ? Object.fromEntries(fields.filter(field => event[field] !== undefined && event[field] !== null)
-        .map(field => [field, event[field]])) : {};
-    Object.assign(data, body);
+  const fields = ['type', 'title', 'description', 'start_at', 'end_at', 'is_all_day', 'color', 'category', 'duration_minutes', 'is_done'];
+  const data = event ? Object.fromEntries(fields.filter(field => event[field] !== undefined && event[field] !== null)
+    .map(field => [field, event[field]])) : {};
+  Object.assign(data, body);
 
-    if (data.is_all_day && !data.end_at && data.type !== EventTypes.Arrangement) {
-        data.end_at = new Date(data.start_at.getTime() + 86400000);
+  if (data.is_all_day && !data.end_at && data.type !== EventTypes.Arrangement) {
+    data.end_at = new Date(data.start_at.getTime() + 86400000);
+  }
+
+  if (data.type === EventTypes.Arrangement) {
+    if (body.end_at) {
+      const duration = (data.end_at - data.start_at) / 60000;
+      if (body.duration_minutes !== undefined && body.duration_minutes !== duration) {
+        throw new BadRequestError('Duration must match the event dates.');
+      }
+      data.duration_minutes = duration;
+    } else {
+      data.duration_minutes ??= event?.end_at ? (event.end_at - event.start_at) / 60000 : (data.is_all_day ? 1440 : 60);
+      data.end_at = new Date(data.start_at.getTime() + data.duration_minutes * 60000);
     }
+  }
 
-    if (data.type === EventTypes.Arrangement) {
-        if (body.end_at) {
-            const duration = (data.end_at - data.start_at) / 60000;
-            if (body.duration_minutes !== undefined && body.duration_minutes !== duration) {
-                throw new BadRequestError('Duration must match the event dates.');
-            }
-            data.duration_minutes = duration;
-        } else {
-            data.duration_minutes ??= event?.end_at ? (event.end_at - event.start_at) / 60000 : (data.is_all_day ? 1440 : 60);
-            data.end_at = new Date(data.start_at.getTime() + data.duration_minutes * 60000);
-        }
-    }
+  const input = { ...data };
+  for (const field of ['start_at', 'end_at']) {
+    if (input[field] instanceof Date) input[field] = input[field].toISOString();
+  }
+  if (input.category) input.category = input.category.toString();
 
-    const input = { ...data };
-    for (const field of ['start_at', 'end_at']) {
-        if (input[field] instanceof Date) input[field] = input[field].toISOString();
-    }
-    if (input.category) input.category = input.category.toString();
+  const result = eventCreateSchema.safeParse(input);
+  if (!result.success) throw new ValidationError(ERROR_MESSAGES.VALIDATION_FAILED, result.error.flatten());
 
-    const result = eventCreateSchema.safeParse(input);
-    if (!result.success) throw new ValidationError(ERROR_MESSAGES.VALIDATION_FAILED, result.error.flatten());
+  if (result.data.category && !await DbCategory.exists({ _id: result.data.category, calendar: calendar._id })) {
+    throw new BadRequestError('Category does not belong to the calendar.');
+  }
 
-    if (result.data.category && !await DbCategory.exists({ _id: result.data.category, calendar: calendar._id })) {
-        throw new BadRequestError('Category does not belong to the calendar.');
-    }
-
-    return result.data;
+  return result.data;
 }
 
 export default class EventController {
-    static async create(req, res) {
-        const data = await prepareEvent(req.body, req.calendar);
-        const event = await eventModels[data.type].create({ ...data, author: req.user.id, calendar: req.calendar._id });
-        if (!req.calendar.is_holiday) {
-            await notify(NotificationTypes.EventCreated, event, { calendar: req.calendar, actor: req.user.id });
-        }
-        res.status(201).json(event);
+  static async create(req, res) {
+    const data = await prepareEvent(req.body, req.calendar);
+    const event = await eventModels[data.type].create({ ...data, author: req.user.id, calendar: req.calendar._id });
+    if (!req.calendar.is_holiday) {
+      await notify(NotificationTypes.EventCreated, event, { calendar: req.calendar, actor: req.user.id });
+    }
+    res.status(201).json(event);
+  }
+
+  static async get(req, res) {
+    const { occurrence_start_at } = req.validatedQuery;
+    if (!occurrence_start_at || !req.event.recurrence) {
+      return res.json(req.event);
     }
 
-    static async get(req, res) {
-        const { occurrence_start_at } = req.validatedQuery;
-        if (!occurrence_start_at || !req.event.recurrence) {
-            return res.json(req.event);
-        }
+    const occurrence = resolveOccurrence(req.event, occurrence_start_at);
+    if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
 
-        const windowEnd = new Date(occurrence_start_at.getTime() + 1);
-        const [occurrence] = expandOccurrences(req.event, occurrence_start_at, windowEnd)
-            .filter(candidate => candidate.occurrence_start_at.getTime() === occurrence_start_at.getTime());
-        if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+    // TODO(event-modification): apply a per-occurrence override/cancellation here.
+    const data = req.event.toObject();
+    delete data.recurrence;
+    res.json({ ...data, ...occurrence });
+  }
 
-        // TODO(event-modification): apply a per-occurrence override/cancellation here.
-        const data = req.event.toObject();
+  static async getAll(req, res) {
+    const { from, to, page, limit, type, category } = req.validatedQuery;
+    const baseFilter = { calendar: req.calendar._id };
+    if (type !== undefined) baseFilter.type = type;
+    if (category !== undefined) baseFilter.category = category;
+
+    const nonRecurring = await DbEvent.find({
+      ...baseFilter,
+      recurrence: null,
+      start_at: { $lt: to },
+      $or: [
+        { end_at: { $gt: from } },
+        { end_at: null, start_at: { $gte: from } },
+      ],
+    });
+
+    const recurring = await DbEvent.find({
+      ...baseFilter,
+      recurrence: { $ne: null },
+      start_at: { $lt: to },
+      $or: [
+        { 'recurrence.end.mode': { $ne: RecurrenceEndModes.Until } },
+        { 'recurrence.end.until_at': { $gte: from } },
+      ],
+    });
+
+    const occurrences = nonRecurring.map(event => {
+      const data = event.toObject();
+      return { ...data, occurrence_start_at: data.start_at };
+    });
+
+    for (const event of recurring) {
+      for (const occurrence of expandOccurrences(event, from, to)) {
+        // todo (event-modification)
+
+        const data = event.toObject();
         delete data.recurrence;
-        res.json({ ...data, ...occurrence });
+        occurrences.push({ ...data, ...occurrence });
+      }
     }
 
-    static async getAll(req, res) {
-        const { from, to, page, limit, type, category } = req.validatedQuery;
-        const baseFilter = { calendar: req.calendar._id };
-        if (type !== undefined) baseFilter.type = type;
-        if (category !== undefined) baseFilter.category = category;
+    occurrences.sort((a, b) => a.start_at - b.start_at
+      || String(a._id).localeCompare(String(b._id))
+      || a.occurrence_start_at - b.occurrence_start_at);
 
-        const nonRecurring = await DbEvent.find({
-            ...baseFilter,
-            recurrence: null,
-            start_at: { $lt: to },
-            $or: [
-                { end_at: { $gt: from } },
-                { end_at: null, start_at: { $gte: from } },
-            ],
+    const total = occurrences.length;
+    const skip = (page - 1) * limit;
+    res.json({ data: occurrences.slice(skip, skip + limit), page, limit, total, total_pages: Math.ceil(total / limit) });
+  }
+
+  static async update(req, res) {
+    const { occurrence_start_at, scope } = req.validatedQuery;
+
+    if (req.event.recurrence && scope !== RecurrenceEditScopes.All) {
+      const occurrence = resolveOccurrence(req.event, occurrence_start_at);
+      if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+
+      if (scope === RecurrenceEditScopes.This) {
+        // todo (event-modification)
+        throw new NotImplementedError('Editing a single occurrence is not supported yet.');
+      } else { // this_and_future
+        const untilAt = new Date(occurrence_start_at.getTime() - 1);
+        await DbEvent.updateOne({ _id: req.event._id }, {
+          $set: { 'recurrence.end.mode': RecurrenceEndModes.Until, 'recurrence.end.until_at': untilAt },
+          $unset: { 'recurrence.end.count': '' },
         });
 
-        const recurring = await DbEvent.find({
-            ...baseFilter,
-            recurrence: { $ne: null },
-            start_at: { $lt: to },
-            $or: [
-                { 'recurrence.end.mode': { $ne: RecurrenceEndModes.Until } },
-                { 'recurrence.end.until_at': { $gte: from } },
-            ],
-        });
-
-        const occurrences = nonRecurring.map(event => {
-            const data = event.toObject();
-            return { ...data, occurrence_start_at: data.start_at };
-        });
-
-        for (const event of recurring) {
-            for (const occurrence of expandOccurrences(event, from, to)) {
-                // todo (event-modification)
-
-                const data = event.toObject();
-                delete data.recurrence;
-                occurrences.push({ ...data, ...occurrence });
-            }
+        let end = req.event.recurrence.end;
+        if (end?.mode === RecurrenceEndModes.Count) {
+          const occurredBefore = expandOccurrences(req.event, req.event.start_at, occurrence_start_at).length;
+          end = { mode: RecurrenceEndModes.Count, count: Math.max(end.count - occurredBefore, 1) };
         }
 
-        occurrences.sort((a, b) => a.start_at - b.start_at
-            || String(a._id).localeCompare(String(b._id))
-            || a.occurrence_start_at - b.occurrence_start_at);
+        const occurrenceAsEvent = req.event.toObject();
+        occurrenceAsEvent.start_at = occurrence.start_at;
+        occurrenceAsEvent.end_at = occurrence.end_at;
 
-        const total = occurrences.length;
-        const skip = (page - 1) * limit;
-        res.json({ data: occurrences.slice(skip, skip + limit), page, limit, total, total_pages: Math.ceil(total / limit) });
+        const newData = await prepareEvent(req.body, req.calendar, occurrenceAsEvent);
+        const newEvent = await eventModels[newData.type].create({
+          ...newData,
+          author: req.event.author,
+          calendar: req.calendar._id,
+          recurrence: { ...req.event.recurrence, end },
+        });
+        await notify(NotificationTypes.EventUpdated, newEvent, {
+          calendar: req.calendar, actor: req.user.id, payload: { changes: { scope } },
+        });
+        return res.status(201).json(newEvent);
+      }
     }
 
-    static async update(req, res) {
-        const data = await prepareEvent(req.body, req.calendar, req.event);
-        const changes = {};
-        for (const field of ['start_at', 'end_at', 'is_all_day']) {
-            const from = req.event[field];
-            const to = data[field];
-            if ((from instanceof Date ? from.getTime() : from) !== (to instanceof Date ? to.getTime() : to)) {
-                changes[field] = { from, to };
-            }
-        }
-        if (changes.start_at) {
-            req.event.notified_at = null;
-            req.event.notification_claimed_at = null;
-        }
-        Object.assign(req.event, data);
-        await req.event.save();
-        if (Object.keys(changes).length) {
-            await notify(NotificationTypes.EventUpdated, req.event, {
-                calendar: req.calendar, actor: req.user.id, payload: { changes },
-            });
-        }
-        res.json(req.event);
+    const data = await prepareEvent(req.body, req.calendar, req.event);
+    const changes = {};
+    for (const field of ['start_at', 'end_at', 'is_all_day']) {
+      const from = req.event[field];
+      const to = data[field];
+      if ((from instanceof Date ? from.getTime() : from) !== (to instanceof Date ? to.getTime() : to)) {
+        changes[field] = { from, to };
+      }
     }
+    if (changes.start_at) {
+      req.event.notified_at = null;
+      req.event.notification_claimed_at = null;
+    }
+    Object.assign(req.event, data);
+    await req.event.save();
+    if (Object.keys(changes).length) {
+      await notify(NotificationTypes.EventUpdated, req.event, {
+        calendar: req.calendar, actor: req.user.id, payload: { changes },
+      });
+    }
+    res.json(req.event);
+  }
 
-    static async delete(req, res) {
-        const event = await DbEvent.findOneAndDelete({ _id: req.event._id, calendar: req.calendar._id });
+  static async delete(req, res) {
+    const { occurrence_start_at, scope } = req.validatedQuery;
+
+    if (req.event.recurrence && scope !== RecurrenceEditScopes.All) {
+      const occurrence = resolveOccurrence(req.event, occurrence_start_at);
+      if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+
+      if (scope === RecurrenceEditScopes.This) {
+        // TODO(event-modification)
+        throw new NotImplementedError('Cancelling a single occurrence is not supported yet.');
+      } else { // this_and_future
+        const untilAt = new Date(occurrence_start_at.getTime() - 1);
+        const event = await DbEvent.findOneAndUpdate({ _id: req.event._id, calendar: req.calendar._id }, {
+          $set: { 'recurrence.end.mode': RecurrenceEndModes.Until, 'recurrence.end.until_at': untilAt },
+          $unset: { 'recurrence.end.count': '' },
+        }, { new: true });
         if (!event) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
         await notify(NotificationTypes.EventCancelled, event, { calendar: req.calendar, actor: req.user.id });
-        res.status(204).end();
+        return res.status(204).end();
+      }
     }
+
+    const event = await DbEvent.findOneAndDelete({ _id: req.event._id, calendar: req.calendar._id });
+    if (!event) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+    await notify(NotificationTypes.EventCancelled, event, { calendar: req.calendar, actor: req.user.id });
+    res.status(204).end();
+  }
 }

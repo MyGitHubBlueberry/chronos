@@ -43,6 +43,12 @@ class ImATeapotError extends AppError {
   }
 }
 
+class NotImplementedError extends AppError {
+  constructor(message = 'Not Implemented') {
+    super(message, 501);
+  }
+}
+
 class ServerError extends AppError {
   constructor(message = 'Internal Server Error') {
     super(message, 500);
@@ -65,6 +71,7 @@ export {
   NotFoundError,
   ConflictError,
   ImATeapotError,
+  NotImplementedError,
   ValidationError,
   ServerError
 };
