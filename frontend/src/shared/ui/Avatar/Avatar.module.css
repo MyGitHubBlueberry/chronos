@@ -1,0 +1,50 @@
+.avatar {
+  --avatar-size: 40px;
+
+  color-scheme: light;
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--avatar-size);
+  block-size: var(--avatar-size);
+  overflow: hidden;
+  border-radius: 50%;
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-text-secondary),
+    color-mix(in oklab, var(--color-text-secondary) 72%, var(--color-text-primary))
+  );
+  color: var(--color-background);
+  user-select: none;
+}
+
+.sm {
+  --avatar-size: 32px;
+}
+
+.lg {
+  --avatar-size: 56px;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  object-fit: cover;
+}
+
+.initials {
+  font-size: calc(var(--avatar-size) * 0.4);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.placeholder {
+  inline-size: calc(var(--avatar-size) * 0.6);
+  block-size: calc(var(--avatar-size) * 0.6);
+}
