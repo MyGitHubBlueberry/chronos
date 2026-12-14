@@ -113,3 +113,10 @@ export const SHOWCASE_LIST_STYLE = {
   flexDirection: 'column',
   maxInlineSize: '420px',
 }
+
+export const SHOWCASE_AUTH_TABS_CARD_STYLE = {
+  maxInlineSize: '360px',
+  padding: 'var(--spacing-xl) var(--spacing-lg)',
+  borderRadius: 'var(--radius-xl)',
+  backgroundColor: 'var(--color-surface)',
+}

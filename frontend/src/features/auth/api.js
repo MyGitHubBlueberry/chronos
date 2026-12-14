@@ -18,3 +18,31 @@ export const confirmEmail = (token) =>
     method: 'POST',
     auth: false,
   })
+
+export const register = (payload) =>
+  apiRequest(AUTH_API_PATHS.register, {
+    method: 'POST',
+    body: payload,
+    auth: false,
+  })
+
+export const resendEmailVerification = (email) =>
+  apiRequest(AUTH_API_PATHS.resendEmailVerification, {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  })
+
+export const requestPasswordReset = (email) =>
+  apiRequest(AUTH_API_PATHS.resendPasswordResetVerification, {
+    method: 'POST',
+    body: { email },
+    auth: false,
+  })
+
+export const resetPassword = (token, new_password) =>
+  apiRequest(AUTH_API_PATHS.resetPassword(token), {
+    method: 'POST',
+    body: { new_password },
+    auth: false,
+  })

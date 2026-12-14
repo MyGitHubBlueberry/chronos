@@ -1,8 +1,10 @@
-import { useEffect, useRef } from 'react'
+import { useRef } from 'react'
 import { Form, Link as RouterLink, useActionData, useNavigation } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
+import { useFocusInvalidField } from '../../../shared/forms/index.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
+import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import Input from '../../../shared/ui/Input/Input.jsx'
 import Link from '../../../shared/ui/Link/Link.jsx'
 import { LOGIN_FIELDS, LOGIN_MAX_LENGTH, LOGIN_MIN_LENGTH, PASSWORD_MIN_LENGTH } from '../auth.constants.js'
@@ -20,14 +22,7 @@ const LoginForm = () => {
   const fieldErrors = actionData?.fieldErrors ?? {}
   const formError = actionData?.formError && t(`errors.${actionData.formError}`, { defaultValue: t('errors.unknown') })
 
-  useEffect(() => {
-    if (!actionData) return
-
-    const firstInvalid = Object.values(LOGIN_FIELDS).find((field) => actionData.fieldErrors?.[field])
-    const target = firstInvalid ? formRef.current?.elements.namedItem(firstInvalid) : submitRef.current
-
-    target?.focus()
-  }, [actionData])
+  useFocusInvalidField(formRef, submitRef, Object.values(LOGIN_FIELDS), actionData)
 
   return (
     <Form ref={formRef} method="post" noValidate className={styles.form} aria-busy={isSubmitting || undefined}>
@@ -62,11 +57,7 @@ const LoginForm = () => {
       </div>
 
       <div className={styles.footer}>
-        {formError && (
-          <p role="alert" className={styles.formError}>
-            {formError}
-          </p>
-        )}
+        <FormError>{formError}</FormError>
         <Button ref={submitRef} type="submit" className={styles.submit} disabled={isSubmitting}>
           {isSubmitting ? t('login.submitting') : t('login.submit')}
         </Button>

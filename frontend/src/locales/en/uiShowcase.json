@@ -73,6 +73,10 @@
     "disabledOff": "Repeat weekly",
     "disabledOn": "Add to my calendar"
   },
+  "authTabs": {
+    "heading": "Auth tabs",
+    "hint": "Mobile-only segmented control shown at the top of the login/register card."
+  },
   "chips": {
     "heading": "Chips",
     "categories": "Categories",

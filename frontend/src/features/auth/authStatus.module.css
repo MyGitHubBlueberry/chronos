@@ -12,6 +12,10 @@
   inline-size: 100%;
 }
 
+.actions > * {
+  flex: 1;
+}
+
 @media (min-width: 768px) {
   .actions {
     flex-direction: row;

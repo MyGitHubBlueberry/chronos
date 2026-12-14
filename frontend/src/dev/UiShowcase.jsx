@@ -6,6 +6,7 @@ import IconButtonShowcase from './IconButtonShowcase.jsx'
 import SwitchShowcase from './SwitchShowcase.jsx'
 import CheckboxShowcase from './CheckboxShowcase.jsx'
 import ChipShowcase from './ChipShowcase.jsx'
+import AuthTabsShowcase from './AuthTabsShowcase.jsx'
 import showcaseMessages from '../locales/en/uiShowcase.json'
 
 const { buttons, inputs, links } = showcaseMessages
@@ -39,6 +40,7 @@ const UiShowcase = () => (
     <SwitchShowcase />
     <CheckboxShowcase />
     <ChipShowcase />
+    <AuthTabsShowcase />
     <IconShowcase />
   </div>
 )

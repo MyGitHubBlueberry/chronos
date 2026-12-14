@@ -10,6 +10,21 @@ export const LOGIN_FIELDS = Object.freeze({
   password: 'password',
 })
 
+export const EMAIL_FIELD = 'email'
+
+export const REGISTER_FIELDS = Object.freeze({
+  login: 'login',
+  email: 'email',
+  password: 'password',
+  confirmPassword: 'confirm_password',
+})
+
+export const RESET_PASSWORD_FIELDS = Object.freeze({
+  token: 'token',
+  newPassword: 'new_password',
+  confirmPassword: 'confirm_password',
+})
+
 export const AUTH_ERROR_KEYS = Object.freeze({
   loginRequired: 'loginRequired',
   loginTooShort: 'loginTooShort',
@@ -18,6 +33,12 @@ export const AUTH_ERROR_KEYS = Object.freeze({
   passwordTooShort: 'passwordTooShort',
   invalidCredentials: 'invalidCredentials',
   emailNotVerified: 'emailNotVerified',
+  emailRequired: 'emailRequired',
+  emailInvalid: 'emailInvalid',
+  passwordsDontMatch: 'passwordsDontMatch',
+  accountExists: 'accountExists',
+  resetTokenInvalid: 'resetTokenInvalid',
+  resetTokenMissing: 'resetTokenMissing',
   ...FORM_ERROR_KEYS,
 })
 
@@ -25,6 +46,16 @@ export const LOGIN_ERROR_KEYS_BY_STATUS = Object.freeze({
   [StatusCodes.UNAUTHORIZED]: AUTH_ERROR_KEYS.invalidCredentials,
   [StatusCodes.FORBIDDEN]: AUTH_ERROR_KEYS.emailNotVerified,
 })
+
+export const REGISTER_ERROR_KEYS_BY_STATUS = Object.freeze({
+  [StatusCodes.CONFLICT]: AUTH_ERROR_KEYS.accountExists,
+})
+
+export const RESET_PASSWORD_ERROR_KEYS_BY_STATUS = Object.freeze({
+  [StatusCodes.BAD_REQUEST]: AUTH_ERROR_KEYS.resetTokenInvalid,
+})
+
+export const RESET_PASSWORD_TOKEN_PARAM = 'token'
 
 export const CONFIRM_EMAIL_STATUS = Object.freeze({
   confirmed: 'confirmed',

@@ -1,5 +1,9 @@
 import { ROUTES } from '../../app/routes.constants.js'
+import { forgotPasswordAction } from './actions/forgotPasswordAction.js'
 import { loginAction } from './actions/loginAction.js'
+import { registerAction } from './actions/registerAction.js'
+import { resendEmailVerificationAction } from './actions/resendEmailVerificationAction.js'
+import { resetPasswordAction } from './actions/resetPasswordAction.js'
 import { confirmEmailLoader } from './loaders/confirmEmailLoader.js'
 import ConfirmEmailPage from './pages/ConfirmEmailPage.jsx'
 import ConfirmEmailPending from './pages/ConfirmEmailPending.jsx'
@@ -13,11 +17,11 @@ import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
 
 export const authRoutes = [
   { path: ROUTES.login, Component: LoginPage, action: loginAction },
-  { path: ROUTES.register, Component: RegisterPage },
-  { path: ROUTES.verifyEmail, Component: VerifyEmailPage },
+  { path: ROUTES.register, Component: RegisterPage, action: registerAction },
+  { path: ROUTES.verifyEmail, Component: VerifyEmailPage, action: resendEmailVerificationAction },
   { path: ROUTES.confirmEmail, Component: ConfirmEmailPage, HydrateFallback: ConfirmEmailPending, loader: confirmEmailLoader },
-  { path: ROUTES.forgotPassword, Component: ForgotPasswordPage },
+  { path: ROUTES.forgotPassword, Component: ForgotPasswordPage, action: forgotPasswordAction },
   { path: ROUTES.forgotPasswordSent, Component: ForgotPasswordSentPage },
-  { path: ROUTES.resetPassword, Component: ResetPasswordPage },
+  { path: ROUTES.resetPassword, Component: ResetPasswordPage, action: resetPasswordAction },
   { path: ROUTES.resetPasswordSuccess, Component: ResetPasswordSuccessPage },
 ]

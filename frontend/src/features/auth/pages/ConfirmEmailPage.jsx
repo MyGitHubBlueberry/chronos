@@ -2,9 +2,10 @@ import { Link as RouterLink, useLoaderData, useRevalidator } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
+import { VerifiedIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
 import { CONFIRM_EMAIL_STATUS } from '../auth.constants.js'
 import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
-import styles from './ConfirmEmailPage.module.css'
+import styles from '../authStatus.module.css'
 
 const ConfirmEmailPage = () => {
   const { t } = useTranslation('auth')
@@ -16,11 +17,15 @@ const ConfirmEmailPage = () => {
   const copy = (key) => t(`status.confirmEmail.${status}.${key}`)
 
   return (
-    <AuthStatusLayout>
+    <AuthStatusLayout
+      icon={status === CONFIRM_EMAIL_STATUS.confirmed
+        ? <VerifiedIcon size={ICON_SIZES.hero} strokeWidth={ICON_STROKE_WIDTHS.hero} />
+        : undefined}
+    >
       <div className={styles.text}>
         <h1>{copy('title')}</h1>
-        <p>{copy('body')}</p>
-        {status === CONFIRM_EMAIL_STATUS.confirmed && <p>{copy('hint')}</p>}
+        <h3>{copy('body')}</h3>
+        {status === CONFIRM_EMAIL_STATUS.confirmed && <h4>{copy('hint')}</h4>}
       </div>
       <div className={styles.actions}>
         {status === CONFIRM_EMAIL_STATUS.network ? (

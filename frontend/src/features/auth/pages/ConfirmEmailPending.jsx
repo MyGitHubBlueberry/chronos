@@ -1,6 +1,6 @@
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
-import styles from './ConfirmEmailPage.module.css'
+import styles from '../authStatus.module.css'
 
 const ConfirmEmailPending = () => {
   const { t } = useTranslation('auth')
@@ -9,7 +9,7 @@ const ConfirmEmailPending = () => {
     <AuthStatusLayout>
       <div className={styles.text} role="status">
         <h1>{t('status.confirmEmail.pending.title')}</h1>
-        <p>{t('status.confirmEmail.pending.body')}</p>
+        <h3>{t('status.confirmEmail.pending.body')}</h3>
       </div>
     </AuthStatusLayout>
   )
