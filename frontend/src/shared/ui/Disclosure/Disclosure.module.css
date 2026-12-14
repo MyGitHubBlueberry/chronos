@@ -1,0 +1,107 @@
+.disclosure {
+  --disclosure-row-block-size: 52px;
+  --disclosure-padding-inline: var(--spacing-md);
+  --disclosure-chevron-size: 20px;
+  --disclosure-actions-inline-size: 44px;
+  --disclosure-summary-bg: transparent;
+
+  position: relative;
+  min-inline-size: 0;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-block-size: var(--disclosure-row-block-size);
+  padding-block: var(--spacing-sm);
+  padding-inline: var(--disclosure-padding-inline);
+  border-block-end: 1px solid var(--color-border);
+  background-color: var(--disclosure-summary-bg);
+  color: var(--color-text-primary);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary::marker {
+  content: '';
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.hasActions .title {
+  margin-inline-end: calc(var(--disclosure-actions-inline-size) + var(--spacing-xs));
+}
+
+@media (hover: hover) {
+  .summary:hover {
+    --disclosure-summary-bg: color-mix(in oklab, var(--color-text-primary) 5%, transparent);
+  }
+}
+
+.summary:active {
+  --disclosure-summary-bg: color-mix(in oklab, var(--color-text-primary) 9%, transparent);
+}
+
+.title {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-bold);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition: rotate 250ms ease;
+}
+
+.details[open] > .summary .chevron {
+  rotate: 180deg;
+}
+
+.content {
+  padding-block: var(--spacing-lg);
+  padding-inline: var(--disclosure-padding-inline);
+}
+
+.actions {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(var(--disclosure-padding-inline) + var(--disclosure-chevron-size) + var(--spacing-sm));
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  block-size: var(--disclosure-row-block-size);
+}
+
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
+  @media (prefers-reduced-motion: no-preference) {
+    .details {
+      interpolate-size: allow-keywords;
+    }
+
+    .details::details-content {
+      block-size: 0;
+      overflow-y: clip;
+      transition:
+        block-size 250ms ease,
+        content-visibility 250ms ease allow-discrete;
+    }
+
+    .details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}

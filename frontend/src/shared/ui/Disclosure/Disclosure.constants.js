@@ -1,0 +1,3 @@
+export const DISCLOSURE_HEADING_LEVELS = [2, 3, 4]
+
+export const DISCLOSURE_DEFAULT_HEADING_LEVEL = 3
