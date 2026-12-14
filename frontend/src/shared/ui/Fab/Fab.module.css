@@ -1,7 +1,7 @@
 .fab {
   --fab-size: 56px;
   --fab-glyph-size: 28px;
-  --fab-bg: var(--color-accent);
+  --fab-bg: var(--color-accent-fill);
 
   position: var(--fab-position, fixed);
   z-index: 10;
@@ -18,8 +18,8 @@
   background-color: var(--fab-bg);
   color: var(--color-on-accent);
   box-shadow:
-    0 6px 16px color-mix(in oklab, var(--color-accent) 30%, transparent),
-    0 2px 4px color-mix(in oklab, var(--color-accent) 20%, transparent);
+    0 6px 16px color-mix(in oklab, var(--color-accent-fill) 30%, transparent),
+    0 2px 4px color-mix(in oklab, var(--color-accent-fill) 20%, transparent);
   font-family: var(--font-family-base);
   text-decoration: none;
   cursor: pointer;
@@ -48,12 +48,12 @@
 
 @media (hover: hover) {
   .fab:hover:not(:disabled) {
-    --fab-bg: color-mix(in oklab, var(--color-accent) 88%, var(--color-text-primary));
+    --fab-bg: var(--color-accent-fill-hover);
   }
 }
 
 .fab:active:not(:disabled) {
-  --fab-bg: color-mix(in oklab, var(--color-accent) 78%, var(--color-text-primary));
+  --fab-bg: var(--color-accent-fill-active);
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -38,7 +38,7 @@
 }
 
 .primary {
-  --button-bg: var(--color-accent);
+  --button-bg: var(--color-accent-fill);
   --button-fg: var(--color-on-accent);
 
   font-weight: var(--font-weight-bold);
@@ -51,7 +51,7 @@
 
 @media (hover: hover) {
   .primary:hover:not(:disabled) {
-    --button-bg: color-mix(in oklab, var(--color-accent) 88%, var(--color-text-primary));
+    --button-bg: var(--color-accent-fill-hover);
   }
 
   .default:hover:not(:disabled) {
@@ -60,7 +60,7 @@
 }
 
 .primary:active:not(:disabled) {
-  --button-bg: color-mix(in oklab, var(--color-accent) 78%, var(--color-text-primary));
+  --button-bg: var(--color-accent-fill-active);
 }
 
 .default:active:not(:disabled) {

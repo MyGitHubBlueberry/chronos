@@ -84,11 +84,11 @@
 }
 
 .chip[aria-pressed='true'] {
-  --chip-bg: var(--color-accent);
+  --chip-bg: var(--color-accent-fill);
   --chip-fg: var(--color-on-accent);
   --chip-border: var(--chip-bg);
   --chip-count-bg: var(--color-on-accent);
-  --chip-count-fg: var(--color-accent);
+  --chip-count-fg: var(--color-accent-fill);
 
   font-weight: var(--font-weight-semibold);
 }
@@ -108,7 +108,7 @@
   }
 
   .chip[aria-pressed='true']:hover:not(:disabled) {
-    --chip-bg: color-mix(in oklab, var(--color-accent) 88%, var(--color-text-primary));
+    --chip-bg: var(--color-accent-fill-hover);
   }
 }
 
@@ -117,7 +117,7 @@
 }
 
 .chip[aria-pressed='true']:active:not(:disabled) {
-  --chip-bg: color-mix(in oklab, var(--color-accent) 78%, var(--color-text-primary));
+  --chip-bg: var(--color-accent-fill-active);
 }
 
 .chip:disabled {

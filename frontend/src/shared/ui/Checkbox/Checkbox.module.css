@@ -55,8 +55,8 @@
 }
 
 .input:checked + .box {
-  --checkbox-bg: var(--color-accent);
-  --checkbox-border: var(--color-accent);
+  --checkbox-bg: var(--color-accent-fill);
+  --checkbox-border: var(--color-accent-fill);
 }
 
 .input:checked + .box .check {
@@ -75,7 +75,7 @@
   }
 
   .row:not(.disabled):hover .input:checked + .box {
-    --checkbox-bg: color-mix(in oklab, var(--color-accent) 88%, var(--color-text-primary));
+    --checkbox-bg: var(--color-accent-fill-hover);
     --checkbox-border: var(--checkbox-bg);
   }
 }

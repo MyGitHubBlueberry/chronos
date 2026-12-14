@@ -36,8 +36,11 @@
   --color-primary: light-dark(#000000, #ffffff);
   --color-secondary: light-dark(#86868b, #98989d);
   --color-accent: light-dark(#0071e3, #2997ff);
+  --color-accent-fill: #0071e3;
+  --color-accent-fill-hover: color-mix(in oklab, var(--color-accent-fill) 88%, black);
+  --color-accent-fill-active: color-mix(in oklab, var(--color-accent-fill) 78%, black);
   --color-link: light-dark(#0066cc, #2997ff);
-  --color-on-accent: light-dark(#1d1d1f, #f5f5f7);
+  --color-on-accent: #ffffff;
   --color-background: light-dark(#ffffff, #000000);
   --color-surface: light-dark(#f5f5f7, #1d1d1f);
   --color-border: light-dark(#d2d2d7, #424245);
