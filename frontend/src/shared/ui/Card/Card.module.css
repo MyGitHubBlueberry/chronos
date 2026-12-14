@@ -1,0 +1,77 @@
+.card {
+  --card-rest-bg: var(--color-surface);
+  --card-bg: var(--card-rest-bg);
+  --card-bar: var(--card-accent);
+  --card-padding: var(--spacing-lg);
+  --card-accent-width: 4px;
+
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--card-bg);
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.lg {
+  --card-padding: var(--spacing-xl);
+}
+
+.accented {
+  padding-inline-start: calc(var(--card-padding) + var(--card-accent-width));
+}
+
+.accented::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background-image: linear-gradient(
+    to right,
+    var(--card-bar) var(--card-accent-width),
+    transparent var(--card-accent-width)
+  );
+  pointer-events: none;
+}
+
+.accented:dir(rtl)::before {
+  background-image: linear-gradient(
+    to left,
+    var(--card-bar) var(--card-accent-width),
+    transparent var(--card-accent-width)
+  );
+}
+
+.muted {
+  --card-rest-bg: var(--color-background);
+  --card-bar: color-mix(in oklab, var(--card-accent) 40%, var(--color-background));
+}
+
+.interactive {
+  inline-size: 100%;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease;
+}
+
+.interactive:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .interactive:hover:not(:disabled) {
+    --card-bg: color-mix(in oklab, var(--card-rest-bg) 92%, var(--color-text-primary));
+  }
+}
+
+.interactive:active:not(:disabled) {
+  --card-bg: color-mix(in oklab, var(--card-rest-bg) 84%, var(--color-text-primary));
+}
