@@ -8,6 +8,10 @@ import ModelNames from '../models/modelNames.js';
 import NotificationTypes from '../models/notificationTypes.js';
 import logger from '../utils/logger.js';
 
+function calendarMemberIds(calendar) {
+    return [calendar.owner, ...calendar.members.map(member => member.user)];
+}
+
 export async function resolveRecipients(type, source, calendar, users) {
     if (!users) {
         switch (type) {
@@ -36,10 +40,10 @@ export async function resolveRecipients(type, source, calendar, users) {
                 break;
             case NotificationTypes.EventUpcoming:
             case NotificationTypes.EventCancelled:
-                users = source.attendees;
+                users = [...calendarMemberIds(calendar), ...(source.attendees || [])];
                 break;
             default:
-                users = [source.author, ...(source.attendees || [])];
+                users = [...calendarMemberIds(calendar), source.author, ...(source.attendees || [])];
         }
     }
 
