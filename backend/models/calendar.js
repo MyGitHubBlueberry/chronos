@@ -49,6 +49,9 @@ const calendarSchema = new Schema({
     is_archived: { type: Boolean, default: false },
 });
 
+calendarSchema.index({ owner: 1, is_default: 1 }, { unique: true, partialFilterExpression: { is_default: true } });
+calendarSchema.index({ owner: 1, is_holiday: 1 }, { unique: true, partialFilterExpression: { is_holiday: true } });
+
 calendarSchema.methods.is_delitable = function() {
     return !this.is_default && !this.is_holiday;
 }

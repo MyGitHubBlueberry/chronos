@@ -57,12 +57,14 @@ const eventSchema = new Schema({
     category: { type: Schema.Types.ObjectId, ref: ModelNames.Category },
     recurrence: recurrenceSchema,
     attendees: [{ type: Schema.Types.ObjectId, ref: ModelNames.User, required: true }],
+    holiday_key: String,
     notified_at: { type: Date, default: null, select: false },
     notification_claimed_at: { type: Date, default: null, select: false },
 }, { discriminatorKey: 'type' });
 
 eventSchema.index({ calendar: 1, start_at: 1 });
 eventSchema.index({ notified_at: 1, start_at: 1 });
+eventSchema.index({ calendar: 1, holiday_key: 1 }, { unique: true, partialFilterExpression: { holiday_key: { $type: 'string' } } });
 
 eventSchema.pre('findOneAndDelete', async function () {
     const event = await this.model.findOne(this.getFilter());

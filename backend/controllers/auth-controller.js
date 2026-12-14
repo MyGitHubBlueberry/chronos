@@ -1,13 +1,11 @@
 import DbUser from '../models/user.js'
 import DbRefreshToken from '../models/refreshToken.js';
-import { DbCalendar } from '../models/calendar.js'
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hash, matchHash, hashToken, generateRandomToken } from '../utils/hasher.js';
 import { generateToken } from '../utils/jwt.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } from '../utils/error.js';
-import { getHolidays } from '../services/holiday.js';
-import { Arrangement } from '../models/event.js';
+import { ensureUserCalendars, loadUserHolidays } from '../services/user-calendars.js';
 import logger from '../utils/logger.js';
 import { notifyPendingInvites } from '../services/notification.js';
 
@@ -60,6 +58,10 @@ export default class AuthController {
         if (!user.is_email_confirmed) {
             throw new ForbiddenError(ERROR_MESSAGES.EMAIL_NOT_CONFIRMED);
         }
+
+        const holidayCalendar = await ensureUserCalendars(user);
+        loadUserHolidays(user, holidayCalendar)
+            .catch(err => logger.error({ err, userId: user.id }, 'Failed to load user holidays'));
 
         await notifyPendingInvites(user);
 
@@ -169,57 +171,36 @@ export default class AuthController {
             throw new BadRequestError(ERROR_MESSAGES.EMAIL_TOKEN_MISSING);
         }
 
-        const user = await DbUser.findOneAndUpdate(
-            {
-                email_verification_token: hashToken(confirm_token),
-                email_verification_token_expires: { $gt: new Date() },
-                is_email_confirmed: false,
-            },
-            {
-                $set: {
-                    is_email_confirmed: true,
-                    email_verification_token: null,
-                    email_verification_token_expires: null,
-                }
-            },
-        );
+        const filter = {
+            email_verification_token: hashToken(confirm_token),
+            email_verification_token_expires: { $gt: new Date() },
+            is_email_confirmed: false,
+        };
+        const user = await DbUser.findOne(filter);
 
         if (!user) {
             throw new BadRequestError(ERROR_MESSAGES.EMAIL_TOKEN_ERROR);
         }
 
-        const [defaultCalendar, holidayCalendar]
-            = await DbCalendar.create([
-                {
-                    title: "Calendar",
-                    description: "Your default calendar.",
-                    owner: user._id,
-                    is_default: true,
-                },
-                {
-                    title: "Holiday Calendar",
-                    description: "This calendar contains holidays",
-                    owner: user._id,
-                    is_holiday: true,
-                },
-            ]);
+        const holidayCalendar = await ensureUserCalendars(user);
+        const confirmed = await DbUser.findOneAndUpdate({
+            ...filter,
+            _id: user._id,
+            email_verification_token_expires: { $gt: new Date() },
+        }, {
+            $set: {
+                is_email_confirmed: true,
+                email_verification_token: null,
+                email_verification_token_expires: null,
+            },
+        }, { new: true });
 
-        const holidays = await getHolidays({
-            country_code: user.country_code,
-            year: new Date().getFullYear()
-        });
-
-        //todo: maybe add category
-        if (holidays) {
-            await Arrangement.insertMany(holidays.map((holiday) => {
-                return {
-                    title: holiday.name,
-                    calendar: holidayCalendar._id,
-                    author: user._id,
-                    start_at: new Date(holiday.date),
-                    is_all_day: true,
-                }
-            }));
+        if (!confirmed && !await DbUser.exists({ _id: user._id, is_email_confirmed: true })) {
+            throw new BadRequestError(ERROR_MESSAGES.EMAIL_TOKEN_ERROR);
+        }
+        if (confirmed) {
+            loadUserHolidays(confirmed, holidayCalendar)
+                .catch(err => logger.error({ err, userId: user.id }, 'Failed to load user holidays'));
         }
 
         return res.json({ message: "Account verified successfully." });
