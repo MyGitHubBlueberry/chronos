@@ -11,6 +11,9 @@ import SearchFieldShowcase from './SearchFieldShowcase.jsx'
 import CardShowcase from './CardShowcase.jsx'
 import AvatarShowcase from './AvatarShowcase.jsx'
 import FabShowcase from './FabShowcase.jsx'
+import DialogShowcase from './DialogShowcase.jsx'
+import BottomSheetShowcase from './BottomSheetShowcase.jsx'
+import DisclosureShowcase from './DisclosureShowcase.jsx'
 import showcaseMessages from '../locales/en/uiShowcase.json'
 
 const { buttons, inputs, links } = showcaseMessages
@@ -49,6 +52,9 @@ const UiShowcase = () => (
     <CardShowcase />
     <AvatarShowcase />
     <FabShowcase />
+    <DialogShowcase />
+    <BottomSheetShowcase />
+    <DisclosureShowcase />
     <IconShowcase />
   </div>
 )

@@ -163,5 +163,95 @@
     "lifted": "Lifted above a tab bar, custom icon",
     "addEvent": "Add event",
     "newCalendar": "New calendar"
+  },
+  "dialogs": {
+    "heading": "Dialogs",
+    "hint": "Modal dialogs on the native dialog element. Esc and a backdrop click close dismissible dialogs; focus returns to the button that opened them.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": {
+      "trigger": "Delete event",
+      "title": "Delete “Design review”?",
+      "description": "The event is removed for everyone on this calendar. You can’t undo this.",
+      "action": "Delete"
+    },
+    "form": {
+      "trigger": "Edit calendar",
+      "title": "Edit calendar",
+      "description": "Changes apply to all members.",
+      "nameLabel": "Name:",
+      "namePlaceholder": "Calendar name",
+      "nameValue": "Work",
+      "notify": "Notify members about changes",
+      "save": "Save"
+    },
+    "locked": {
+      "trigger": "Discard changes",
+      "title": "Discard unsaved changes?",
+      "description": "Esc and backdrop clicks are ignored here. Choose an action to continue.",
+      "keep": "Keep editing",
+      "discard": "Discard"
+    }
+  },
+  "bottomSheets": {
+    "heading": "Bottom sheet",
+    "hint": "For mobile layouts. Drag the handle or header down, press Esc or tap the backdrop to close.",
+    "trigger": "Choose time zone",
+    "title": "Time zone",
+    "close": "Close",
+    "selected": "Selected time zone:",
+    "timeZones": [
+      "Pacific/Honolulu",
+      "America/Anchorage",
+      "America/Los_Angeles",
+      "America/Denver",
+      "America/Chicago",
+      "America/New_York",
+      "America/Halifax",
+      "America/Sao_Paulo",
+      "Atlantic/Azores",
+      "Europe/London",
+      "Europe/Lisbon",
+      "Europe/Paris",
+      "Europe/Berlin",
+      "Europe/Rome",
+      "Europe/Athens",
+      "Europe/Istanbul",
+      "Europe/Moscow",
+      "Asia/Dubai",
+      "Asia/Karachi",
+      "Asia/Kolkata",
+      "Asia/Dhaka",
+      "Asia/Bangkok",
+      "Asia/Singapore",
+      "Asia/Shanghai",
+      "Asia/Seoul",
+      "Asia/Tokyo",
+      "Australia/Brisbane",
+      "Australia/Sydney",
+      "Pacific/Auckland"
+    ]
+  },
+  "disclosures": {
+    "heading": "Disclosures",
+    "hint": "Calendar settings sections. Members and Categories share a name, so opening one closes the other.",
+    "preferences": {
+      "title": "Preferences",
+      "weekNumbers": "Show week numbers",
+      "declined": "Show declined events"
+    },
+    "members": {
+      "title": "Members"
+    },
+    "categories": {
+      "title": "Categories",
+      "add": "Add category",
+      "newCategory": "New category",
+      "items": [
+        "Work",
+        "Personal",
+        "Family"
+      ]
+    }
   }
 }

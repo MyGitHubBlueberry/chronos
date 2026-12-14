@@ -212,3 +212,43 @@ export const SHOWCASE_FAB_TAB_BAR_STYLE = {
   borderEndEndRadius: 'var(--radius-lg)',
   backgroundColor: 'var(--color-surface)',
 }
+
+export const SHOWCASE_SHEET_LIST_STYLE = {
+  margin: 0,
+  padding: 0,
+  listStyle: 'none',
+}
+
+export const SHOWCASE_SHEET_OPTION_STYLE = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 'var(--spacing-md)',
+  inlineSize: '100%',
+  minBlockSize: '44px',
+  padding: 0,
+  border: 0,
+  borderBlockEnd: '1px solid var(--color-border)',
+  backgroundColor: 'transparent',
+  color: 'var(--color-text-primary)',
+  textAlign: 'start',
+  cursor: 'pointer',
+}
+
+export const SHOWCASE_SHEET_CHECK_STYLE = {
+  color: 'var(--color-accent)',
+}
+
+export const SHOWCASE_DISCLOSURE_STACK_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  maxInlineSize: '480px',
+}
+
+export const SHOWCASE_DISCLOSURE_EXCLUSIVE_NAME = 'showcase-calendar-settings'
+
+export const SHOWCASE_DIALOGS = {
+  confirm: 'confirm',
+  form: 'form',
+  locked: 'locked',
+}
