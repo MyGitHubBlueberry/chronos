@@ -1,0 +1,91 @@
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+.label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  position: absolute;
+  inset-inline-start: var(--spacing-md);
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.input {
+  --search-field-bg: var(--color-surface);
+  --search-field-fg: var(--color-text-primary);
+  --search-field-border: var(--color-border);
+  --search-field-height: 44px;
+  --search-field-icon-size: 20px;
+  --search-field-clear-size: 32px;
+
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--search-field-height);
+  padding-block: 0;
+  padding-inline: calc(var(--spacing-md) + var(--search-field-icon-size) + var(--spacing-sm))
+    calc(var(--spacing-xs) + var(--search-field-clear-size) + var(--spacing-sm));
+  border: 1px solid var(--search-field-border);
+  border-radius: calc(var(--search-field-height) / 2);
+  background-color: var(--search-field-bg);
+  color: var(--search-field-fg);
+  font-family: var(--font-family-base);
+  font-size: max(1rem, var(--font-size-body));
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+  caret-color: var(--color-accent);
+  appearance: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration {
+  appearance: none;
+  display: none;
+}
+
+.input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .input:hover:not(:disabled, :focus) {
+    --search-field-border: color-mix(in oklab, var(--color-border) 60%, var(--color-text-primary));
+  }
+}
+
+.input:focus {
+  --search-field-border: var(--color-accent);
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.input:disabled {
+  --search-field-fg: var(--color-text-muted);
+
+  cursor: not-allowed;
+  -webkit-text-fill-color: var(--search-field-fg);
+}
+
+.clear {
+  position: absolute;
+  inset-inline-end: var(--spacing-xs);
+}
