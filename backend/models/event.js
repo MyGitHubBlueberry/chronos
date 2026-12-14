@@ -92,7 +92,6 @@ const Reminder = Event.discriminator(EventTypes.Reminder, new Schema({
         type: String,
         enum: ['minutes', 'hours', 'days'],
     },
-    last_notified_at: Date,
 }));
 
 export default Event;

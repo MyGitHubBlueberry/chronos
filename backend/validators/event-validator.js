@@ -40,42 +40,48 @@ const recurrenceSchema = z.discriminatedUnion('frequency', [
   z.object({
     frequency: z.literal(RecurrenceFrequencies.Weekly),
     interval: z.number().int().positive().default(1),
-    days_of_week: z.array(z.number().int().min(0).max(6)).nonempty(),
+    weekly: z.object({
+      days_of_week: z.array(z.number().int().min(0).max(6)).nonempty(),
+    }),
     end: endSchema,
   }),
   z.object({
     frequency: z.literal(RecurrenceFrequencies.Monthly),
     interval: z.number().int().positive().default(1),
-    mode: z.enum([RecurrenceModes.DayOfMonth, RecurrenceModes.WeekdayOrdinal]),
-    day_of_month: z.number().int().min(1).max(31).optional(),
-    is_last_day_of_month: z.boolean().optional(),
-    ordinal: z.enum(Object.values(RecurrenceOrdinals)).optional(),
-    days_of_week: z.array(z.number().int().min(0).max(6)).optional(),
+    monthly: z.object({
+      mode: z.enum([RecurrenceModes.DayOfMonth, RecurrenceModes.WeekdayOrdinal]),
+      day_of_month: z.number().int().min(1).max(31).optional(),
+      is_last_day_of_month: z.boolean().optional(),
+      ordinal: z.enum(Object.values(RecurrenceOrdinals)).optional(),
+      days_of_week: z.array(z.number().int().min(0).max(6)).optional(),
+    }).superRefine((data, ctx) => {
+      if (data.mode === RecurrenceModes.DayOfMonth && data.day_of_month === undefined && !data.is_last_day_of_month) {
+        ctx.addIssue({ code: 'custom', path: ['day_of_month'], message: 'day_of_month or is_last_day_of_month is required.' });
+      }
+      if (data.mode === RecurrenceModes.WeekdayOrdinal && (!data.ordinal || !data.days_of_week?.length)) {
+        ctx.addIssue({ code: 'custom', path: ['ordinal'], message: 'ordinal and days_of_week are required for weekday_ordinal mode.' });
+      }
+    }),
     end: endSchema,
-  }).superRefine((data, ctx) => {
-    if (data.mode === RecurrenceModes.DayOfMonth && data.day_of_month === undefined && !data.is_last_day_of_month) {
-      ctx.addIssue({ code: 'custom', path: ['day_of_month'], message: 'day_of_month or is_last_day_of_month is required.' });
-    }
-    if (data.mode === RecurrenceModes.WeekdayOrdinal && (!data.ordinal || !data.days_of_week?.length)) {
-      ctx.addIssue({ code: 'custom', path: ['ordinal'], message: 'ordinal and days_of_week are required for weekday_ordinal mode.' });
-    }
   }),
   z.object({
     frequency: z.literal(RecurrenceFrequencies.Yearly),
     interval: z.number().int().positive().default(1),
-    mode: z.enum([RecurrenceModes.Date, RecurrenceModes.WeekdayOrdinal]),
-    month: z.number().int().min(1).max(12),
-    day_of_month: z.number().int().min(1).max(31).optional(),
-    ordinal: z.enum(Object.values(RecurrenceOrdinals)).optional(),
-    days_of_week: z.array(z.number().int().min(0).max(6)).optional(),
+    yearly: z.object({
+      mode: z.enum([RecurrenceModes.Date, RecurrenceModes.WeekdayOrdinal]),
+      month: z.number().int().min(1).max(12),
+      day_of_month: z.number().int().min(1).max(31).optional(),
+      ordinal: z.enum(Object.values(RecurrenceOrdinals)).optional(),
+      days_of_week: z.array(z.number().int().min(0).max(6)).optional(),
+    }).superRefine((data, ctx) => {
+      if (data.mode === RecurrenceModes.Date && data.day_of_month === undefined) {
+        ctx.addIssue({ code: 'custom', path: ['day_of_month'], message: 'day_of_month is required for date mode.' });
+      }
+      if (data.mode === RecurrenceModes.WeekdayOrdinal && (!data.ordinal || !data.days_of_week?.length)) {
+        ctx.addIssue({ code: 'custom', path: ['ordinal'], message: 'ordinal and days_of_week are required for weekday_ordinal mode.' });
+      }
+    }),
     end: endSchema,
-  }).superRefine((data, ctx) => {
-    if (data.mode === RecurrenceModes.Date && data.day_of_month === undefined) {
-      ctx.addIssue({ code: 'custom', path: ['day_of_month'], message: 'day_of_month is required for date mode.' });
-    }
-    if (data.mode === RecurrenceModes.WeekdayOrdinal && (!data.ordinal || !data.days_of_week?.length)) {
-      ctx.addIssue({ code: 'custom', path: ['ordinal'], message: 'ordinal and days_of_week are required for weekday_ordinal mode.' });
-    }
   }),
 ]);
 

@@ -32,25 +32,27 @@ function toRRuleOptions(recurrence, dtstart) {
   };
 
   if (recurrence.frequency === RecurrenceFrequencies.Weekly) {
-    options.byweekday = recurrence.days_of_week.map(day => RRULE_WEEKDAYS[day]);
+    options.byweekday = recurrence.weekly.days_of_week.map(day => RRULE_WEEKDAYS[day]);
   }
 
   if (recurrence.frequency === RecurrenceFrequencies.Monthly) {
-    if (recurrence.mode === RecurrenceModes.DayOfMonth) {
-      options.bymonthday = recurrence.is_last_day_of_month ? -1 : recurrence.day_of_month;
+    const { monthly } = recurrence;
+    if (monthly.mode === RecurrenceModes.DayOfMonth) {
+      options.bymonthday = monthly.is_last_day_of_month ? -1 : monthly.day_of_month;
     } else {
-      const nth = RRULE_ORDINAL[recurrence.ordinal];
-      options.byweekday = recurrence.days_of_week.map(day => RRULE_WEEKDAYS[day].nth(nth));
+      const nth = RRULE_ORDINAL[monthly.ordinal];
+      options.byweekday = monthly.days_of_week.map(day => RRULE_WEEKDAYS[day].nth(nth));
     }
   }
 
   if (recurrence.frequency === RecurrenceFrequencies.Yearly) {
-    options.bymonth = recurrence.month;
-    if (recurrence.mode === RecurrenceModes.Date) {
-      options.bymonthday = recurrence.day_of_month;
+    const { yearly } = recurrence;
+    options.bymonth = yearly.month;
+    if (yearly.mode === RecurrenceModes.Date) {
+      options.bymonthday = yearly.day_of_month;
     } else {
-      const nth = RRULE_ORDINAL[recurrence.ordinal];
-      options.byweekday = recurrence.days_of_week.map(day => RRULE_WEEKDAYS[day].nth(nth));
+      const nth = RRULE_ORDINAL[yearly.ordinal];
+      options.byweekday = yearly.days_of_week.map(day => RRULE_WEEKDAYS[day].nth(nth));
     }
   }
 
