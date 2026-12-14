@@ -4,7 +4,7 @@ import DbHolidayCache from './../models/holidayCache.js';
 export async function getHolidays({ country_code, year }) {
     let holidays = await DbHolidayCache.findOne({ country_code, year });
 
-    if (holidays) return holidays;
+    if (holidays) return holidays.holidays;
     // todo:        move url below into constant (or .env), so API can be replacable easier on prod
     await fetch(URL.parse(`https://openworkdays.com/api/v1/${country_code}/${year}`))
         .then(async res => {
