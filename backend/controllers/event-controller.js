@@ -1,4 +1,5 @@
 import DbEvent, { Arrangement, Task, Reminder } from '../models/event.js';
+import { DbCalendar } from '../models/calendar.js';
 import DbCategory from '../models/category.js';
 import DbEventModification from '../models/eventModification.js';
 import EventModificationController from './event-modification-controller.js';
@@ -21,6 +22,38 @@ const eventModels = {
   [EventTypes.Reminder]: Reminder,
 };
 
+async function fetchOccurrences(filter, from, to, resolveTimezone) {
+  const nonRecurring = await DbEvent.find({
+    ...filter,
+    recurrence: null,
+    start_at: { $lt: to },
+    $or: [
+      { end_at: { $gt: from } },
+      { end_at: null, start_at: { $gte: from } },
+    ],
+  });
+
+  const occurrences = nonRecurring.map(event => {
+    const data = event.toObject();
+    return { ...data, occurrence_start_at: data.start_at, is_recurring: false };
+  });
+
+  const recurring = await DbEvent.find({ ...filter, recurrence: { $ne: null } });
+  if (!recurring.length) return occurrences;
+
+  const modifications = await DbEventModification.find({ event: { $in: recurring.map(event => event._id) } });
+  const timezone = await resolveTimezone();
+  for (const event of recurring) {
+    const overrides = modifications.filter(modification => modification.event.equals(event._id));
+    for (const occurrence of expandOccurrences(event, from, to, overrides, timezone)) {
+      const data = event.toObject();
+      delete data.recurrence;
+      occurrences.push({ ...data, is_recurring: true, ...occurrence });
+    }
+  }
+  return occurrences;
+}
+
 async function prepareEvent(body, calendar, event) {
   const fields = ['type', 'title', 'description', 'start_at', 'end_at', 'is_all_day', 'color', 'category', 'duration_minutes', 'is_done',
     'recurrence', 'related_event', 'related_occurrence_start_at', 'anchor', 'offset', 'offset_unit'];
@@ -29,7 +62,8 @@ async function prepareEvent(body, calendar, event) {
   Object.assign(data, body);
 
   if (data.type === EventTypes.Reminder && data.anchor && data.anchor !== ReminderAnchors.Absolute) {
-    const reminder = await resolveReminder(data, calendar._id);
+    const timezone = await resolveCalendarTimezone(calendar);
+    const reminder = await resolveReminder(data, calendar._id, timezone);
     data.start_at = reminder.start_at;
   } else if (data.type === EventTypes.Reminder && data.related_event) {
     const related = await DbEvent.exists({ _id: data.related_event, calendar: calendar._id, type: { $ne: EventTypes.Reminder } });
@@ -100,37 +134,24 @@ export default class EventController {
 
   static async getAll(req, res) {
     const { from, to, page, limit, type, category } = req.validatedQuery;
-    const baseFilter = { calendar: req.calendar._id };
-    if (type !== undefined) baseFilter.type = type;
+    const typeFilter = type !== undefined ? { type } : {};
 
-    const nonRecurring = await DbEvent.find({
-      ...baseFilter,
-      recurrence: null,
-      start_at: { $lt: to },
-      $or: [
-        { end_at: { $gt: from } },
-        { end_at: null, start_at: { $gte: from } },
-      ],
-    });
+    let occurrences = await fetchOccurrences(
+      { calendar: req.calendar._id, ...typeFilter }, from, to, () => resolveCalendarTimezone(req.calendar),
+    );
 
-    const recurring = await DbEvent.find({
-      ...baseFilter,
-      recurrence: { $ne: null },
-    });
-    const modifications = await DbEventModification.find({ event: { $in: recurring.map(event => event._id) } });
-    const timezone = recurring.length ? await resolveCalendarTimezone(req.calendar) : 'UTC';
-
-    const occurrences = nonRecurring.map(event => {
-      const data = event.toObject();
-      return { ...data, occurrence_start_at: data.start_at, is_recurring: false };
-    });
-
-    for (const event of recurring) {
-      const overrides = modifications.filter(modification => modification.event.equals(event._id));
-      for (const occurrence of expandOccurrences(event, from, to, overrides, timezone)) {
-        const data = event.toObject();
-        delete data.recurrence;
-        occurrences.push({ ...data, is_recurring: true, ...occurrence });
+    if (req.calendar.is_default) {
+      const sharedEventIds = await DbEvent.find(
+        { attendees: req.user.id, calendar: { $ne: req.calendar._id }, ...typeFilter }, '_id calendar',
+      );
+      const sharedCalendarIds = [...new Set(sharedEventIds.map(event => String(event.calendar)))];
+      for (const calendarId of sharedCalendarIds) {
+        const sharedCalendar = await DbCalendar.findById(calendarId);
+        if (!sharedCalendar) continue;
+        occurrences = occurrences.concat(await fetchOccurrences(
+          { calendar: sharedCalendar._id, attendees: req.user.id, ...typeFilter }, from, to,
+          () => resolveCalendarTimezone(sharedCalendar),
+        ));
       }
     }
 
@@ -176,12 +197,14 @@ export default class EventController {
           $set: { 'recurrence.end.mode': RecurrenceEndModes.Until, 'recurrence.end.until_at': untilAt },
           $unset: { 'recurrence.end.count': '' },
         });
+        await DbEventModification.deleteMany({ event: req.event._id, occurrence_start_at: { $gte: occurrence_start_at } });
 
         const newEvent = await eventModels[newData.type].create({
           ...newData,
           author: req.event.author,
           calendar: req.calendar._id,
           recurrence: newRecurrence,
+          attendees: req.event.attendees,
         });
         await notify(NotificationTypes.EventUpdated, newEvent, {
           calendar: req.calendar, actor: req.user.id, payload: { changes: { scope } },
@@ -235,6 +258,7 @@ export default class EventController {
           $unset: { 'recurrence.end.count': '' },
         }, { new: true });
         if (!event) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+        await DbEventModification.deleteMany({ event: event._id, occurrence_start_at: { $gte: occurrence_start_at } });
         await notify(NotificationTypes.EventCancelled, event, { calendar: req.calendar, actor: req.user.id });
         return res.status(204).end();
       }

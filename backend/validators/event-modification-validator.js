@@ -6,7 +6,7 @@ const fields = {
   title: z.string().trim().min(1).max(200).optional(),
   description: z.string().max(10000).optional(),
   start_at: dateSchema.optional(),
-  end_at: dateSchema.optional(),
+  end_at: dateSchema.nullable().optional(),
   color: z.string().regex(/^#[a-f\d]{6}$/i, 'Use a color in #RRGGBB format.').optional(),
   category: z.string().regex(/^[a-f\d]{24}$/i, 'Invalid identifier format.').nullable().optional(),
   is_cancelled: z.boolean().optional(),

@@ -72,6 +72,7 @@ eventSchema.pre('findOneAndDelete', async function () {
 
     await mongoose.model(ModelNames.EventModification).deleteMany({ event: event._id });
     await mongoose.model(ModelNames.DirectInvite).deleteMany({ event: event._id });
+    await mongoose.model(ModelNames.Notification).deleteMany({ ref: event._id, ref_type: ModelNames.Event });
 });
 
 const Event = mongoose.model(ModelNames.Event, eventSchema);

@@ -16,13 +16,15 @@ const CLAIM_LIFETIME_MS = 5 * 60000;
 const UPCOMING_INTERVAL_MS = 15 * 60000;
 
 export async function runNotificationJob() {
-  const calendars = await DbCalendar.find({ is_archived: false, is_holiday: false }, '_id');
+  const calendars = await DbCalendar.find({ is_archived: false, is_holiday: false }, '_id owner')
+    .populate({ path: 'owner', select: 'timezone' });
   if (!calendars.length) return;
   const calendarIds = calendars.map(calendar => calendar._id);
+  const timezoneByCalendar = new Map(calendars.map(calendar => [String(calendar._id), calendar.owner?.timezone || 'UTC']));
 
   await runNonRecurringPass(calendarIds);
-  await runRecurringPass(calendarIds);
-  await runRelativePass(calendarIds);
+  await runRecurringPass(calendarIds, timezoneByCalendar);
+  await runRelativePass(calendarIds, timezoneByCalendar);
 }
 
 async function runNonRecurringPass(calendarIds) {
@@ -64,7 +66,7 @@ async function runNonRecurringPass(calendarIds) {
   }
 }
 
-async function runRecurringPass(calendarIds) {
+async function runRecurringPass(calendarIds, timezoneByCalendar) {
   const now = new Date();
   const horizon = new Date(now.getTime() + UPCOMING_INTERVAL_MS);
   const claimCutoff = new Date(now.getTime() - CLAIM_LIFETIME_MS);
@@ -79,6 +81,7 @@ async function runRecurringPass(calendarIds) {
   }).select('+notified_at +notification_claimed_at');
 
   for (const event of candidates) {
+    const timezone = timezoneByCalendar.get(String(event.calendar)) ?? 'UTC';
     const type = event.type === EventTypes.Arrangement ? NotificationTypes.EventUpcoming : NotificationTypes.ReminderDue;
     const modifications = await DbEventModification.find({ event: event._id });
     let searchFrom = event.type === EventTypes.Arrangement ? now : event.start_at;
@@ -87,14 +90,14 @@ async function runRecurringPass(calendarIds) {
         if (modification.start_at && modification.start_at < searchFrom) searchFrom = modification.start_at;
       }
     }
-    const occurrences = expandOccurrences(event, searchFrom, horizon, modifications);
+    const occurrences = expandOccurrences(event, searchFrom, horizon, modifications, timezone);
     const notifiedKeys = new Set(await DbNotification.distinct('key', { ref: event._id, type }));
     const nextOccurrence = occurrences.find(occurrence => {
       const key = `${type}:${event._id}:${occurrence.occurrence_start_at.toISOString()}`;
       const isDue = event.type === EventTypes.Reminder
         ? (event.anchor === ReminderAnchors.Absolute || event.anchor == null) && occurrence.start_at <= now
         : event.type === EventTypes.Task
-          ? !event.is_done && occurrence.start_at <= now
+          ? !occurrence.is_done && occurrence.start_at <= now
           : event.type === EventTypes.Arrangement && occurrence.start_at > now;
       return isDue && !notifiedKeys.has(key);
     });
@@ -119,7 +122,7 @@ async function runRecurringPass(calendarIds) {
   }
 }
 
-async function runRelativePass(calendarIds) {
+async function runRelativePass(calendarIds, timezoneByCalendar) {
   const now = new Date();
   const claimCutoff = new Date(now.getTime() - CLAIM_LIFETIME_MS);
   const availableClaim = { $or: [
@@ -137,9 +140,14 @@ async function runRelativePass(calendarIds) {
   for (const reminder of reminders) {
     let schedule;
     try {
-      schedule = await resolveReminder(reminder, reminder.calendar);
+      const timezone = timezoneByCalendar.get(String(reminder.calendar)) ?? 'UTC';
+      schedule = await resolveReminder(reminder, reminder.calendar, timezone);
     } catch (err) {
-      if (err instanceof BadRequestError) continue;
+      if (err instanceof BadRequestError) {
+        logger.warn({ err, reminderId: reminder._id }, 'Relative reminder could not be resolved; suppressing further retries');
+        await DbEvent.updateOne({ _id: reminder._id, notified_at: null }, { $set: { notified_at: now } });
+        continue;
+      }
       throw err;
     }
     if (schedule.occurrence.is_cancelled) continue;

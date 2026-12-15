@@ -12,7 +12,7 @@ const offsetUnits = {
   [ReminderOffsetUnits.Days]: 86400000,
 };
 
-export async function resolveReminder(reminder, calendar) {
+export async function resolveReminder(reminder, calendar, timezone = 'UTC') {
   if (!Number.isInteger(reminder.offset) || reminder.offset < 0 || !offsetUnits[reminder.offset_unit]) {
     throw new BadRequestError('A relative reminder requires an offset and offset_unit.');
   }
@@ -23,7 +23,7 @@ export async function resolveReminder(reminder, calendar) {
 
   const original = reminder.related_occurrence_start_at ?? (!event.recurrence ? event.start_at : null);
   if (!original) throw new BadRequestError('related_occurrence_start_at is required for recurring events.');
-  const occurrence = event.recurrence ? resolveOccurrence(event, original)
+  const occurrence = event.recurrence ? resolveOccurrence(event, original, timezone)
     : original.getTime() === event.start_at.getTime() ? { occurrence_start_at: original, start_at: event.start_at, end_at: event.end_at } : null;
   if (!occurrence) throw new BadRequestError('The related occurrence does not exist.');
 

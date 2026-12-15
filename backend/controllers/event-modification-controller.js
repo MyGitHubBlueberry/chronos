@@ -7,21 +7,30 @@ import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
 
 async function prepareModification(body, event, calendar, modification) {
-  const data = { ...modification?.toObject(), ...body };
-  const occurrence = resolveOccurrence(event, data.occurrence_start_at, await resolveCalendarTimezone(calendar));
+  const occurrenceStartAt = modification?.occurrence_start_at ?? body.occurrence_start_at;
+  const occurrence = resolveOccurrence(event, occurrenceStartAt, await resolveCalendarTimezone(calendar));
   if (!occurrence) throw new BadRequestError('The date is not an occurrence of this event.');
 
-  const updated = applyModification(occurrence, data);
+  const current = applyModification(occurrence, modification);
+  const updated = applyModification(current, body);
   if (updated.end_at && updated.end_at <= updated.start_at) {
     throw new BadRequestError('End must be after start.');
   }
   if (event.is_all_day && [updated.start_at, updated.end_at].some(date => date && date.getTime() % 86400000 !== 0)) {
     throw new BadRequestError('All-day dates must be at midnight UTC.');
   }
-  if (data.category && !await DbCategory.exists({ _id: data.category, calendar: calendar._id })) {
+  if (updated.category && !await DbCategory.exists({ _id: updated.category, calendar: calendar._id })) {
     throw new BadRequestError('Category does not belong to the calendar.');
   }
   return updated;
+}
+
+function resolvePersistedPatch(body, existing, updated) {
+  const patch = { ...body };
+  if (body.start_at !== undefined && body.end_at === undefined && existing?.end_at) {
+    patch.end_at = updated.end_at;
+  }
+  return patch;
 }
 
 async function notifyModification(req, modification) {
@@ -63,8 +72,8 @@ export default class EventModificationController {
   }
 
   static async update(req, res) {
-    await prepareModification(req.body, req.event, req.calendar, req.modification);
-    Object.assign(req.modification, req.body);
+    const updated = await prepareModification(req.body, req.event, req.calendar, req.modification);
+    Object.assign(req.modification, resolvePersistedPatch(req.body, req.modification, updated));
     await req.modification.save();
     await notifyModification(req, req.modification);
     res.json(req.modification);
@@ -81,9 +90,10 @@ export default class EventModificationController {
   static async updateOccurrence(req, res) {
     const filter = { event: req.event._id, occurrence_start_at: req.validatedQuery.occurrence_start_at };
     const existing = await DbEventModification.findOne(filter);
-    await prepareModification({ ...req.body, occurrence_start_at: filter.occurrence_start_at }, req.event, req.calendar, existing);
+    const updated = await prepareModification({ ...req.body, occurrence_start_at: filter.occurrence_start_at }, req.event, req.calendar, existing);
+    const patch = resolvePersistedPatch(req.body, existing, updated);
     try {
-      const modification = await DbEventModification.findOneAndUpdate(filter, { $set: req.body }, { new: true, upsert: true });
+      const modification = await DbEventModification.findOneAndUpdate(filter, { $set: patch }, { new: true, upsert: true });
       await notifyModification(req, modification);
       if (req.method === 'DELETE') return res.status(204).end();
       res.json(modification);
