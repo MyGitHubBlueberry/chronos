@@ -3,7 +3,7 @@ import { eventDetailQueryOptions } from '../queries/eventDetailQueryOptions.js'
 import { collectRecurringIds } from '../recurrence/collectRecurringIds.js'
 
 export const useRecurringEventIds = (calendarId, events) => {
-  const ids = [...new Set(events.map((event) => event.id))]
+  const ids = [...new Set(events.filter((event) => !event.isRecurringKnown).map((event) => event.id))]
   const detailRecurringIds = useQueries({
     queries: ids.map((id) => ({ ...eventDetailQueryOptions(calendarId, id), enabled: false })),
     combine: (results) => ids.filter((_, index) => results[index].data?.isRecurring === true),

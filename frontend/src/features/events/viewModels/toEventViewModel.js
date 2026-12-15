@@ -33,6 +33,7 @@ export const toEventViewModel = (raw) => {
     attendeeIds: raw.attendees ?? [],
     durationMinutes: raw.duration_minutes ?? null,
     isRecurring,
+    isRecurringKnown: typeof raw.is_recurring === 'boolean',
     recurrence: raw.recurrence ?? null,
     occurrenceStart,
     seriesId: isRecurring ? raw._id : null,
