@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router'
 import { authRoutes } from '../features/auth/auth.routes.jsx'
 import { calendarRoutes } from '../features/calendar/calendar.routes.jsx'
+import { calendarSettingsRoutes } from '../features/calendarSettings/calendarSettings.routes.jsx'
 import { eventsRoutes } from '../features/events/events.routes.jsx'
 import { notificationsRoutes } from '../features/notifications/notifications.routes.jsx'
 import { settingsRoutes } from '../features/settings/settings.routes.jsx'
@@ -20,7 +21,7 @@ export const router = createBrowserRouter([
     ErrorBoundary: AppRouteError,
     loader: requireSessionLoader,
     shouldRevalidate: () => true,
-    children: [...calendarRoutes, ...eventsRoutes, ...notificationsRoutes, ...settingsRoutes],
+    children: [...calendarRoutes, ...eventsRoutes, ...calendarSettingsRoutes, ...notificationsRoutes, ...settingsRoutes],
   },
   ...devRoutes,
   { path: ROUTES.notFound, Component: NotFoundPage },

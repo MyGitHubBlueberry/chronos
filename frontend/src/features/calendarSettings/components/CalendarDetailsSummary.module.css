@@ -1,0 +1,68 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.list {
+  margin: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-lg);
+  min-block-size: 44px;
+  padding-block: var(--spacing-md);
+  padding-inline: var(--spacing-lg);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+}
+
+.row + .row::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--spacing-lg) 0;
+  border-block-start: 0.5px solid var(--color-border);
+}
+
+.label {
+  flex-shrink: 0;
+  color: var(--color-text-primary);
+}
+
+.value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-inline-size: 0;
+  margin: 0;
+  color: var(--color-text-secondary);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.dot {
+  flex-shrink: 0;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background-color: var(--calendar-color);
+}
+
+.footer {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-body);
+}
+
+@media (forced-colors: active) {
+  .dot {
+    forced-color-adjust: none;
+  }
+}

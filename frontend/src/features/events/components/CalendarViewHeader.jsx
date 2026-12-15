@@ -2,6 +2,7 @@ import { Link as RouterLink } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { ChevronLeftIcon, ICON_SIZES } from '../../../shared/ui/icons/index.js'
+import CalendarSettingsLink from '../../calendarSettings/components/CalendarSettingsLink.jsx'
 import { EVENT_FALLBACK_COLOR } from '../calendarView.constants.js'
 import styles from './CalendarViewHeader.module.css'
 
@@ -29,6 +30,7 @@ const CalendarViewHeader = ({ calendar }) => {
           aria-hidden="true"
         />
         <h1 className={styles.title}>{calendar.title}</h1>
+        <CalendarSettingsLink calendarId={calendar.id} />
       </div>
       {noteKey && <p className={styles.note}>{t(noteKey)}</p>}
     </header>

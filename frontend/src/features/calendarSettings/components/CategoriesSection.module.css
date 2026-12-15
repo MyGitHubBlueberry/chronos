@@ -1,0 +1,21 @@
+.list {
+  --settings-separator-inset: calc(var(--spacing-lg) + 16px + var(--spacing-md));
+}
+
+.empty {
+  padding-block: var(--spacing-md);
+  padding-inline: var(--spacing-lg);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+}
+
+.empty:focus {
+  outline: none;
+}
+
+.status {
+  margin-block-start: var(--spacing-sm);
+}

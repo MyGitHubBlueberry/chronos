@@ -1,0 +1,58 @@
+import { useTranslation } from '../../../shared/i18n/useTranslation.js'
+import Button from '../../../shared/ui/Button/Button.jsx'
+import { EnvelopeIcon, ICON_SIZES, LinkIcon } from '../../../shared/ui/icons/index.js'
+import { ROW_ACTION_ATTRIBUTE } from '../calendarSettingsView.constants.js'
+import { formatSettingsDate } from '../format/formatSettingsDate.js'
+import MetaLine from './MetaLine.jsx'
+import styles from './InviteRow.module.css'
+
+const inviteTitle = (invite, t) =>
+  invite.isJoinLink ? t('invites.joinLink') : invite.invitedEmail || invite.invitedName || t('invites.unknownRecipient')
+
+const inviteMetaParts = (invite, t) => {
+  const expires = formatSettingsDate(invite.expiresAt)
+
+  if (invite.isJoinLink) return [expires ? t('invites.expires', { date: expires }) : t('invites.noExpiry')]
+
+  const sent = formatSettingsDate(invite.createdAt)
+
+  return [t('invites.pending'), sent && t('invites.pendingSent', { date: sent })]
+}
+
+const revokeLabel = (invite, title, t) => {
+  if (!invite.isJoinLink) return t('invites.revokeLabel', { name: title })
+
+  const expires = formatSettingsDate(invite.expiresAt)
+
+  return expires ? t('invites.revokeLinkLabel', { date: expires }) : t('invites.revokeLinkNoExpiryLabel')
+}
+
+const InviteRow = ({ invite, isRevoking, onRevoke }) => {
+  const { t } = useTranslation('calendarSettings')
+  const title = inviteTitle(invite, t)
+  const Icon = invite.isJoinLink ? LinkIcon : EnvelopeIcon
+
+  return (
+    <li className={styles.row}>
+      <span className={styles.icon} aria-hidden="true">
+        <Icon size={ICON_SIZES.medium} />
+      </span>
+      <div className={styles.text}>
+        <p className={styles.title}>{title}</p>
+        <MetaLine className={styles.meta} parts={inviteMetaParts(invite, t)} />
+      </div>
+      <Button
+        variant="default"
+        className={styles.revoke}
+        aria-label={revokeLabel(invite, title, t)}
+        aria-busy={isRevoking || undefined}
+        onClick={() => !isRevoking && onRevoke(invite.id)}
+        {...{ [ROW_ACTION_ATTRIBUTE]: invite.id }}
+      >
+        {isRevoking ? t('invites.revoking') : t('invites.revoke')}
+      </Button>
+    </li>
+  )
+}
+
+export default InviteRow

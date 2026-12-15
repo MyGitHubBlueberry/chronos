@@ -1,0 +1,237 @@
+{
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "invalid": "That request wasn't valid. Check the details and try again.",
+    "forbidden": "You don't have permission to do that.",
+    "notFound": "This calendar, member or invitation no longer exists.",
+    "conflict": "This was changed by someone else. Reload and try again.",
+    "mainCalendarCannotBeHidden": "The main calendar can't be hidden.",
+    "categoryTitleInUse": "A category with this name already exists in this calendar.",
+    "userNotFound": "No user with that login was found.",
+    "memberNotFound": "This person is no longer a member of the calendar.",
+    "inviteBeingAccepted": "This invitation is being accepted right now. Try again in a moment.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "fieldErrors": {
+    "titleRequired": "Enter a name.",
+    "titleTooLong": "Use {{max}} characters or fewer.",
+    "colorRequired": "Choose a color.",
+    "recipientRequired": "Enter an email address or a login.",
+    "emailInvalid": "Enter a valid email address.",
+    "loginInvalid": "A login is {{min}} to {{max}} characters long.",
+    "expiryRequired": "Choose a date.",
+    "expiryInPast": "Choose today or a later date.",
+    "confirmMismatch": "Type the calendar name exactly as shown."
+  },
+  "permissions": {
+    "canCreateEvents": "Create events",
+    "canEditEvents": "Edit others' events",
+    "canDeleteEvents": "Delete others' events",
+    "canInviteUsers": "Invite people",
+    "canManageMembers": "Manage members",
+    "canEditCalendar": "Edit calendar",
+    "canManageCategories": "Manage categories"
+  },
+  "permissionGroups": {
+    "calendar": "Calendar",
+    "events": "Events"
+  },
+  "inviteStatus": {
+    "pending": "Pending",
+    "accepting": "Being accepted",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "expired": "Expired"
+  },
+  "colors": {
+    "blue": "Blue",
+    "teal": "Teal",
+    "green": "Green",
+    "orange": "Orange",
+    "red": "Red",
+    "purple": "Purple",
+    "indigo": "Indigo",
+    "graphite": "Graphite"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "done": "Done"
+  },
+  "entry": {
+    "label": "Calendar settings"
+  },
+  "page": {
+    "title": "Calendar settings",
+    "back": "Back to {{title}}",
+    "readOnlyHoliday": "Holiday calendar · Events are read only",
+    "readOnlyArchived": "Archived · Events are read only until you unarchive it",
+    "readOnlyArchivedMember": "Archived · Events are read only"
+  },
+  "notFound": {
+    "title": "Calendar not found",
+    "loadErrorTitle": "Couldn't load calendar settings",
+    "text": "This calendar doesn't exist or you're no longer a member.",
+    "back": "Back to calendars",
+    "retry": "Try again",
+    "retrying": "Trying again…"
+  },
+  "details": {
+    "title": "Details",
+    "titleLabel": "Name",
+    "titleHint": "Up to {{max}} characters.",
+    "descriptionLabel": "Description",
+    "colorLabel": "Color",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Changes saved.",
+    "noDescription": "No description",
+    "noColor": "No color",
+    "readOnlyFooter": "Only people who can edit the calendar can change these details."
+  },
+  "preferences": {
+    "title": "Preferences",
+    "favorite": "Favorite",
+    "muted": "Mute notifications",
+    "hidden": "Hide from calendars",
+    "hideUnavailable": "Your main calendar is always shown. If it's hidden, you can show it again.",
+    "colorLabel": "Your color",
+    "colorFooter": "Only you see this color. Everyone else sees the calendar color.",
+    "useCalendarColor": "Use calendar color"
+  },
+  "members": {
+    "title": "Members",
+    "unnamedMember": "Calendar member",
+    "unnamedMemberJoined": "Member who joined {{date}}",
+    "unnamedOwner": "Calendar owner",
+    "you": "You",
+    "owner": "Owner",
+    "member": "Member",
+    "joined": "Joined {{date}}",
+    "manage": "Manage",
+    "manageLabel": "Manage {{name}}",
+    "listLabel": "Members",
+    "removed": "{{name}} was removed from the calendar."
+  },
+  "memberDialog": {
+    "title": "Manage {{name}}",
+    "description": "Changes save as you go.",
+    "remove": "Remove from calendar",
+    "permissionFailed": "Couldn't change “{{permission}}”. It's switched back."
+  },
+  "removeMember": {
+    "title": "Remove {{name}}?",
+    "description": "They'll lose access to this calendar and its events. To return, they'll need a new invitation.",
+    "confirm": "Remove",
+    "pending": "Removing…"
+  },
+  "invites": {
+    "title": "Invitations",
+    "add": "Invite people",
+    "empty": "No pending invitations.",
+    "unavailable": "You can't invite people to a holiday or archived calendar.",
+    "joinLink": "Join link",
+    "unknownRecipient": "Invited user",
+    "pendingSent": "Sent {{date}}",
+    "pending": "Pending",
+    "expires": "Expires {{date}}",
+    "noExpiry": "No expiry date",
+    "revoke": "Revoke",
+    "revoking": "Revoking…",
+    "revokeLabel": "Revoke invitation for {{name}}",
+    "revokeLinkLabel": "Revoke join link that expires {{date}}",
+    "sent": "Invitation sent to {{recipient}}.",
+    "revoked": "Invitation revoked.",
+    "revokeLinkNoExpiryLabel": "Revoke join link with no expiry date",
+    "loading": "Loading invitations…",
+    "loadError": "Couldn't load invitations.",
+    "retry": "Try again"
+  },
+  "inviteDialog": {
+    "title": "Invite people",
+    "modeLegend": "Invite with",
+    "modes": {
+      "direct": "Email or login",
+      "joinLink": "Join link"
+    },
+    "recipientLabel": "Email or login",
+    "recipientHint": "People without an account get an email to sign up.",
+    "expiresLabel": "Link expires on",
+    "expiresHint": "Anyone with the link can join until the end of this day.",
+    "send": "Send invitation",
+    "sending": "Sending…",
+    "createLink": "Create link",
+    "creatingLink": "Creating…",
+    "linkCreatedTitle": "Join link created"
+  },
+  "joinLink": {
+    "label": "Join link",
+    "note": "Copy this link now. For security, it won't be shown again.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copiedStatus": "Link copied to the clipboard.",
+    "copyFailed": "Couldn't copy automatically. The link is selected: copy it manually."
+  },
+  "categories": {
+    "title": "Categories",
+    "add": "Add category",
+    "empty": "No categories yet.",
+    "emptyManage": "No categories yet. Add one to group events.",
+    "edit": "Edit {{name}}",
+    "delete": "Delete {{name}}",
+    "deleted": "Category deleted."
+  },
+  "categoryDialog": {
+    "createTitle": "New category",
+    "editTitle": "Edit category",
+    "titleLabel": "Name",
+    "titleHint": "Up to {{max}} characters.",
+    "colorLabel": "Color",
+    "create": "Add",
+    "creating": "Adding…",
+    "save": "Save",
+    "saving": "Saving…"
+  },
+  "deleteCategory": {
+    "title": "Delete {{name}}?",
+    "description": "Events in this category stay in the calendar without a category.",
+    "confirm": "Delete",
+    "pending": "Deleting…"
+  },
+  "myPermissions": {
+    "title": "Your permissions",
+    "footer": "The owner or a member who can manage members can change these.",
+    "allowed": "Allowed",
+    "notAllowed": "Not allowed"
+  },
+  "actions": {
+    "title": "Calendar actions",
+    "archive": "Archive calendar",
+    "archiving": "Archiving…",
+    "archiveFooter": "Archived calendars stay visible but their events become read only for everyone. You can unarchive at any time.",
+    "unarchive": "Unarchive calendar",
+    "unarchiving": "Unarchiving…",
+    "unarchiveFooter": "Members can add and change events again.",
+    "leave": "Leave calendar",
+    "leaveFooter": "You'll lose access to this calendar and its events.",
+    "delete": "Delete calendar",
+    "deleteFooter": "Deletes the calendar for everyone, with all its events, categories and invitations.",
+    "mainCalendarNote": "Your main calendar can't be archived or deleted.",
+    "holidayCalendarNote": "The holiday calendar can't be archived or deleted.",
+    "archived": "Calendar archived.",
+    "unarchived": "Calendar unarchived."
+  },
+  "leaveDialog": {
+    "title": "Leave {{title}}?",
+    "description": "You'll lose access to its events. To come back, you'll need a new invitation.",
+    "confirm": "Leave",
+    "pending": "Leaving…"
+  },
+  "deleteDialog": {
+    "title": "Delete {{title}}?",
+    "description": "This permanently deletes the calendar for all members, with its events, categories and invitations. This can't be undone.",
+    "confirmLabel": "Type “{{title}}” to confirm",
+    "confirm": "Delete calendar",
+    "pending": "Deleting…"
+  }
+}
