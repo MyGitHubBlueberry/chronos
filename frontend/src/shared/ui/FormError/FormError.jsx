@@ -1,9 +1,9 @@
 import clsx from 'clsx'
 import styles from './FormError.module.css'
 
-const FormError = ({ children, className }) =>
+const FormError = ({ id, children, className }) =>
   children ? (
-    <p role="alert" className={clsx(styles.formError, className)}>
+    <p id={id} role="alert" className={clsx(styles.formError, className)}>
       {children}
     </p>
   ) : null
