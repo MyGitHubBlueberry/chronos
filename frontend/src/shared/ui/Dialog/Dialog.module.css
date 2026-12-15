@@ -132,3 +132,9 @@
     inline-size: 100%;
   }
 }
+
+@media (forced-colors: active) {
+  .dialog {
+    border: 1px solid CanvasText;
+  }
+}
