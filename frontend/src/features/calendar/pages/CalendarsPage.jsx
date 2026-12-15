@@ -44,6 +44,8 @@ const CalendarsPage = () => {
   const resultsCount = groups.favorites.length + groups.others.length
   const resultsMessage = emptyState ? t(emptyState.titleKey, { query }) : t('results', { count: resultsCount })
 
+  if (notice?.undoCalendar && filters.showHidden) dismissNotice()
+
   useLocationNotice({ titleRef, onNotice: showInfoNotice })
 
   const handleToggleFavorite = (calendar, event) => {
