@@ -222,6 +222,11 @@
     "showAll": "Show all",
     "dismiss": "Dismiss"
   },
+  "yearView": {
+    "dayLabel_one": "{{date}}, {{count}} event",
+    "dayLabel_other": "{{date}}, {{count}} events",
+    "dayLabelNoEvents": "{{date}}, no events"
+  },
   "eventInvite": {
     "sent": "Invitation sent to {{recipient}}."
   },

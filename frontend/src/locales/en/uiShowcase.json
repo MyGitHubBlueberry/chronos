@@ -259,6 +259,13 @@
       "Pacific/Auckland"
     ]
   },
+  "yearGrid": {
+    "heading": "Year grid",
+    "weekNumbers": "Show week numbers",
+    "lastMonth": "Last month selected:",
+    "lastDay": "Last day selected:",
+    "none": "none"
+  },
   "monthGrid": {
     "heading": "Month grid",
     "previous": "Previous month",
