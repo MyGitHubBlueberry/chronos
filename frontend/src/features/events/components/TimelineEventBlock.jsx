@@ -64,12 +64,12 @@ const TimelineEventBlock = ({
         >
           {isReminder && <BellIcon size={ICON_SIZES.small} className={styles.glyph} />}
           <span className={styles.text}>
-            <span id={titleId} className={clsx(styles.title, event.isDone && styles.done)}>
+            <span id={titleId} dir="auto" className={clsx(styles.title, event.isDone && styles.done)}>
               {event.title}
             </span>
             {fullTime && (
               <span className={styles.time}>
-                {segment && <bdi className={styles.startTime}>{dateFormatters.time.format(event.start)}</bdi>}
+                {segment && <bdi dir="ltr" className={styles.startTime}>{dateFormatters.time.format(event.start)}</bdi>}
                 <bdi className={styles.fullTime}>{fullTime}</bdi>
                 {isRecurring && <RepeatIcon size={ICON_SIZES.small} className={styles.repeat} />}
               </span>

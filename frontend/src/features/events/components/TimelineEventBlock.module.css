@@ -115,6 +115,8 @@
 
 .title {
   display: -webkit-box;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   overflow: hidden;
   font-size: var(--font-size-subheadline);
   font-weight: var(--font-weight-semibold);
@@ -137,7 +139,8 @@
 }
 
 .time {
-  display: block;
+  display: flex;
+  align-items: center;
   min-inline-size: 0;
   overflow: hidden;
   color: var(--color-text-secondary);
@@ -145,6 +148,12 @@
   font-variant-numeric: tabular-nums;
   line-height: var(--line-height-base);
   white-space: nowrap;
+}
+
+.startTime,
+.fullTime {
+  min-inline-size: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
@@ -153,9 +162,8 @@
 }
 
 .repeat {
-  display: inline-block;
+  flex: none;
   margin-inline-start: var(--spacing-xs);
-  vertical-align: -3px;
 }
 
 @container (width < 140px) {

@@ -1,3 +1,4 @@
+import { isolate, isolateLtr } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { formatGroupTimeRange } from '../format/formatGroupTimeRange.js'
 import { timelineBlockStyle } from './timelineBlockStyle.js'
@@ -12,11 +13,11 @@ const TimelineMoreBlock = ({ segment, onOpen }) => {
       <button
         type="button"
         className={styles.open}
-        aria-label={t('timeline.moreLabel', { count, time: formatGroupTimeRange(segment.events) })}
+        aria-label={t('timeline.moreLabel', { count, time: isolate(formatGroupTimeRange(segment.events)) })}
         aria-haspopup="dialog"
         onClick={onOpen}
       >
-        {t('timeline.more', { count })}
+        {t('timeline.more', { count, badge: isolateLtr(t('timeline.moreBadge', { count })) })}
       </button>
     </li>
   )

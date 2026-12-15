@@ -95,8 +95,9 @@
     "done": "Done",
     "taskError": "Couldn't update “{{title}}”. {{reason}}",
     "dismissError": "Dismiss",
-    "more_one": "+{{count}} more",
-    "more_other": "+{{count}} more",
+    "moreBadge": "+{{count}}",
+    "more_one": "{{badge}} more",
+    "more_other": "{{badge}} more",
     "moreLabel_one": "{{count}} more event, {{time}}",
     "moreLabel_other": "{{count}} more events, {{time}}"
   },
