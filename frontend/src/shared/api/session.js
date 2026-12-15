@@ -31,6 +31,11 @@ export const setSession = ({ jwt: nextJwt, refresh, user }) => {
   localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
 }
 
+export const updateSessionUser = (user) => {
+  state.user = user
+  localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
+}
+
 export const clearSession = () => {
   state.jwt = null
   state.user = null

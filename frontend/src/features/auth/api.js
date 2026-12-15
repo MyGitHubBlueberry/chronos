@@ -48,3 +48,27 @@ export const resetPassword = (token, new_password) =>
     body: { new_password },
     auth: false,
   })
+
+export const updateProfile = (payload) =>
+  apiRequest(AUTH_API_PATHS.updateProfile, {
+    method: 'PATCH',
+    body: payload,
+  })
+
+export const verifyPassword = (password) =>
+  apiRequest(AUTH_API_PATHS.verifyPassword, {
+    method: 'POST',
+    body: { password },
+  })
+
+export const changePassword = (current_password, new_password) =>
+  apiRequest(AUTH_API_PATHS.changePassword, {
+    method: 'POST',
+    body: { current_password, new_password },
+  })
+
+export const deleteAccount = (password) =>
+  apiRequest(AUTH_API_PATHS.deleteAccount, {
+    method: 'DELETE',
+    body: { password },
+  })

@@ -1,0 +1,43 @@
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  min-block-size: 44px;
+  padding: var(--spacing-sm);
+  border: 0;
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+button.row,
+a.row {
+  inline-size: 100%;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  button.row:hover:not(:disabled),
+  a.row:hover {
+    background-color: var(--color-surface);
+  }
+}
+
+.label {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.danger {
+  color: var(--color-error);
+}
+
+.centered {
+  justify-content: center;
+}

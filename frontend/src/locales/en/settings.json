@@ -1,5 +1,80 @@
 {
   "title": "Settings",
-  "comingSoon": "Settings are coming soon.",
-  "logout": "Log out"
+  "close": "Close",
+  "cancel": "Cancel",
+  "logout": "Log out",
+  "sections": {
+    "profile": "Profile information",
+    "display": "Display",
+    "general": "General",
+    "account": "Account Management"
+  },
+  "profile": {
+    "editNameLogin": "Name & Login",
+    "resetPassword": "Reset Password"
+  },
+  "display": {
+    "darkMode": "Dark mode"
+  },
+  "general": {
+    "language": "Language",
+    "timezoneCountry": "Timezone & Country"
+  },
+  "account": {
+    "deleteAccount": "Close and delete account"
+  },
+  "editProfile": {
+    "title": "Edit name and login",
+    "displayNameLabel": "Name",
+    "loginLabel": "Login",
+    "save": "Save",
+    "saving": "Saving…",
+    "errors": {
+      "loginInUse": "This login is already taken.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "resetPassword": {
+    "title": "Reset Password",
+    "currentPasswordLabel": "Current password",
+    "continue": "Continue",
+    "verifying": "Verifying…",
+    "newPasswordLabel": "New password",
+    "confirmPasswordLabel": "Confirm new password",
+    "save": "Save password",
+    "saving": "Saving…",
+    "errors": {
+      "mismatch": "Passwords don't match.",
+      "invalidPassword": "Your current password is incorrect.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "language": {
+    "title": "Language",
+    "onlyEnglish": "Chronos is only available in English right now. More languages are coming later."
+  },
+  "timezoneCountry": {
+    "title": "Timezone & Country",
+    "timezoneLabel": "Timezone",
+    "timezoneSearchLabel": "Search timezones",
+    "countryLabel": "Country",
+    "countrySearchLabel": "Search countries",
+    "clear": "Clear",
+    "save": "Save",
+    "saving": "Saving…",
+    "errors": {
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "deleteAccount": {
+    "title": "Close and delete account",
+    "description": "This permanently deletes your account, calendars, and events. This can't be undone.",
+    "passwordLabel": "Confirm your password",
+    "confirm": "Delete account",
+    "deleting": "Deleting…",
+    "errors": {
+      "invalidPassword": "Incorrect password.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  }
 }

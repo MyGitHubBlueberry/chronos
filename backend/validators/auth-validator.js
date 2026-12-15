@@ -26,4 +26,29 @@ const passwordResetSchema = z.object({
     new_password: z.string().min(8),
 });
 
-export { registerSchema, loginSchema, jwtRefreshSchema, emailSchema, passwordResetSchema };
+const updateProfileSchema = z.object({
+    display_name: z.string().nonempty().optional(),
+    login: z.string().min(3).max(32).optional(),
+    timezone: z.string().optional(),
+    country_code: z.string().optional(),
+}).refine(data => Object.keys(data).length > 0, {
+    message: "At least one field must be provided.",
+});
+
+const changePasswordSchema = z.object({
+    current_password: z.string().min(8),
+    new_password: z.string().min(8),
+});
+
+const deleteAccountSchema = z.object({
+    password: z.string().min(8),
+});
+
+const verifyPasswordSchema = z.object({
+    password: z.string().min(8),
+});
+
+export {
+    registerSchema, loginSchema, jwtRefreshSchema, emailSchema, passwordResetSchema,
+    updateProfileSchema, changePasswordSchema, deleteAccountSchema, verifyPasswordSchema,
+};

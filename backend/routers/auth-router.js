@@ -3,7 +3,10 @@ import express from 'express';
 import auth from '../controllers/auth-controller.js';
 import validate from   '../middlewares/validate-middleware.js';
 import authenticateToken from '../middlewares/auth-middleware.js';
-import { jwtRefreshSchema, loginSchema, emailSchema, passwordResetSchema, registerSchema } from '../validators/auth-validator.js';
+import {
+    jwtRefreshSchema, loginSchema, emailSchema, passwordResetSchema, registerSchema,
+    updateProfileSchema, changePasswordSchema, deleteAccountSchema, verifyPasswordSchema,
+} from '../validators/auth-validator.js';
 
 const router = express.Router();
 
@@ -32,5 +35,22 @@ router.post("/confirm-email/:confirm_token",
 router.post("/reset-password/:confirm_token",
     validate(passwordResetSchema),
     auth.confirmPasswordReset);
+
+router.patch("/me",
+    authenticateToken,
+    validate(updateProfileSchema),
+    auth.updateProfile);
+router.post("/verify-password",
+    authenticateToken,
+    validate(verifyPasswordSchema),
+    auth.verifyPassword);
+router.post("/change-password",
+    authenticateToken,
+    validate(changePasswordSchema),
+    auth.changePassword);
+router.delete("/me",
+    authenticateToken,
+    validate(deleteAccountSchema),
+    auth.deleteAccount);
 
 export default router;

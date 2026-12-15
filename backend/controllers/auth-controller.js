@@ -4,7 +4,7 @@ import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hash, matchHash, hashToken, generateRandomToken } from '../utils/hasher.js';
 import { generateToken } from '../utils/jwt.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
-import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError } from '../utils/error.js';
+import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError, NotFoundError } from '../utils/error.js';
 import { ensureUserCalendars, loadUserHolidays } from '../services/user-calendars.js';
 import logger from '../utils/logger.js';
 import { notifyPendingInvites } from '../services/notification.js';
@@ -226,5 +226,68 @@ export default class AuthController {
         await user.save();
 
         res.json({ message: "Password updated successfully." })
+    }
+
+    static async updateProfile(req, res) {
+        const { login, display_name, timezone, country_code } = req.body;
+
+        if (login) {
+            const existing = await DbUser.findOne({ login, _id: { $ne: req.user.id } });
+            if (existing) {
+                throw new ConflictError(ERROR_MESSAGES.LOGIN_IN_USE);
+            }
+        }
+
+        const update = { updated_at: new Date() };
+        if (display_name !== undefined) update.display_name = display_name;
+        if (login !== undefined) update.login = login;
+        if (timezone !== undefined) update.timezone = timezone;
+        if (country_code !== undefined) update.country_code = country_code;
+
+        const user = await DbUser.findByIdAndUpdate(req.user.id, { $set: update }, { new: true });
+        if (!user) {
+            throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
+        }
+
+        res.json(user.getPublicFields());
+    }
+
+    static async verifyPassword(req, res) {
+        const { password } = req.body;
+
+        const user = await DbUser.findById(req.user.id);
+        if (!user || !(await matchHash(password, user.password_hash))) {
+            throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
+        }
+
+        res.status(204).end();
+    }
+
+    static async changePassword(req, res) {
+        const { current_password, new_password } = req.body;
+
+        const user = await DbUser.findById(req.user.id);
+        if (!user || !(await matchHash(current_password, user.password_hash))) {
+            throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
+        }
+
+        user.password_hash = await hash(new_password);
+        await user.save();
+
+        res.json({ message: "Password updated successfully." });
+    }
+
+    static async deleteAccount(req, res) {
+        const { password } = req.body;
+
+        const user = await DbUser.findById(req.user.id);
+        if (!user || !(await matchHash(password, user.password_hash))) {
+            throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
+        }
+
+        await DbRefreshToken.deleteMany({ user: user._id });
+        await DbUser.findOneAndDelete({ _id: user._id });
+
+        res.status(204).end();
     }
 }
