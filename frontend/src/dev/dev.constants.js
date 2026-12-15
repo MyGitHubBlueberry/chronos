@@ -252,3 +252,16 @@ export const SHOWCASE_DIALOGS = {
   form: 'form',
   locked: 'locked',
 }
+
+export const SHOWCASE_SEGMENTED_STACK_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--spacing-xl)',
+  maxInlineSize: '420px',
+}
+
+export const SHOWCASE_SEGMENTED_CONTROLS = {
+  appearance: { name: 'showcase-appearance', values: ['system', 'light', 'dark'], initial: 'system' },
+  view: { name: 'showcase-calendar-view', values: ['day', 'week', 'month'], initial: 'week' },
+  disabled: { name: 'showcase-week-start', values: ['monday', 'sunday'], initial: 'monday' },
+}
