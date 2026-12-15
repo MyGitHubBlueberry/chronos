@@ -7,7 +7,7 @@ import { PERMISSION_GROUPS } from '../calendarSettingsView.constants.js'
 import { useUpdateMemberPermissions } from '../mutations/useUpdateMemberPermissions.js'
 import styles from './MemberPermissionsDialog.module.css'
 
-const MemberPermissionsDialog = ({ open, member, name, calendarId, canRemove, onClose, onRemove }) => {
+const MemberPermissionsDialog = ({ open, member, name, calendarId, canRemove, onClose, onRemove, removeButtonRef }) => {
   const { t } = useTranslation('calendarSettings')
   const { mutateAsync } = useUpdateMemberPermissions()
   const [failedNames, setFailedNames] = useState([])
@@ -55,7 +55,7 @@ const MemberPermissionsDialog = ({ open, member, name, calendarId, canRemove, on
           </div>
           {canRemove && (
             <div className={styles.removeRow}>
-              <Button variant="destructive" className={styles.remove} onClick={onRemove}>
+              <Button ref={removeButtonRef} variant="destructive" className={styles.remove} onClick={onRemove}>
                 {t('memberDialog.remove')}
               </Button>
             </div>

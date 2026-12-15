@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Disclosure from '../../../shared/ui/Disclosure/Disclosure.jsx'
@@ -22,7 +22,8 @@ const MembersSection = ({ calendarId, capabilities }) => {
   const { data: members } = useSuspenseQuery(membersQueryOptions(calendarId))
   const removeMember = useRemoveMember()
   const { containerRef, rememberFallback, restoreFocus } = useRowFocusFallback()
-  const [dialog, setDialog] = useState({ kind: SETTINGS_DIALOGS.none, userId: null, name: '' })
+  const removeButtonRef = useRef(null)
+  const [dialog, setDialog] = useState({ kind: SETTINGS_DIALOGS.none, userId: null, name: '', focusRemove: false })
   const [status, setStatus] = useState('')
   const sortedMembers = sortMembers(members)
   const manageableIds = sortedMembers
@@ -31,13 +32,24 @@ const MembersSection = ({ calendarId, capabilities }) => {
   const selected = members.find((member) => member.userId === dialog.userId) ?? null
   const selectedActions = selected ? getMemberActions(capabilities, selected) : null
 
+  useEffect(() => {
+    if (dialog.kind === SETTINGS_DIALOGS.manage && dialog.focusRemove) {
+      removeButtonRef.current?.focus()
+    }
+  }, [dialog.kind, dialog.focusRemove])
+
   const closeDialog = () => setDialog((current) => ({ ...current, kind: SETTINGS_DIALOGS.none }))
 
   const openManage = (userId) => {
     const member = members.find((item) => item.userId === userId)
 
     setStatus('')
-    setDialog({ kind: SETTINGS_DIALOGS.manage, userId, name: member ? getMemberLabel(member, t) : '' })
+    setDialog({
+      kind: SETTINGS_DIALOGS.manage,
+      userId,
+      name: member ? getMemberLabel(member, t) : '',
+      focusRemove: false,
+    })
   }
 
   const openRemove = () => {
@@ -45,7 +57,7 @@ const MembersSection = ({ calendarId, capabilities }) => {
     setDialog((current) => ({ ...current, kind: SETTINGS_DIALOGS.remove }))
   }
 
-  const backToManage = () => setDialog((current) => ({ ...current, kind: SETTINGS_DIALOGS.manage }))
+  const backToManage = () => setDialog((current) => ({ ...current, kind: SETTINGS_DIALOGS.manage, focusRemove: true }))
 
   const handleRemove = () => {
     const { name, userId } = dialog
@@ -91,9 +103,10 @@ const MembersSection = ({ calendarId, capabilities }) => {
           canRemove={Boolean(selectedActions?.canRemove)}
           onClose={closeDialog}
           onRemove={openRemove}
+          removeButtonRef={removeButtonRef}
         />
         <ConfirmDialog
-          open={dialog.kind === SETTINGS_DIALOGS.remove && Boolean(selected)}
+          open={dialog.kind === SETTINGS_DIALOGS.remove}
           onClose={backToManage}
           onConfirm={handleRemove}
           title={t('removeMember.title', { name: dialog.name })}
