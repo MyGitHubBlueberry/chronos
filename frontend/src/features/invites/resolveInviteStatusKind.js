@@ -6,7 +6,7 @@ export const resolveInviteStatusKind = ({ joinErrorKind, previewError, hasJoined
   if (joinErrorKind && !INLINE_JOIN_ERROR_KINDS.includes(joinErrorKind)) return toInviteStatusKind(joinErrorKind)
   if (hasJoined) return null
   if (previewError) return toInviteStatusKind(toInviteErrorKind(previewError))
-  if (preview && (!preview.calendarId || preview.isEventMissing)) return INVITE_STATUS_KINDS.unavailable
+  if (preview && !preview.calendarId) return INVITE_STATUS_KINDS.unavailable
   if (isAlreadyMember) return INVITE_STATUS_KINDS.alreadyMember
 
   return null
