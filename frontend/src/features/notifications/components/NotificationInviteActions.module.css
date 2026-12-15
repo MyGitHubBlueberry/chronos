@@ -35,7 +35,7 @@
 
 .actions .decline {
   --action-tint: var(--color-error);
-  --action-fg: color-mix(in oklab, var(--color-error) 70%, var(--color-text-primary));
+  --action-fg: var(--color-error-text);
 }
 
 @media (hover: hover) {

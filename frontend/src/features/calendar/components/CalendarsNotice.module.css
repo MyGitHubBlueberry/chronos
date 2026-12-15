@@ -13,7 +13,7 @@
 .error {
   border-color: color-mix(in oklab, var(--color-error) 40%, transparent);
   background-color: color-mix(in oklab, var(--color-error) 8%, var(--color-surface));
-  color: color-mix(in oklab, var(--color-error) 70%, var(--color-text-primary));
+  color: var(--color-error-text);
 }
 
 .message {
