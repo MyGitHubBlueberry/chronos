@@ -21,11 +21,18 @@ export async function loadInviteRecipient(req, res, next) {
 }
 
 export async function loadInvite(req, res, next) {
-    const filter = req.params.invite_id
-        ? { _id: req.params.invite_id, ...req.inviteRecipientFilter }
-        : { token_hash: hashToken(req.body.token) };
-    const invite = await DirectInvite.findOne(filter);
+    if (req.params.invite_id) {
+        const invite = await DirectInvite.findOne({ _id: req.params.invite_id, ...req.inviteRecipientFilter });
+        if (!invite) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
+        req.invite = invite;
+        return next();
+    }
+
+    const invite = await DirectInvite.findOne({ token_hash: hashToken(req.body.token) });
     if (!invite) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
+
+    const isRecipient = await DirectInvite.exists({ _id: invite._id, ...req.inviteRecipientFilter });
+    if (!isRecipient) throw new ForbiddenError(ERROR_MESSAGES.NOT_INVITE_RECIPIENT);
 
     req.invite = invite;
     next();

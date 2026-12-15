@@ -18,14 +18,14 @@ export const EMAIL_PRESETS = Object.freeze({
         return {
             subject: 'You are invited to Chronos calendar',
             aboutTheLink: `You got invited to Chronos calendar '${calendarName}' by '${whoInvited}'.\n Click this link to join the calendar (registration is required): `,
-            url: '/', //url to the calendar?
+            url: '/invite',
         }
     },
     eventInvite: (whoInvited, eventName) => {
         return {
             subject: 'You are invited to Chronos event',
             aboutTheLink: `You got invited to Chronos event '${eventName}' by '${whoInvited}'.\n Click this link to join the event (registration is required): `,
-            url: '/', //url to the event?
+            url: '/invite',
         }
     },
 });

@@ -1,0 +1,57 @@
+{
+  "title": "You are invited to",
+  "titleCalendar": "calendar",
+  "titleEvent": "event",
+  "hint": "Accept invitation by clicking Join. By clicking reject you will discard this invite and you will not be able to use it later.",
+  "join": "Join",
+  "joining": "Joining…",
+  "reject": "Reject",
+  "rejecting": "Rejecting…",
+  "loginToJoin": "Log in to Join",
+  "loginToReject": "Log in to Reject",
+  "home": "Home",
+  "status": {
+    "loading": {
+      "title": "Loading invite…",
+      "body": "This takes just a moment."
+    },
+    "accepting": {
+      "title": "This invite is getting accepted",
+      "body": "You can switch to home tab or let us redirect you when we are done."
+    },
+    "accepted": {
+      "title": "Thanks for accepting the invite!",
+      "calendarBody": "You can find this calendar in your calendar list.",
+      "eventBody": "You can find the event in your default calendar."
+    },
+    "declined": {
+      "title": "This invite has been rejected",
+      "body": "Ask them to get you another one if you changed your mind."
+    },
+    "invalid": {
+      "title": "This link is invalid",
+      "body": "You can't join anything with this link."
+    },
+    "forbidden": {
+      "title": "This invite was not sent to you",
+      "body": "You're signed in with an account that doesn't match the invited email. Log out and sign in with the right one, or ask for a new invite."
+    },
+    "expired": {
+      "title": "This invite has expired",
+      "body": "Try to get a newer link to join."
+    },
+    "network": {
+      "title": "Can't reach the server",
+      "body": "Check your connection and try again.",
+      "retry": "Try again",
+      "retrying": "Trying again…"
+    }
+  },
+  "errors": {
+    "conflict": "This invite is no longer available.",
+    "expired": "This invite has expired or is no longer pending.",
+    "forbidden": "You're not able to respond to this invite.",
+    "network": "Can't reach the server. Check your connection and try again.",
+    "unknown": "Something went wrong. Please try again."
+  }
+}

@@ -15,6 +15,7 @@ import {
   GearIcon,
   ICON_SIZES,
   ICON_STROKE_WIDTHS,
+  LinkIcon,
   LockResetIcon,
   MailBadgeIcon,
   PencilIcon,
@@ -60,9 +61,10 @@ export const SHOWCASE_ICONS = [
   { name: 'verified', Icon: VerifiedIcon },
   { name: 'lock-reset', Icon: LockResetIcon },
   { name: 'shield-envelope', Icon: ShieldEnvelopeIcon },
+  { name: 'link', Icon: LinkIcon },
 ]
 
-export const SHOWCASE_AUTH_ICON_NAMES = ['mail-badge', 'verified', 'lock-reset', 'shield-envelope']
+export const SHOWCASE_AUTH_ICON_NAMES = ['mail-badge', 'verified', 'lock-reset', 'shield-envelope', 'link']
 
 export const SHOWCASE_ICON_SIZES = [ICON_SIZES.small, ICON_SIZES.regular, ICON_SIZES.large]
 
