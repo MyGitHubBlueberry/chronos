@@ -31,7 +31,13 @@ import InviteStatusView from './InviteStatusView.jsx'
 const InviteFlow = ({ token, isGuest }) => {
   const navigate = useNavigate()
   const previewQuery = useQuery(invitePreviewQueryOptions(token))
-  const calendarsQuery = useQuery({ ...calendarsQueryOptions(), staleTime: 0, retry: false, enabled: !isGuest })
+  const calendarsQuery = useQuery({
+    ...calendarsQueryOptions(),
+    staleTime: 0,
+    retry: false,
+    refetchInterval: false,
+    enabled: !isGuest,
+  })
   const join = useJoinInvite()
   const decline = useDeclineInvite()
   const [failure, setFailure] = useState(null)

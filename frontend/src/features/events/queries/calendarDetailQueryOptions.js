@@ -1,4 +1,6 @@
 import { queryOptions } from '@tanstack/react-query'
+import { pollWhenIdle } from '../../../shared/query/pollWhenIdle.js'
+import { QUERY_POLL_INTERVAL_MS } from '../../../shared/query/queryClient.constants.js'
 import { getSessionUser } from '../../../shared/api/index.js'
 import { getCalendar, getCalendarPreferences } from '../api.js'
 import { toCalendarDetailViewModel } from '../viewModels/toCalendarDetailViewModel.js'
@@ -14,4 +16,6 @@ export const calendarDetailQueryOptions = (calendarId) =>
   queryOptions({
     queryKey: eventKeys.calendar(calendarId),
     queryFn: () => fetchCalendarDetail(calendarId),
+    refetchInterval: pollWhenIdle(QUERY_POLL_INTERVAL_MS),
+    refetchIntervalInBackground: false,
   })

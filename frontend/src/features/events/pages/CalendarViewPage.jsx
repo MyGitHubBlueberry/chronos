@@ -21,6 +21,7 @@ import WeekStrip from '../components/WeekStrip.jsx'
 import WeekView from '../components/WeekView.jsx'
 import YearView from '../components/YearView.jsx'
 import {
+  CALENDAR_MISSING_STATUSES,
   CALENDAR_VIEW_MODE_CONFIG,
   CALENDAR_VIEW_MODE_VALUES,
   CALENDAR_VIEW_MODES,
@@ -63,7 +64,13 @@ const CalendarViewPage = () => {
   const today = new Date(useNow(TODAY_REFRESH_INTERVAL_MS))
   const { date, category, type, view, selectDay, selectCategory, clearFilters, selectView, showDate } =
     useCalendarViewParams(today)
-  const { data: calendar } = useSuspenseQuery(calendarDetailQueryOptions(calendarId))
+  const calendarQuery = useSuspenseQuery(calendarDetailQueryOptions(calendarId))
+  const calendar = calendarQuery.data
+
+  if (!calendarQuery.isFetching && CALENDAR_MISSING_STATUSES.includes(calendarQuery.error?.status)) {
+    throw calendarQuery.error
+  }
+
   const { data: categories } = useSuspenseQuery(categoriesQueryOptions(calendarId))
   const activeCategory = resolveActiveCategory(categories, category)
   const { unit, layout } = CALENDAR_VIEW_MODE_CONFIG[view]

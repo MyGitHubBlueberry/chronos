@@ -23,6 +23,7 @@ export const useEventSearch = (calendarId, query, { enabled }) => {
     enabled,
     staleTime: EVENT_SEARCH_STALE_MS,
     refetchOnWindowFocus: false,
+    refetchInterval: false,
   })
   const hasData = eventsQuery.data !== undefined
   const result = hasData ? searchEvents(eventsQuery.data, debouncedQuery, now) : null
