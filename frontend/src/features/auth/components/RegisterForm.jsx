@@ -36,7 +36,7 @@ const RegisterForm = () => {
           minLength={LOGIN_MIN_LENGTH}
           maxLength={LOGIN_MAX_LENGTH}
           defaultValue={actionData?.values?.login}
-          error={fieldErrors.login && t(`errors.${fieldErrors.login}`, { defaultValue: t('errors.unknown') })}
+          error={fieldErrors.login && t(`errors.${fieldErrors.login}`, { min: LOGIN_MIN_LENGTH, max: LOGIN_MAX_LENGTH, defaultValue: t('errors.unknown') })}
         />
         <Input
           label={t('register.emailLabel')}
@@ -56,7 +56,7 @@ const RegisterForm = () => {
           autoComplete={REGISTER_AUTOCOMPLETE.password}
           required
           minLength={PASSWORD_MIN_LENGTH}
-          error={fieldErrors.password && t(`errors.${fieldErrors.password}`, { defaultValue: t('errors.unknown') })}
+          error={fieldErrors.password && t(`errors.${fieldErrors.password}`, { min: PASSWORD_MIN_LENGTH, defaultValue: t('errors.unknown') })}
         />
         <Input
           label={t('register.confirmPasswordLabel')}
