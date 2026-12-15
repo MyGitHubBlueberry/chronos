@@ -16,7 +16,7 @@ import NotFoundPage from './NotFoundPage.jsx'
 import { ROUTES } from './routes.constants.js'
 
 export const router = createBrowserRouter([
-  { path: ROUTES.root, loader: rootRedirectLoader },
+  { path: ROUTES.root, element: null, loader: rootRedirectLoader },
   ...authRoutes,
   ...invitesRoutes,
   {

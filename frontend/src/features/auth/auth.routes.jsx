@@ -26,7 +26,7 @@ export const authRoutes = [
     loader: guestOnlyLoader,
     action: registerAction,
   },
-  { path: ROUTES.logout, loader: rootRedirectLoader, action: logoutAction },
+  { path: ROUTES.logout, element: null, loader: rootRedirectLoader, action: logoutAction },
   {
     path: ROUTES.verifyEmail,
     HydrateFallback: AuthRouteFallback,
