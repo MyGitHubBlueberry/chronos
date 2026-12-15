@@ -8,10 +8,12 @@ export const login = async (credentials) => {
     auth: false,
   })
 
-  setSession({ jwt, refresh })
+  setSession({ jwt, refresh, user })
 
   return user
 }
+
+export const logout = () => apiRequest(AUTH_API_PATHS.logout, { method: 'POST' })
 
 export const confirmEmail = (token) =>
   apiRequest(AUTH_API_PATHS.confirmEmail(token), {

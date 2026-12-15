@@ -1,6 +1,6 @@
 import ky, { isHTTPError } from 'ky'
 import { StatusCodes } from 'http-status-codes'
-import { API_BASE_URL } from './api.constants.js'
+import { API_BASE_URL, SESSION_REJECTED_STATUSES } from './api.constants.js'
 import { ApiError } from './ApiError.js'
 import { API_PATHS } from './apiPaths.constants.js'
 import { NetworkError } from './NetworkError.js'
@@ -27,7 +27,7 @@ const refreshSession = async () => {
     setSession(await api.post(API_PATHS.refreshJwt, { json: { token }, context: { auth: false } }).json())
     return true
   } catch (error) {
-    if (error instanceof NetworkError) throw error
+    if (!SESSION_REJECTED_STATUSES.includes(error.status)) throw error
 
     clearSession()
     return false

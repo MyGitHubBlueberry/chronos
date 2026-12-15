@@ -1,5 +1,6 @@
 export const AUTH_API_PATHS = Object.freeze({
   login: '/auth/login',
+  logout: '/auth/logout',
   register: '/auth/register',
   confirmEmail: (token) => `/auth/confirm-email/${encodeURIComponent(token)}`,
   resendEmailVerification: '/auth/resend-email-verification',
