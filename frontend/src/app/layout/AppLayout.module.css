@@ -1,5 +1,10 @@
+:global(:root):has(.layout) {
+  --app-header-block-size: 64px;
+}
+
 .layout {
   --app-tab-bar-block-size: 56px;
+  --notifications-panel-inline-size: clamp(320px, 40vw, 400px);
   --app-gutter-inline: var(--spacing-xl);
   --fab-offset-bottom: var(--app-tab-bar-block-size);
 
@@ -58,5 +63,9 @@
 
   .main {
     padding-block-start: var(--spacing-xl);
+  }
+
+  .panelOpen .main {
+    padding-inline-end: calc(var(--notifications-panel-inline-size) + var(--app-gutter-inline));
   }
 }

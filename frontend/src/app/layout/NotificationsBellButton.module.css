@@ -1,0 +1,29 @@
+.bell {
+  position: relative;
+  display: inline-flex;
+}
+
+.bell .toggle.toggle[aria-expanded='true'] {
+  --icon-button-bg: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface));
+  --icon-button-fg: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .bell .toggle.toggle[aria-expanded='true']:hover {
+    --icon-button-bg: color-mix(in oklab, var(--color-accent) 22%, var(--color-surface));
+  }
+}
+
+.bell .toggle.toggle[aria-expanded='true']:active {
+  --icon-button-bg: color-mix(in oklab, var(--color-accent) 28%, var(--color-surface));
+}
+
+.bell .toggle[aria-expanded='true'] > :last-child {
+  display: none;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -4px;
+}

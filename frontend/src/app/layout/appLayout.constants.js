@@ -3,11 +3,24 @@ import { ROUTES } from '../routes.constants.js'
 
 export const MAIN_CONTENT_ID = 'main-content'
 
+export const NOTIFICATIONS_PANEL_ID = 'notifications-panel'
+
+export const NOTIFICATIONS_PANEL_MEDIA_QUERY = '(min-width: 768px)'
+
+export const OUTSIDE_CLICK_MAX_MOVEMENT_PX = 10
+
+export const UNREAD_BADGE_MAX = 9
+
 export const APP_TAB_BAR_ICON_SIZE = ICON_SIZES.regular
 
 export const APP_NAV_ITEMS = Object.freeze([
   { to: ROUTES.calendars, Icon: CalendarIcon, labelKey: 'shell.nav.calendars' },
-  { to: ROUTES.notifications, Icon: BellIcon, labelKey: 'shell.nav.notifications' },
+  {
+    to: ROUTES.notifications,
+    Icon: BellIcon,
+    labelKey: 'shell.nav.notifications',
+    unreadLabelKey: 'shell.nav.notificationsUnread',
+  },
   { to: ROUTES.settings, Icon: GearIcon, labelKey: 'shell.nav.settings' },
 ])
 

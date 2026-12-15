@@ -71,6 +71,19 @@
   outline-offset: 0;
 }
 
+.icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.badge {
+  --badge-ring: var(--color-surface);
+
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-start: calc(100% - 8px);
+}
+
 .label {
   white-space: nowrap;
 }

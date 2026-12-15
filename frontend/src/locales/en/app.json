@@ -10,7 +10,9 @@
     "nav": {
       "calendars": "Calendars",
       "notifications": "Notifications",
+      "notificationsUnread": "Notifications, {{count}} unread",
       "settings": "Settings"
-    }
+    },
+    "badgeOverflow": "{{max}}+"
   }
 }
