@@ -1,0 +1,101 @@
+.strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-inline: calc(-1 * var(--spacing-xs));
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  justify-content: center;
+  min-inline-size: 0;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  inline-size: 100%;
+  padding-block: var(--spacing-xs);
+  padding-inline: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.weekday {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-base);
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: 50%;
+  font-size: max(var(--font-size-body), 1rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.dot {
+  margin-block-start: var(--spacing-xs);
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background-color: var(--color-text-secondary);
+  visibility: hidden;
+}
+
+.dot[data-visible='true'] {
+  visibility: visible;
+}
+
+.day[aria-current='date'] .number {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.day[aria-pressed='true'] .number {
+  background-color: var(--color-text-primary);
+  color: var(--color-background);
+  font-weight: var(--font-weight-semibold);
+}
+
+.day[aria-pressed='true'][aria-current='date'] .number {
+  background-color: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+
+.day:focus-visible {
+  outline: none;
+}
+
+.day:focus-visible .number {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .day:hover:not([aria-pressed='true']) .number {
+    background-color: color-mix(in oklab, var(--color-text-primary) 7%, transparent);
+  }
+}
+
+.day:active:not([aria-pressed='true']) .number {
+  background-color: color-mix(in oklab, var(--color-text-primary) 12%, transparent);
+}

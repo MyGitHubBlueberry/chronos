@@ -1,0 +1,87 @@
+{
+  "types": {
+    "arrangement": "Event",
+    "reminder": "Reminder",
+    "task": "Task"
+  },
+  "typesPlural": {
+    "arrangement": "events",
+    "reminder": "reminders",
+    "task": "tasks"
+  },
+  "scopes": {
+    "this": "This event",
+    "thisAndFuture": "This and following events",
+    "all": "All events"
+  },
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "invalid": "That request wasn't valid. Check the details and try again.",
+    "forbidden": "You don't have permission to do that.",
+    "readOnlyCalendar": "Events in holiday or archived calendars can't be changed.",
+    "notFound": "This calendar, event or category no longer exists.",
+    "categoryTitleInUse": "A category with this name already exists in this calendar.",
+    "conflict": "This was changed by someone else. Reload and try again.",
+    "unknown": "Something went wrong. Please try again."
+  },
+  "view": {
+    "back": "Calendars",
+    "readOnlyHoliday": "Holiday calendar · Read only",
+    "readOnlyArchived": "Archived · Read only"
+  },
+  "week": {
+    "label": "Week of {{range}}",
+    "previous": "Previous week",
+    "next": "Next week",
+    "today": "Today",
+    "dayWithEvents": "{{date}}, has events"
+  },
+  "categories": {
+    "label": "Filter by category",
+    "all": "All"
+  },
+  "agenda": {
+    "todayHeading": "Today, {{date}}",
+    "loading": "Loading events…",
+    "emptyTitle": "No events",
+    "emptyText": "Nothing is planned for this day.",
+    "emptyFilteredText": "No events in this category on this day.",
+    "emptyTypeText": "No {{types}} on this day.",
+    "emptyTypeCategoryText": "No {{types}} in this category on this day.",
+    "showAll": "Show all categories",
+    "clearFilters": "Show all events",
+    "retry": "Try again",
+    "taskError": "Couldn't update the task. {{reason}}",
+    "countNone": "No events",
+    "count_one": "{{count}} event",
+    "count_other": "{{count}} events"
+  },
+  "card": {
+    "allDay": "All day",
+    "repeats": "Repeats",
+    "typePrefix": "{{type}}, ",
+    "separator": "·",
+    "listSeparator": ", ",
+    "cannotEdit": "You can't edit this task."
+  },
+  "recurringDone": {
+    "title": "Mark all occurrences done?",
+    "text": "“{{title}}” repeats, and its done state is shared by every occurrence. All of them will be marked done.",
+    "confirm": "Mark all done",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "recurringUndone": {
+    "title": "Mark all occurrences not done?",
+    "text": "“{{title}}” repeats, and its done state is shared by every occurrence. All of them will be marked not done.",
+    "confirm": "Mark all not done"
+  },
+  "notFound": {
+    "title": "Calendar not found",
+    "text": "It may have been deleted, or you no longer have access to it.",
+    "loadErrorTitle": "Couldn't open this calendar",
+    "retry": "Try again",
+    "retrying": "Trying again…",
+    "back": "Back to Calendars"
+  }
+}

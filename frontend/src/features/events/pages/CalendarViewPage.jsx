@@ -1,0 +1,129 @@
+import { useId, useState } from 'react'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useParams } from 'react-router'
+import { getSessionUser } from '../../../shared/api/index.js'
+import { useTranslation } from '../../../shared/i18n/useTranslation.js'
+import { useNow } from '../../notifications/hooks/useNow.js'
+import AgendaList from '../components/AgendaList.jsx'
+import AgendaStatus from '../components/AgendaStatus.jsx'
+import CalendarViewHeader from '../components/CalendarViewHeader.jsx'
+import CategoryChips from '../components/CategoryChips.jsx'
+import RecurringTaskDoneDialog from '../components/RecurringTaskDoneDialog.jsx'
+import WeekNavigator from '../components/WeekNavigator.jsx'
+import WeekStrip from '../components/WeekStrip.jsx'
+import { TODAY_REFRESH_INTERVAL_MS } from '../calendarView.constants.js'
+import { addDays } from '../dates/addDays.js'
+import { DAYS_IN_WEEK } from '../dates/dates.constants.js'
+import { getWeekDays } from '../dates/getWeekDays.js'
+import { groupEventsByDay } from '../dates/groupEventsByDay.js'
+import { isSameDay } from '../dates/isSameDay.js'
+import { rangeForWeek } from '../dates/rangeForWeek.js'
+import { toDayKey } from '../dates/toDayKey.js'
+import { EVENTS_ROUTE_PARAMS } from '../events.constants.js'
+import { dateFormatters } from '../format/dateFormatters.js'
+import { formatMonthLabel } from '../format/formatMonthLabel.js'
+import { useCalendarViewParams } from '../hooks/useCalendarViewParams.js'
+import { useRecurringEventIds } from '../hooks/useRecurringEventIds.js'
+import { useTaskDoneToggle } from '../hooks/useTaskDoneToggle.js'
+import { calendarDetailQueryOptions } from '../queries/calendarDetailQueryOptions.js'
+import { categoriesQueryOptions } from '../queries/categoriesQueryOptions.js'
+import { eventsRangeQueryOptions } from '../queries/eventsRangeQueryOptions.js'
+import { resolveActiveCategory } from '../resolveActiveCategory.js'
+import { toEventErrorKey } from '../toEventErrorKey.js'
+import styles from './CalendarViewPage.module.css'
+
+const CalendarViewPage = () => {
+  const { t } = useTranslation('events')
+  const calendarId = useParams()[EVENTS_ROUTE_PARAMS.calendarId]
+  const monthHeadingId = useId()
+  const agendaHeadingId = useId()
+  const today = new Date(useNow(TODAY_REFRESH_INTERVAL_MS))
+  const { date, category, type, selectDay, selectCategory, clearFilters } = useCalendarViewParams(today)
+  const { data: calendar } = useSuspenseQuery(calendarDetailQueryOptions(calendarId))
+  const { data: categories } = useSuspenseQuery(categoriesQueryOptions(calendarId))
+  const activeCategory = resolveActiveCategory(categories, category)
+  const eventsQuery = useQuery(eventsRangeQueryOptions(calendarId, { ...rangeForWeek(date), category: activeCategory, type }))
+  const weekEvents = eventsQuery.data ?? []
+  const recurringIds = useRecurringEventIds(calendarId, weekEvents)
+  const taskToggle = useTaskDoneToggle(calendarId)
+  const [hasNavigated, setHasNavigated] = useState(false)
+
+  const days = getWeekDays(date)
+  const weekRange = dateFormatters.weekRange.formatRange(days[0], days.at(-1))
+  const eventsByDay = groupEventsByDay(weekEvents, days)
+  const eventDayKeys = new Set(Object.keys(eventsByDay).filter((dayKey) => eventsByDay[dayKey].length > 0))
+  const dayKey = toDayKey(date)
+  const dayEvents = eventsByDay[dayKey] ?? []
+  const dayLabel = dateFormatters.dayFull.format(date)
+  const errorKey = eventsQuery.isError ? toEventErrorKey(eventsQuery.error) : null
+  const isLoadingEvents = eventsQuery.isPending || eventsQuery.isPlaceholderData
+
+  const afterNavigation = (navigate) => (value) => {
+    taskToggle.reset()
+    setHasNavigated(true)
+    navigate(value)
+  }
+
+  const handleSelectDay = afterNavigation(selectDay)
+  const handleSelectCategory = afterNavigation(selectCategory)
+  const handleClearFilters = afterNavigation(clearFilters)
+
+  return (
+    <div className={styles.page}>
+      <CalendarViewHeader calendar={calendar} />
+      <section aria-labelledby={monthHeadingId} className={styles.week}>
+        <WeekNavigator
+          headingId={monthHeadingId}
+          monthLabel={formatMonthLabel(days)}
+          weekRange={weekRange}
+          onPrevious={() => handleSelectDay(addDays(date, -DAYS_IN_WEEK))}
+          onNext={() => handleSelectDay(addDays(date, DAYS_IN_WEEK))}
+          onToday={() => handleSelectDay(today)}
+        />
+        <WeekStrip
+          days={days}
+          selectedDay={date}
+          today={today}
+          eventDayKeys={eventDayKeys}
+          label={t('week.label', { range: weekRange })}
+          onSelectDay={handleSelectDay}
+        />
+      </section>
+      <CategoryChips categories={categories} selectedId={activeCategory} onSelect={handleSelectCategory} />
+      <AgendaStatus
+        isActive={hasNavigated}
+        announceKey={`${dayKey}|${activeCategory}|${type}`}
+        isLoading={isLoadingEvents}
+        errorKey={errorKey}
+        count={dayEvents.length}
+      />
+      <AgendaList
+        headingId={agendaHeadingId}
+        heading={isSameDay(date, today) ? t('agenda.todayHeading', { date: dayLabel }) : dayLabel}
+        events={dayEvents}
+        isLoading={eventsQuery.isPending}
+        isStale={eventsQuery.isPlaceholderData}
+        errorKey={errorKey}
+        isCategoryFiltered={Boolean(activeCategory)}
+        type={type}
+        calendar={calendar}
+        categories={categories}
+        sessionUserId={getSessionUser()?._id}
+        recurringIds={recurringIds}
+        taskFailure={taskToggle.failure}
+        onRetry={() => eventsQuery.refetch()}
+        onShowAllCategories={() => handleSelectCategory(null)}
+        onClearFilters={() => handleClearFilters()}
+        onToggleDone={taskToggle.requestToggle}
+        onPrepareToggle={taskToggle.prepare}
+      />
+      <RecurringTaskDoneDialog
+        confirmation={taskToggle.confirmation}
+        onConfirm={taskToggle.confirm}
+        onCancel={taskToggle.cancel}
+      />
+    </div>
+  )
+}
+
+export default CalendarViewPage

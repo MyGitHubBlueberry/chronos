@@ -1,0 +1,25 @@
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.heading {
+  font-size: max(var(--font-size-h4), 1rem);
+  font-weight: var(--font-weight-semibold);
+}
+
+.content {
+  transition: opacity 150ms ease;
+}
+
+.content[data-stale='true'] {
+  opacity: 0.5;
+}
+
+.loading {
+  padding-block: var(--spacing-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-subheadline);
+  text-align: center;
+}
