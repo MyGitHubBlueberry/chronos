@@ -93,6 +93,9 @@ export const CALENDAR_NOTICE_KEYS = Object.freeze({
   attending: 'notices.attending',
   attendingEvent: 'notices.attendingEvent',
   attendingUntitled: 'notices.attendingUntitled',
+  declined: 'notices.declined',
+  declinedEvent: 'notices.declinedEvent',
+  declinedUntitled: 'notices.declinedUntitled',
 })
 
 export const CALENDARS_LOCATION_NOTICE_KEY = 'notice'

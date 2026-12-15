@@ -4,4 +4,5 @@ export const inviteKeys = Object.freeze({
 
 export const inviteMutationKeys = Object.freeze({
   join: ['invites', 'join'],
+  decline: ['invites', 'decline'],
 })
