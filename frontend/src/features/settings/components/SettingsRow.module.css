@@ -1,43 +1,95 @@
 .row {
+  --settings-row-chevron-size: 16px;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-md);
+  gap: var(--spacing-lg);
+  inline-size: 100%;
   min-block-size: 44px;
-  padding: var(--spacing-sm);
+  padding-block: var(--spacing-xs);
+  padding-inline: var(--spacing-sm);
   border: 0;
+  border-radius: var(--radius-sm);
   background-color: transparent;
   color: var(--color-text-primary);
   font: inherit;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
   text-align: start;
-  text-decoration: none;
 }
 
-button.row,
-a.row {
-  inline-size: 100%;
+button.row {
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms ease;
+}
+
+button.row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
 }
 
 @media (hover: hover) {
-  button.row:hover:not(:disabled),
-  a.row:hover {
+  button.row:hover {
     background-color: var(--color-surface);
   }
 }
 
+button.row:active {
+  background-color: color-mix(in oklab, var(--color-surface) 88%, var(--color-text-primary));
+}
+
 .label {
+  flex-shrink: 0;
+}
+
+.trailing {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-inline-size: 0;
+  color: var(--color-text-secondary);
+}
+
+.value {
   min-inline-size: 0;
   overflow: hidden;
-  white-space: nowrap;
+  color: var(--color-text-secondary);
+  text-align: end;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.danger {
-  color: var(--color-error);
+.info .value {
+  padding-inline-end: calc(var(--settings-row-chevron-size) + var(--spacing-sm));
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
-.centered {
-  justify-content: center;
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+}
+
+:root[dir='rtl'] .chevron {
+  scale: -1 1;
+}
+
+@media (forced-colors: active) {
+  .row {
+    border: 1px solid transparent;
+  }
+
+  @media (hover: hover) {
+    button.row:hover {
+      border-color: Highlight;
+    }
+  }
+
+  .chevron {
+    color: CanvasText;
+  }
 }

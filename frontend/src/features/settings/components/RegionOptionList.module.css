@@ -1,0 +1,124 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-inline-size: 0;
+}
+
+.legend {
+  margin-block-end: var(--spacing-sm);
+  font-size: var(--font-size-subheadline);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+}
+
+.list {
+  position: relative;
+  max-block-size: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
+}
+
+.item + .item {
+  border-block-start: 0.5px solid var(--color-border);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-block-size: 44px;
+  padding-inline: var(--spacing-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.radio {
+  position: absolute;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  appearance: none;
+}
+
+.label {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.check {
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.option:has(.radio:checked) {
+  font-weight: var(--font-weight-semibold);
+}
+
+.option:has(.radio:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background-color: color-mix(in oklab, var(--color-surface) 92%, var(--color-text-primary));
+  }
+}
+
+.empty {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-body);
+}
+
+@media (forced-colors: active) {
+  .list {
+    border-color: CanvasText;
+  }
+
+  .item + .item {
+    border-block-start: 1px solid CanvasText;
+  }
+
+  .option:has(.radio:checked) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .option:has(.radio:focus-visible) {
+    outline-color: Highlight;
+  }
+
+  .option:has(.radio:checked:focus-visible) {
+    outline-color: CanvasText;
+  }
+
+  .check {
+    color: inherit;
+  }
+}

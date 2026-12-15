@@ -1,0 +1,14 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  margin-block: calc(-1 * var(--spacing-xs)) 0;
+  margin-inline: calc(-1 * var(--spacing-sm));
+  padding: 0;
+  list-style: none;
+}
+
+@media (forced-colors: active) {
+  .list {
+    gap: var(--spacing-xs);
+  }
+}

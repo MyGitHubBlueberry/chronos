@@ -2,79 +2,97 @@
   "title": "Settings",
   "close": "Close",
   "cancel": "Cancel",
-  "logout": "Log out",
-  "sections": {
-    "profile": "Profile information",
-    "display": "Display",
-    "general": "General",
-    "account": "Account Management"
-  },
+  "notSet": "Not set",
   "profile": {
-    "editNameLogin": "Name & Login",
-    "resetPassword": "Reset Password"
+    "title": "Profile information",
+    "nameLogin": "Name and login",
+    "changePassword": "Change password",
+    "email": "Email",
+    "passwordChanged": "Your password was changed.",
+    "nameLoginValue": "{{name}} · @{{login}}",
+    "loginValue": "@{{login}}"
   },
   "display": {
-    "darkMode": "Dark mode"
+    "title": "Display",
+    "appearance": {
+      "legend": "Appearance",
+      "options": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "footer": "System matches the appearance set on your device."
+    }
   },
   "general": {
+    "title": "General",
     "language": "Language",
-    "timezoneCountry": "Timezone & Country"
+    "languageFooter": "Chronos is available in English for now.",
+    "region": "Time zone and country",
+    "regionValue": "{{country}} · {{timezone}}"
   },
   "account": {
-    "deleteAccount": "Close and delete account"
+    "title": "Account management",
+    "deleteAccount": "Close and delete account",
+    "deleteFooter": "Permanently deletes your account, your calendars and their events."
   },
+  "logout": "Log out",
+  "logoutPending": "Logging out…",
   "editProfile": {
-    "title": "Edit name and login",
+    "title": "Name and login",
     "displayNameLabel": "Name",
     "loginLabel": "Login",
     "save": "Save",
-    "saving": "Saving…",
-    "errors": {
-      "loginInUse": "This login is already taken.",
-      "unknown": "Something went wrong. Please try again."
-    }
+    "saving": "Saving…"
   },
-  "resetPassword": {
-    "title": "Reset Password",
+  "changePassword": {
+    "title": "Change password",
+    "verifyDescription": "Enter your current password to continue.",
+    "chooseDescription": "Choose a new password with at least {{min}} characters.",
     "currentPasswordLabel": "Current password",
-    "continue": "Continue",
-    "verifying": "Verifying…",
     "newPasswordLabel": "New password",
     "confirmPasswordLabel": "Confirm new password",
-    "save": "Save password",
-    "saving": "Saving…",
-    "errors": {
-      "mismatch": "Passwords don't match.",
-      "invalidPassword": "Your current password is incorrect.",
-      "unknown": "Something went wrong. Please try again."
-    }
+    "continue": "Continue",
+    "verifying": "Checking…",
+    "save": "Change password",
+    "saving": "Changing…"
   },
-  "language": {
-    "title": "Language",
-    "onlyEnglish": "Chronos is only available in English right now. More languages are coming later."
-  },
-  "timezoneCountry": {
-    "title": "Timezone & Country",
-    "timezoneLabel": "Timezone",
-    "timezoneSearchLabel": "Search timezones",
-    "countryLabel": "Country",
+  "region": {
+    "title": "Time zone and country",
+    "timezoneLegend": "Time zone",
+    "timezoneSearchLabel": "Search time zones",
+    "countryLegend": "Country",
     "countrySearchLabel": "Search countries",
-    "clear": "Clear",
+    "clearSearch": "Clear search",
+    "noMatches": "No matches.",
     "save": "Save",
-    "saving": "Saving…",
-    "errors": {
-      "unknown": "Something went wrong. Please try again."
-    }
+    "saving": "Saving…"
   },
   "deleteAccount": {
     "title": "Close and delete account",
-    "description": "This permanently deletes your account, calendars, and events. This can't be undone.",
-    "passwordLabel": "Confirm your password",
+    "description": "This permanently deletes your account, your calendars and their events. This can't be undone.",
+    "passwordLabel": "Password",
     "confirm": "Delete account",
-    "deleting": "Deleting…",
-    "errors": {
-      "invalidPassword": "Incorrect password.",
-      "unknown": "Something went wrong. Please try again."
-    }
+    "deleting": "Deleting…"
+  },
+  "errors": {
+    "displayNameRequired": "Enter a name.",
+    "displayNameInvalid": "Enter a valid name.",
+    "loginRequired": "Enter a login.",
+    "loginTooShort": "Login must be at least {{min}} characters.",
+    "loginTooLong": "Login must be at most {{max}} characters.",
+    "loginHasAt": "Login can't contain @.",
+    "loginInvalid": "Enter a login of {{min}} to {{max}} characters without @.",
+    "loginTaken": "That login is taken.",
+    "currentPasswordRequired": "Enter your current password.",
+    "passwordRequired": "Enter a password.",
+    "passwordTooShort": "Password must be at least {{min}} characters.",
+    "passwordsDontMatch": "Passwords don't match.",
+    "incorrectPassword": "Incorrect password.",
+    "timezoneInvalid": "Choose a valid time zone.",
+    "countryInvalid": "Choose a valid country.",
+    "accountMissing": "This account no longer exists.",
+    "network": "Can't reach the server. Check your connection and try again.",
+    "unknown": "Something went wrong. Please try again."
   }
 }

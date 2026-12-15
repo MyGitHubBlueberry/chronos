@@ -1,0 +1,4 @@
+.button {
+  inline-size: 100%;
+  border-radius: var(--radius-md);
+}
