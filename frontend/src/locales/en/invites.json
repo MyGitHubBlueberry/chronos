@@ -4,19 +4,23 @@
     "body": "Checking the invite link."
   },
   "preview": {
-    "calendarTitle": "Join “{{calendar}}”",
-    "fallbackTitle": "You’ve been invited to a calendar",
-    "eventTitle": "Attend “{{event}}”",
-    "eventFallbackTitle": "You’ve been invited to an event",
+    "calendarTitle": "Join “{{calendar}}”?",
+    "fallbackTitle": "Join this calendar?",
+    "eventTitle": "Attend “{{event}}”?",
+    "eventFallbackTitle": "Attend this event?",
+    "joinLinkBody": "Anyone with this link can join. Only join if you trust the person who shared it.",
     "calendarBody": "You’ve been invited to this calendar.",
     "calendarBodyFrom": "{{inviter}} invited you to this calendar.",
     "eventBody": "You’ve been invited to this event in “{{calendar}}”.",
     "eventBodyFrom": "{{inviter}} invited you to this event in “{{calendar}}”.",
     "expires": "This invite expires on {{date}}.",
+    "validUntil": "This link is valid until {{date}}.",
     "join": "Join",
     "joining": "Joining…",
     "attend": "Attend",
     "attending": "Accepting…",
+    "decline": "Decline",
+    "declining": "Declining…",
     "notNow": "Not now",
     "guestLoginJoin": "Log in to join",
     "guestLoginAttend": "Log in to attend",
@@ -37,10 +41,20 @@
       "body": "Ask the person who invited you to send a new invite."
     },
     "used": {
-      "title": "This invite has already been used",
-      "body": "It was accepted or declined earlier. If you accepted it, the calendar is already in your list. Otherwise, ask for a new invite.",
-      "eventTitle": "This invite has already been used",
-      "eventBody": "It was accepted or declined earlier. Ask for a new invite if you still want to attend this event."
+      "title": "This invite was already accepted",
+      "body": "It was accepted earlier. If it was sent to you, you’ll find this calendar in your calendar list.",
+      "eventTitle": "This invite was already accepted",
+      "eventBody": "It was accepted earlier. If it was sent to you, you’ll find this event in your calendar."
+    },
+    "declined": {
+      "title": "This invite was declined",
+      "body": "It was declined earlier. If you’ve changed your mind, ask the person who invited you to send a new invite.",
+      "eventTitle": "This invite was declined",
+      "eventBody": "It was declined earlier. If you still want to attend this event, ask the person who invited you to send a new invite."
+    },
+    "notRecipient": {
+      "title": "This invite was sent to someone else",
+      "body": "You’re signed in with a different account. Switch to the one this invite was sent to, or ask for a new invite."
     },
     "unavailable": {
       "title": "This calendar can’t be joined",
@@ -75,9 +89,17 @@
     "emailNotConfirmed": "Confirm your email address before joining. Check your inbox for the confirmation link.",
     "unknown": "Something went wrong while joining. Please try again."
   },
+  "declineErrors": {
+    "network": "We couldn’t reach Chronos. Check your connection and try again.",
+    "server": "Chronos ran into a problem on its side. Try again in a moment.",
+    "emailNotConfirmed": "Confirm your email address before responding to invites. Check your inbox for the confirmation link.",
+    "unknown": "Something went wrong while declining. Please try again."
+  },
   "actions": {
     "goToCalendars": "Go to calendars",
     "openCalendar": "Open calendar",
+    "switchAccount": "Switch account",
+    "switchingAccount": "Switching…",
     "retry": "Try again",
     "retrying": "Trying again…"
   }

@@ -3,6 +3,13 @@
   overflow-wrap: anywhere;
 }
 
+.quietBody {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  text-wrap: pretty;
+}
+
 .meta {
   color: var(--color-text-secondary);
   font-size: var(--font-size-body);

@@ -1,0 +1,28 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-lg);
+  inline-size: 100%;
+}
+
+.dismiss {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding-inline: var(--spacing-sm);
+  font-size: var(--font-size-body);
+}
+
+.dismiss[aria-disabled='true'] {
+  --link-fg: var(--color-text-secondary);
+
+  cursor: default;
+}
+
+@media (forced-colors: active) {
+  .dismiss[aria-disabled='true'] {
+    color: GrayText;
+    text-decoration-color: GrayText;
+  }
+}

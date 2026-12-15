@@ -6,12 +6,21 @@ import { CALENDARS_LOCATION_NOTICE_KEY } from '../../calendar/calendar.constants
 import { calendarsQueryOptions } from '../../calendar/queries/calendarsQueryOptions.js'
 import { useAcceptWhenAlreadyMember } from '../hooks/useAcceptWhenAlreadyMember.js'
 import { useClearPendingInviteOn } from '../hooks/useClearPendingInviteOn.js'
-import { INVITE_ERROR_KINDS, INVITE_STATUS_KINDS, INVITE_TYPES, RETRYABLE_STATUS_KINDS } from '../invites.constants.js'
+import {
+  INVITE_ERROR_KINDS,
+  INVITE_INTENTS,
+  INVITE_STATUS_KINDS,
+  INVITE_TYPES,
+  RETRYABLE_STATUS_KINDS,
+} from '../invites.constants.js'
 import { isInviteCalendarMember } from '../isInviteCalendarMember.js'
+import { isJoinablePreviewStatus } from '../isJoinablePreviewStatus.js'
+import { useDeclineInvite } from '../mutations/useDeclineInvite.js'
 import { useJoinInvite } from '../mutations/useJoinInvite.js'
 import { clearPendingInvite } from '../pendingInvite.js'
 import { invitePreviewQueryOptions } from '../queries/invitePreviewQueryOptions.js'
 import { resolveInviteStatusKind } from '../resolveInviteStatusKind.js'
+import { toDeclineNotice } from '../toDeclineNotice.js'
 import { toInviteAuthHref } from '../toInviteAuthHref.js'
 import { toInviteErrorKind } from '../toInviteErrorKind.js'
 import { toJoinNotice } from '../toJoinNotice.js'
@@ -24,48 +33,63 @@ const InviteFlow = ({ token, isGuest }) => {
   const previewQuery = useQuery(invitePreviewQueryOptions(token))
   const calendarsQuery = useQuery({ ...calendarsQueryOptions(), staleTime: 0, retry: false, enabled: !isGuest })
   const join = useJoinInvite()
-  const [joinErrorKind, setJoinErrorKind] = useState(null)
+  const decline = useDeclineInvite()
+  const [failure, setFailure] = useState(null)
   const [retryKind, setRetryKind] = useState(null)
   const preview = previewQuery.data ?? null
-  const hasJoined = join.isPending || join.isSuccess
+  const isJoining = join.isPending || join.isSuccess
+  const isDeclining = decline.isPending || decline.isSuccess
+  const pendingIntent = (isJoining && INVITE_INTENTS.join) || (isDeclining && INVITE_INTENTS.decline) || null
   const hasMembership = !isGuest && calendarsQuery.isFetchedAfterMount
   const isAlreadyMember = hasMembership && preview !== null && isInviteCalendarMember(calendarsQuery.data, preview)
   const statusKind = resolveInviteStatusKind({
-    joinErrorKind,
+    responseErrorKind: failure?.kind,
     previewError: previewQuery.isError ? previewQuery.error : null,
-    hasJoined,
+    hasResponded: pendingIntent !== null,
     preview,
     isAlreadyMember,
+    isMembershipPending: !isGuest && !hasMembership && preview !== null && !preview.isEventInvite,
   })
   const viewKind = statusKind ?? (previewQuery.isPending && previewQuery.isFetching ? retryKind : null)
+  const isJoinable = preview !== null && isJoinablePreviewStatus(preview.status)
 
   useClearPendingInviteOn(statusKind)
   useAcceptWhenAlreadyMember({
     token,
-    shouldAccept: statusKind === INVITE_STATUS_KINDS.alreadyMember && preview?.type === INVITE_TYPES.direct,
+    shouldAccept:
+      statusKind === INVITE_STATUS_KINDS.alreadyMember && preview?.type === INVITE_TYPES.direct && isJoinable,
   })
 
+  const handleError = (intent) => (error) => {
+    const kind = toInviteErrorKind(error)
+
+    if (kind === INVITE_ERROR_KINDS.unauthorized) {
+      navigate(toInviteAuthHref(ROUTES.login), { replace: true })
+      return
+    }
+
+    setFailure({ kind, intent })
+  }
+
+  const leaveWithNotice = (notice) => {
+    clearPendingInvite()
+    navigate(ROUTES.calendars, { replace: true, state: { [CALENDARS_LOCATION_NOTICE_KEY]: notice } })
+  }
+
   const handleJoin = (target) => {
-    setJoinErrorKind(null)
+    setFailure(null)
     join.mutate(
       { token, type: target.type },
-      {
-        onSuccess: () => {
-          clearPendingInvite()
-          navigate(ROUTES.calendars, { replace: true, state: { [CALENDARS_LOCATION_NOTICE_KEY]: toJoinNotice(target) } })
-        },
-        onError: (error) => {
-          const kind = toInviteErrorKind(error)
-
-          if (kind === INVITE_ERROR_KINDS.unauthorized) {
-            navigate(toInviteAuthHref(ROUTES.login), { replace: true })
-            return
-          }
-
-          setJoinErrorKind(kind)
-        },
-      },
+      { onSuccess: () => leaveWithNotice(toJoinNotice(target)), onError: handleError(INVITE_INTENTS.join) },
     )
+  }
+
+  const handleDecline = (target) => {
+    setFailure(null)
+    decline.mutate(token, {
+      onSuccess: () => leaveWithNotice(toDeclineNotice(target)),
+      onError: handleError(INVITE_INTENTS.decline),
+    })
   }
 
   const handleRetry = () => {
@@ -74,7 +98,7 @@ const InviteFlow = ({ token, isGuest }) => {
   }
 
   if (viewKind) {
-    const canRetry = !hasJoined && !preview && RETRYABLE_STATUS_KINDS.includes(viewKind)
+    const canRetry = !pendingIntent && !preview && RETRYABLE_STATUS_KINDS.includes(viewKind)
 
     return (
       <InviteStatusView
@@ -83,6 +107,7 @@ const InviteFlow = ({ token, isGuest }) => {
         isEvent={preview?.isEventInvite ?? false}
         values={{ calendar: preview?.calendarTitle }}
         calendarId={viewKind === INVITE_STATUS_KINDS.alreadyMember ? preview?.calendarId : undefined}
+        switchAccountToken={viewKind === INVITE_STATUS_KINDS.notRecipient ? token : undefined}
         onRetry={canRetry ? handleRetry : undefined}
         isRetrying={canRetry && previewQuery.isFetching}
       />
@@ -95,9 +120,10 @@ const InviteFlow = ({ token, isGuest }) => {
     <InvitePreview
       preview={preview}
       isGuest={isGuest}
-      isJoining={hasJoined}
-      errorKind={joinErrorKind}
+      pendingIntent={pendingIntent}
+      failure={failure}
       onJoin={handleJoin}
+      onDecline={handleDecline}
       onDismiss={clearPendingInvite}
     />
   )
