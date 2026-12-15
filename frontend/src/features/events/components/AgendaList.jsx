@@ -5,6 +5,8 @@ import { toDayKey } from '../dates/toDayKey.js'
 import AgendaEventList from './AgendaEventList.jsx'
 import AgendaNoEvents from './AgendaNoEvents.jsx'
 import DayTimeline from './DayTimeline.jsx'
+import UpdatingIndicator from './UpdatingIndicator.jsx'
+import layout from './calendarViewLayout.module.css'
 import styles from './AgendaList.module.css'
 
 const AgendaList = ({
@@ -35,20 +37,15 @@ const AgendaList = ({
 
   return (
     <section aria-labelledby={headingId} aria-busy={isStale || isLoading} className={styles.agenda}>
-      <div className={styles.headingRow}>
-        <h2 id={headingId} tabIndex={-1} className={styles.heading}>
+      <div className={layout.headingRow}>
+        <h2 id={headingId} tabIndex={-1} className={layout.heading}>
           {heading}
         </h2>
-        {isUpdating && (
-          <span className={styles.updating} aria-hidden="true">
-            <span className={styles.spinner} />
-            {t('agenda.updating')}
-          </span>
-        )}
+        {isUpdating && <UpdatingIndicator label={t('agenda.updating')} />}
       </div>
       <div className={styles.content}>
         {showError && <AgendaErrorState errorKey={errorKey} onRetry={onRetry} />}
-        {showLoading && <p className={styles.loading}>{t('agenda.loading')}</p>}
+        {showLoading && <p className={layout.loading}>{t('agenda.loading')}</p>}
         {showEmpty && (
           <AgendaNoEvents
             isCategoryFiltered={isCategoryFiltered}

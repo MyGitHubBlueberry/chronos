@@ -65,22 +65,6 @@
   visibility: visible;
 }
 
-.day[aria-current='date'] .number {
-  color: var(--color-accent);
-  font-weight: var(--font-weight-semibold);
-}
-
-.day[aria-pressed='true'] .number {
-  background-color: var(--color-text-primary);
-  color: var(--color-background);
-  font-weight: var(--font-weight-semibold);
-}
-
-.day[aria-pressed='true'][aria-current='date'] .number {
-  background-color: var(--color-accent-fill);
-  color: var(--color-on-accent);
-}
-
 .day:focus-visible {
   outline: none;
 }
@@ -101,19 +85,6 @@
 }
 
 @media (forced-colors: active) {
-  .day[aria-current='date'] .number {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 4px;
-  }
-
-  .day[aria-pressed='true'] .number,
-  .day[aria-pressed='true'][aria-current='date'] .number {
-    forced-color-adjust: none;
-    background-color: Highlight;
-    color: HighlightText;
-  }
-
   .dot {
     forced-color-adjust: none;
     background-color: CanvasText;

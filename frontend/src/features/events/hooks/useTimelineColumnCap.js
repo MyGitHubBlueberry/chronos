@@ -1,22 +1,22 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { TIMELINE_COLUMN_MIN_WIDTH_PX, TIMELINE_MAX_COLUMNS, TIMELINE_MIN_COLUMNS } from '../calendarView.constants.js'
+import { DAY_TIMELINE_COLUMN_OPTIONS } from '../calendarView.constants.js'
 
-const columnCapFor = (width) =>
-  Math.min(TIMELINE_MAX_COLUMNS, Math.max(TIMELINE_MIN_COLUMNS, Math.floor(width / TIMELINE_COLUMN_MIN_WIDTH_PX)))
+const columnCapFor = (width, { minWidth, minColumns, maxColumns }) =>
+  width === null ? minColumns : Math.min(maxColumns, Math.max(minColumns, Math.floor(width / minWidth)))
 
-export const useTimelineColumnCap = () => {
+export const useTimelineColumnCap = (options = DAY_TIMELINE_COLUMN_OPTIONS) => {
   const areaRef = useRef(null)
-  const [columnCap, setColumnCap] = useState(TIMELINE_MIN_COLUMNS)
+  const [width, setWidth] = useState(null)
 
   useLayoutEffect(() => {
     const area = areaRef.current
     if (!area) return undefined
 
-    const observer = new ResizeObserver(([entry]) => setColumnCap(columnCapFor(entry.contentRect.width)))
+    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
     observer.observe(area)
 
     return () => observer.disconnect()
   }, [])
 
-  return { areaRef, columnCap }
+  return { areaRef, columnCap: columnCapFor(width, options) }
 }

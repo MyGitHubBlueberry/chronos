@@ -2,6 +2,19 @@ export const WEEK_STARTS_ON = 1
 
 export const DAYS_IN_WEEK = 7
 
+export const MONTHS_IN_YEAR = 12
+
+export const ISO_WEEK_THURSDAY = 4
+
+export const WEEK_MIDDLE_DAY_INDEX = 3
+
+export const DATE_UNITS = Object.freeze({
+  day: 'day',
+  week: 'week',
+  month: 'month',
+  year: 'year',
+})
+
 export const MINUTES_PER_HOUR = 60
 
 export const MINUTES_PER_DAY = 1440

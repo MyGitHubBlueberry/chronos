@@ -20,6 +20,13 @@
   min-block-size: 44px;
 }
 
+.lane {
+  grid-row: var(--lane-row);
+  grid-column: var(--lane-start) / var(--lane-end);
+  min-block-size: 32px;
+  container-type: inline-size;
+}
+
 .timed:focus-within,
 .timed:hover {
   z-index: 2;
@@ -132,12 +139,6 @@
   line-clamp: 1;
 }
 
-.done {
-  color: var(--color-text-secondary);
-  text-decoration-line: line-through;
-  text-decoration-thickness: 1px;
-}
-
 .time {
   display: flex;
   align-items: center;
@@ -166,6 +167,40 @@
   margin-inline-start: var(--spacing-xs);
 }
 
+.lane .surface {
+  align-items: center;
+}
+
+.lane .open {
+  align-items: center;
+  padding-block: 2px;
+}
+
+.lane .checkbox {
+  min-block-size: 0;
+  padding-block: 0;
+  inline-size: 36px;
+}
+
+.lane .text {
+  flex-wrap: nowrap;
+}
+
+.lane .title {
+  display: block;
+  overflow: hidden;
+  font-size: var(--font-size-footnote);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+
+.lane .time {
+  display: none;
+}
+
 @container (width < 140px) {
   .checkbox {
     display: none;
@@ -180,6 +215,44 @@
   }
 
   .fullTime {
+    display: none;
+  }
+}
+
+@container (width < 64px) {
+  .surface {
+    border-inline-start-width: 3px;
+  }
+
+  .open,
+  .checkbox + .open {
+    padding-block: 2px;
+    padding-inline: 3px 2px;
+  }
+
+  .glyph,
+  .time {
+    display: none;
+  }
+
+  .title {
+    display: block;
+    overflow: hidden;
+    font-size: var(--font-size-footnote);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow-wrap: normal;
+    -webkit-line-clamp: none;
+    line-clamp: none;
+  }
+}
+
+@container (width < 32px) {
+  .surface {
+    --block-bg: color-mix(in oklab, var(--event-color) 22%, var(--color-surface));
+  }
+
+  .text {
     display: none;
   }
 }

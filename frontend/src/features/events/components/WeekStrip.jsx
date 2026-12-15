@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react'
+import clsx from 'clsx'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { WEEK_STRIP_KEYS } from '../calendarView.constants.js'
 import { isSameDay } from '../dates/isSameDay.js'
 import { toDayKey } from '../dates/toDayKey.js'
 import { dateFormatters } from '../format/dateFormatters.js'
+import marker from './dayMarker.module.css'
 import styles from './WeekStrip.module.css'
 
 const targetIndexFor = (key, index, lastIndex) => {
@@ -43,6 +45,7 @@ const WeekStrip = ({ days, selectedDay, today, eventDayKeys, label, onSelectDay 
         const isSelected = index === selectedIndex
         const fullDate = dateFormatters.dayFull.format(day)
         const hasEvents = eventDayKeys.has(toDayKey(day))
+        const isToday = isSameDay(day, today)
 
         return (
           <li key={index} className={styles.item}>
@@ -53,7 +56,7 @@ const WeekStrip = ({ days, selectedDay, today, eventDayKeys, label, onSelectDay 
               type="button"
               className={styles.day}
               aria-pressed={isSelected}
-              aria-current={isSameDay(day, today) ? 'date' : undefined}
+              aria-current={isToday ? 'date' : undefined}
               aria-label={hasEvents ? t('week.dayWithEvents', { date: fullDate }) : fullDate}
               tabIndex={index === tabStopIndex ? 0 : -1}
               onClick={() => onSelectDay(day)}
@@ -62,7 +65,9 @@ const WeekStrip = ({ days, selectedDay, today, eventDayKeys, label, onSelectDay 
               onBlur={handleBlur}
             >
               <span className={styles.weekday}>{dateFormatters.weekdayShort.format(day)}</span>
-              <span className={styles.number}>{dateFormatters.dayNumber.format(day)}</span>
+              <span className={clsx(styles.number, marker.marker)} data-today={isToday} data-selected={isSelected}>
+                {dateFormatters.dayNumber.format(day)}
+              </span>
               <span className={styles.dot} data-visible={hasEvents} />
             </button>
           </li>

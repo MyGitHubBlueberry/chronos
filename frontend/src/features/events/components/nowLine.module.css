@@ -1,0 +1,30 @@
+.now {
+  position: absolute;
+  inset-block-start: calc(var(--now-minutes) * var(--timeline-hour-size) / 60);
+  z-index: 3;
+  border-block-start: 2px solid var(--color-error);
+  translate: 0 -1px;
+  pointer-events: none;
+}
+
+.now::before {
+  content: '';
+  position: absolute;
+  inset-block-start: -5px;
+  inset-inline-start: -4px;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+  background-color: var(--color-error);
+}
+
+@media (forced-colors: active) {
+  .now {
+    border-block-start-color: Highlight;
+  }
+
+  .now::before {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}

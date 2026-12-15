@@ -17,7 +17,12 @@ const TimelineMoreBlock = ({ segment, onOpen }) => {
         aria-haspopup="dialog"
         onClick={onOpen}
       >
-        {t('timeline.more', { count, badge: isolateLtr(t('timeline.moreBadge', { count })) })}
+        <span className={styles.label}>
+          {t('timeline.more', { count, badge: isolateLtr(t('timeline.moreBadge', { count })) })}
+        </span>
+        <bdi dir="ltr" className={styles.badge}>
+          {t('timeline.moreBadge', { count })}
+        </bdi>
       </button>
     </li>
   )

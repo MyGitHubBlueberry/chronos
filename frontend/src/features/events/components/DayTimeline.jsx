@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import clsx from 'clsx'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { TIMELINE_STYLE_PROPERTIES } from '../calendarView.constants.js'
 import { initialTimelineMinutes } from '../dates/initialTimelineMinutes.js'
@@ -6,12 +7,14 @@ import { isSameDay } from '../dates/isSameDay.js'
 import { isTimelineAllDay, layoutDayTimeline } from '../dates/layoutDayTimeline.js'
 import { minutesIntoDay } from '../dates/minutesIntoDay.js'
 import { useTimelineColumnCap } from '../hooks/useTimelineColumnCap.js'
+import { toSlotClickHandler } from '../hooks/toSlotClickHandler.js'
 import { useTimelineInitialScroll } from '../hooks/useTimelineInitialScroll.js'
 import { resolveEventDisplay } from '../viewModels/resolveEventDisplay.js'
 import TaskErrorToast from './TaskErrorToast.jsx'
 import TimelineEventBlock from './TimelineEventBlock.jsx'
 import TimelineHours from './TimelineHours.jsx'
 import TimelineMoreBlock from './TimelineMoreBlock.jsx'
+import nowLine from './nowLine.module.css'
 import styles from './DayTimeline.module.css'
 
 const DayTimeline = ({
@@ -31,6 +34,7 @@ const DayTimeline = ({
   onOpenEvent,
   onToggleDone,
   onPrepareToggle,
+  onCreateAt,
 }) => {
   const { t } = useTranslation('events')
   const allDayLabelId = useId()
@@ -79,7 +83,7 @@ const DayTimeline = ({
       >
         <div ref={canvasRef} className={styles.canvas}>
           <TimelineHours />
-          <ol ref={areaRef} role="list" className={styles.events}>
+          <ol ref={areaRef} role="list" className={styles.events} onClick={toSlotClickHandler(day, onCreateAt)}>
             {segments.map((segment) =>
               segment.events ? (
                 <TimelineMoreBlock
@@ -94,7 +98,7 @@ const DayTimeline = ({
           </ol>
           {isToday && (
             <div
-              className={styles.now}
+              className={clsx(nowLine.now, styles.now)}
               style={{ [TIMELINE_STYLE_PROPERTIES.now]: minutesIntoDay(now) }}
               aria-hidden="true"
             />

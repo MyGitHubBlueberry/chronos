@@ -1,14 +1,20 @@
 import { StatusCodes } from 'http-status-codes'
+import { KEYS } from '../../shared/keyboard/keys.constants.js'
 
 export const EVENT_FALLBACK_COLOR = 'var(--color-border-strong)'
 
 export const DATE_FORMATS = Object.freeze({
   month: { month: 'long', year: 'numeric' },
   monthRange: { month: 'short', year: 'numeric' },
+  year: { year: 'numeric' },
   weekRange: { month: 'long', day: 'numeric', year: 'numeric' },
   weekdayShort: { weekday: 'short' },
+  weekdayNarrow: { weekday: 'narrow' },
+  weekdayLong: { weekday: 'long' },
+  monthName: { month: 'long' },
   dayNumber: { day: 'numeric' },
   dayFull: { weekday: 'long', month: 'long', day: 'numeric' },
+  dayFullWithYear: { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' },
   time: { hour: 'numeric', minute: '2-digit' },
   dateTime: { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
   dateShort: { month: 'short', day: 'numeric' },
@@ -18,11 +24,28 @@ export const DATE_FORMATS = Object.freeze({
 })
 
 export const WEEK_STRIP_KEYS = Object.freeze({
-  previous: 'ArrowLeft',
-  next: 'ArrowRight',
-  first: 'Home',
-  last: 'End',
+  previous: KEYS.arrowLeft,
+  next: KEYS.arrowRight,
+  first: KEYS.home,
+  last: KEYS.end,
 })
+
+export const CALENDAR_GRID_KEYS = Object.freeze({
+  left: KEYS.arrowLeft,
+  right: KEYS.arrowRight,
+  up: KEYS.arrowUp,
+  down: KEYS.arrowDown,
+  home: KEYS.home,
+  end: KEYS.end,
+  enter: KEYS.enter,
+  space: KEYS.space,
+})
+
+export const CALENDAR_GRID_JUMP_KEYS = Object.freeze([CALENDAR_GRID_KEYS.home, CALENDAR_GRID_KEYS.end])
+
+export const EMPTY_CALENDAR_PERIOD = Object.freeze({ days: [], weekEvents: [], eventDayKeys: new Set(), dayEvents: [] })
+
+export const RTL_DIRECTION = 'rtl'
 
 export const CALENDAR_MISSING_STATUSES = Object.freeze([StatusCodes.FORBIDDEN, StatusCodes.NOT_FOUND])
 
@@ -50,7 +73,19 @@ export const TIMELINE_MIN_COLUMNS = 2
 
 export const TIMELINE_MAX_COLUMNS = 4
 
+export const WEEK_TIMELINE_COLUMN_OPTIONS = Object.freeze({ minWidth: 46, minColumns: 1, maxColumns: 3 })
+
+export const DAY_TIMELINE_COLUMN_OPTIONS = Object.freeze({
+  minWidth: TIMELINE_COLUMN_MIN_WIDTH_PX,
+  minColumns: TIMELINE_MIN_COLUMNS,
+  maxColumns: TIMELINE_MAX_COLUMNS,
+})
+
 export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
+
+export const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)'
+
+export const CREATE_SLOT_MINUTES = 30
 
 export const TIMELINE_STYLE_PROPERTIES = Object.freeze({
   eventColor: '--event-color',
@@ -59,10 +94,18 @@ export const TIMELINE_STYLE_PROPERTIES = Object.freeze({
   column: '--block-column',
   columns: '--block-columns',
   now: '--now-minutes',
+  laneRow: '--lane-row',
+  laneStart: '--lane-start',
+  laneEnd: '--lane-end',
+  dayCount: '--week-day-count',
 })
 
 export const TIMELINE_CLOSED_PEEK = Object.freeze({ keys: Object.freeze([]), isGroup: false, isOpen: false })
 
 export const EVENT_TOAST_ATTRIBUTE = 'data-event-toast'
+
+export const EVENT_OPENER_ATTRIBUTE = 'data-event-opener'
+
+export const VIEW_ENTRY_SELECTOR = '[role="grid"] [tabindex="0"]'
 
 export const EVENT_TOAST_BLOCK_SIZE_PROPERTY = '--event-toast-block-size'

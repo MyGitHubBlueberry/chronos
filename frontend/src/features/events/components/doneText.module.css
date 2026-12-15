@@ -1,0 +1,5 @@
+.done {
+  color: var(--color-text-secondary);
+  text-decoration-line: line-through;
+  text-decoration-thickness: 1px;
+}

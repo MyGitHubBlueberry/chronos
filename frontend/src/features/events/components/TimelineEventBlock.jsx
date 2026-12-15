@@ -10,13 +10,16 @@ import { EVENT_ID_ATTRIBUTE, EVENT_KEY_ATTRIBUTE } from '../forms/eventForm.cons
 import { dateFormatters } from '../format/dateFormatters.js'
 import { formatEventAccessibleName } from '../format/formatEventAccessibleName.js'
 import { formatEventTimeParts } from '../format/formatEventTimeParts.js'
+import { allDayLaneStyle } from './allDayLaneStyle.js'
 import { timelineBlockStyle } from './timelineBlockStyle.js'
 import hidden from './visuallyHidden.module.css'
+import doneText from './doneText.module.css'
 import styles from './TimelineEventBlock.module.css'
 
 const TimelineEventBlock = ({
   event,
   segment,
+  lane,
   category,
   color,
   isRecurring,
@@ -34,10 +37,15 @@ const TimelineEventBlock = ({
   const prepareToggle = isTask && canEdit ? () => onPrepareToggle(event) : undefined
   const timeParts = formatEventTimeParts(event, t)
   const fullTime = (event.isAllDay ? timeParts.slice(1) : timeParts).join(` ${t('card.separator')} `)
-  const style = { [TIMELINE_STYLE_PROPERTIES.eventColor]: color, ...timelineBlockStyle(segment) }
+  const style = {
+    [TIMELINE_STYLE_PROPERTIES.eventColor]: color,
+    ...timelineBlockStyle(segment),
+    ...allDayLaneStyle(lane),
+  }
   const blockClassName = clsx(
     styles.block,
     segment ? styles.timed : styles.allDay,
+    lane && styles.lane,
     segment && segment.height < TIMELINE_SHORT_EVENT_MINUTES && styles.short,
   )
 
@@ -47,7 +55,6 @@ const TimelineEventBlock = ({
         {isTask && (
           <Checkbox
             aria-labelledby={titleId}
-            aria-describedby={canEdit ? undefined : hintId}
             checked={event.isDone}
             disabled={!canEdit || isToggleLocked}
             className={styles.checkbox}
@@ -57,14 +64,15 @@ const TimelineEventBlock = ({
         <button
           type="button"
           className={styles.open}
-          aria-label={formatEventAccessibleName(event, { category, isRecurring }, t)}
+          aria-label={formatEventAccessibleName(event, { category, isRecurring, includeDate: Boolean(lane) }, t)}
           aria-haspopup="dialog"
+          aria-describedby={isTask && !canEdit ? hintId : undefined}
           {...{ [EVENT_KEY_ATTRIBUTE]: event.key, [EVENT_ID_ATTRIBUTE]: event.id }}
           onClick={() => onOpen(event)}
         >
           {isReminder && <BellIcon size={ICON_SIZES.small} className={styles.glyph} />}
           <span className={styles.text}>
-            <span id={titleId} dir="auto" className={clsx(styles.title, event.isDone && styles.done)}>
+            <span id={titleId} dir="auto" className={clsx(styles.title, event.isDone && doneText.done)}>
               {event.title}
             </span>
             {fullTime && (

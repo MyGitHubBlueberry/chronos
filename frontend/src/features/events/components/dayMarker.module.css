@@ -1,0 +1,31 @@
+.marker[data-today='true'] {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.marker[data-selected='true'] {
+  background-color: var(--color-text-primary);
+  box-shadow: none;
+  color: var(--color-background);
+  font-weight: var(--font-weight-semibold);
+}
+
+.marker[data-selected='true'][data-today='true'] {
+  background-color: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+
+@media (forced-colors: active) {
+  .marker[data-today='true'] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .marker[data-selected='true'] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
