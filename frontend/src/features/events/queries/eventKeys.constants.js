@@ -1,0 +1,21 @@
+export const eventKeys = Object.freeze({
+  all: ['events'],
+  calendar: (calendarId) => ['events', 'calendar', calendarId],
+  categories: (calendarId) => ['events', 'categories', calendarId],
+  ranges: (calendarId) => ['events', 'ranges', calendarId],
+  range: (calendarId, params) => ['events', 'ranges', calendarId, params],
+  details: (calendarId) => ['events', 'details', calendarId],
+  detail: (calendarId, eventId) => ['events', 'details', calendarId, eventId],
+})
+
+export const eventMutationKeys = Object.freeze({
+  setTaskDone: ['events', 'setTaskDone'],
+  create: ['events', 'create'],
+  update: ['events', 'update'],
+  remove: ['events', 'remove'],
+  createCategory: ['events', 'createCategory'],
+  updateCategory: ['events', 'updateCategory'],
+  deleteCategory: ['events', 'deleteCategory'],
+})
+
+export const RANGE_KEY_CALENDAR_INDEX = 2
