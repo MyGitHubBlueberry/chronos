@@ -1,0 +1,11 @@
+import { StatusCodes } from 'http-status-codes'
+
+export const QUERY_STALE_TIME_MS = 30_000
+
+export const QUERY_MAX_RETRIES = 2
+
+export const QUERY_NETWORK_MODE = 'always'
+
+export const CLIENT_ERROR_MIN_STATUS = StatusCodes.BAD_REQUEST
+
+export const CLIENT_ERROR_MAX_STATUS = StatusCodes.INTERNAL_SERVER_ERROR
