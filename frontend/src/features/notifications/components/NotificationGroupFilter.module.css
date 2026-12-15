@@ -26,6 +26,13 @@
   overscroll-behavior-inline: contain;
   scroll-padding-inline: var(--filter-bleed);
   scrollbar-width: none;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black max(0px, calc(var(--filter-bleed) - 4px)),
+    black calc(100% - max(0px, calc(var(--filter-bleed) - 4px))),
+    transparent
+  );
 }
 
 .options::-webkit-scrollbar {
@@ -118,4 +125,21 @@
 
 .option:active .input:not(:checked) + .chip {
   --chip-bg: color-mix(in oklab, var(--color-surface) 84%, var(--color-text-primary));
+}
+
+@media (forced-colors: active) {
+  .chip {
+    border-color: CanvasText;
+  }
+
+  .input:checked + .chip {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .input:focus-visible + .chip {
+    outline-color: CanvasText;
+  }
 }
