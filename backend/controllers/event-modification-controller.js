@@ -2,13 +2,13 @@ import DbEventModification from '../models/eventModification.js';
 import DbCategory from '../models/category.js';
 import { BadRequestError, ConflictError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
-import { resolveOccurrence, applyModification } from '../services/recurrence.js';
+import { resolveOccurrence, applyModification, resolveCalendarTimezone } from '../services/recurrence.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
 
 async function prepareModification(body, event, calendar, modification) {
   const data = { ...modification?.toObject(), ...body };
-  const occurrence = resolveOccurrence(event, data.occurrence_start_at);
+  const occurrence = resolveOccurrence(event, data.occurrence_start_at, await resolveCalendarTimezone(calendar));
   if (!occurrence) throw new BadRequestError('The date is not an occurrence of this event.');
 
   const updated = applyModification(occurrence, data);
@@ -25,7 +25,7 @@ async function prepareModification(body, event, calendar, modification) {
 }
 
 async function notifyModification(req, modification) {
-  const occurrence = resolveOccurrence(req.event, modification.occurrence_start_at);
+  const occurrence = resolveOccurrence(req.event, modification.occurrence_start_at, await resolveCalendarTimezone(req.calendar));
   const source = { ...req.event.toObject(), ...applyModification(occurrence, modification) };
   await notify(modification.is_cancelled ? NotificationTypes.EventCancelled : NotificationTypes.EventUpdated, source, {
     calendar: req.calendar,
@@ -72,7 +72,7 @@ export default class EventModificationController {
 
   static async delete(req, res) {
     await DbEventModification.findOneAndDelete({ _id: req.modification._id, event: req.event._id });
-    if (resolveOccurrence(req.event, req.modification.occurrence_start_at)) {
+    if (resolveOccurrence(req.event, req.modification.occurrence_start_at, await resolveCalendarTimezone(req.calendar))) {
       await notifyModification(req, { occurrence_start_at: req.modification.occurrence_start_at });
     }
     res.status(204).end();

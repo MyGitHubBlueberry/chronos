@@ -14,7 +14,7 @@ const commonFields = {
   title: z.string().trim().min(1).max(200),
   description: z.string().max(10000).optional(),
   start_at: dateSchema,
-  end_at: dateSchema.optional(),
+  end_at: dateSchema.nullable().optional(),
   is_all_day: z.boolean().optional(),
   color: z.string().regex(/^#[a-f\d]{6}$/i, 'Use a color in #RRGGBB format.').optional(),
   category: objectIdSchema.nullable().optional(),
@@ -142,7 +142,7 @@ const eventCreateSchema = z.discriminatedUnion('type', Object.values(eventSchema
 });
 const eventUpdateSchemas = Object.fromEntries(Object.entries(eventSchemas).map(([type, schema]) => [
   type,
-  schema.omit({ type: true, recurrence: true }).partial().refine(data => Object.keys(data).length > 0, {
+  schema.omit({ type: true }).partial().refine(data => Object.keys(data).length > 0, {
     message: 'At least one field must be provided.',
   }).superRefine(validateDates),
 ]));

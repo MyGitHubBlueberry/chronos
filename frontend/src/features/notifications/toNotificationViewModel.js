@@ -7,6 +7,7 @@ import {
 
 export const toNotificationViewModel = (notification) => {
   const isRead = notification.read_at != null
+  const populatedActor = typeof notification.actor === 'object' && notification.actor !== null ? notification.actor : null
 
   return {
     id: notification._id,
@@ -17,7 +18,8 @@ export const toNotificationViewModel = (notification) => {
     calendarId: notification.calendar,
     refType: notification.ref_type,
     refId: notification.ref,
-    actorId: notification.actor ?? null,
+    actorId: populatedActor?._id ?? notification.actor ?? null,
+    actorName: populatedActor?.display_name ?? null,
     payload: notification.payload ?? {},
     canRespond:
       notification.type === NOTIFICATION_TYPES.inviteReceived &&

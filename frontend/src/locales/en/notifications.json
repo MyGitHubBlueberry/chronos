@@ -29,12 +29,12 @@
     },
     "invite_accepted": {
       "title": "Invitation accepted",
-      "description": "Someone accepted your invitation to {{calendar}}.",
+      "description": "{{actor}} accepted your invitation to {{calendar}}.",
       "descriptionGeneric": "Someone accepted your invitation."
     },
     "invite_declined": {
       "title": "Invitation declined",
-      "description": "Someone declined your invitation to {{calendar}}.",
+      "description": "{{actor}} declined your invitation to {{calendar}}.",
       "descriptionGeneric": "Someone declined your invitation."
     },
     "invite_revoked": {
@@ -44,7 +44,7 @@
     },
     "member_joined": {
       "title": "New member",
-      "description": "Someone joined {{calendar}}.",
+      "description": "{{actor}} joined {{calendar}}.",
       "descriptionGeneric": "Someone joined your calendar."
     },
     "member_removed": {

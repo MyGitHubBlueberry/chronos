@@ -5,6 +5,7 @@ import CalendarPermissions from "../models/calendarPermissions.js";
 
 const calendarQuerySchema = z.object({
   is_archived: z.enum(['true', 'false']).transform(value => value === 'true').optional(),
+  search: z.string().trim().min(1).max(64).optional(),
 });
 
 const calendarCreateSchema = z.object({
@@ -54,6 +55,9 @@ const directInviteCreateSchema = z.object({
 const joinLinkCreateSchema = z.object({
   type: z.literal(InviteTypes.JoinLink),
   expires_at: z.coerce.date(),
+}).refine(data => data.expires_at > new Date(), {
+  path: ['expires_at'],
+  message: "expires_at must be in the future.",
 });
 
 const inviteCreateSchema = z.discriminatedUnion('type', [directInviteCreateSchema, joinLinkCreateSchema]);

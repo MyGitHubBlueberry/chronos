@@ -1,10 +1,17 @@
 import pkg from 'rrule';
 const { RRule } = pkg;
+import { DateTime } from 'luxon';
 
 import RecurrenceFrequencies from '../models/recurrenceFrequencies.js';
 import RecurrenceModes from '../models/recurrenceModes.js';
 import RecurrenceEndModes from '../models/recurrenceEndModes.js';
 import RecurrenceOrdinals from '../models/recurrenceOrdinals.js';
+import DbUser from '../models/user.js';
+
+export async function resolveCalendarTimezone(calendar) {
+  const owner = await DbUser.findById(calendar.owner).select('timezone');
+  return owner?.timezone || 'UTC';
+}
 
 const RRULE_FREQUENCY = {
   [RecurrenceFrequencies.Daily]: RRule.DAILY,
@@ -24,11 +31,28 @@ const RRULE_ORDINAL = {
   [RecurrenceOrdinals.Last]: -1,
 };
 
-function toRRuleOptions(recurrence, dtstart) {
+function toFloatingUTC(date, timezone) {
+  const local = DateTime.fromJSDate(date, { zone: timezone });
+  return new Date(Date.UTC(local.year, local.month - 1, local.day, local.hour, local.minute, local.second, local.millisecond));
+}
+
+function fromFloatingUTC(date, timezone) {
+  return DateTime.fromObject({
+    year: date.getUTCFullYear(),
+    month: date.getUTCMonth() + 1,
+    day: date.getUTCDate(),
+    hour: date.getUTCHours(),
+    minute: date.getUTCMinutes(),
+    second: date.getUTCSeconds(),
+    millisecond: date.getUTCMilliseconds(),
+  }, { zone: timezone }).toUTC().toJSDate();
+}
+
+function toRRuleOptions(recurrence, dtstart, timezone) {
   const options = {
     freq: RRULE_FREQUENCY[recurrence.frequency],
     interval: recurrence.interval ?? 1,
-    dtstart,
+    dtstart: toFloatingUTC(dtstart, timezone),
   };
 
   if (recurrence.frequency === RecurrenceFrequencies.Weekly) {
@@ -57,9 +81,15 @@ function toRRuleOptions(recurrence, dtstart) {
   }
 
   if (recurrence.end?.mode === RecurrenceEndModes.Count) options.count = recurrence.end.count;
-  if (recurrence.end?.mode === RecurrenceEndModes.Until) options.until = recurrence.end.until_at;
+  if (recurrence.end?.mode === RecurrenceEndModes.Until) options.until = toFloatingUTC(recurrence.end.until_at, timezone);
 
   return options;
+}
+
+export function recurrenceIncludes(recurrence, date, timezone = 'UTC') {
+  const rule = new RRule(toRRuleOptions(recurrence, date, timezone));
+  const floatingDate = toFloatingUTC(date, timezone);
+  return rule.between(floatingDate, floatingDate, true).length > 0;
 }
 
 export function applyModification(occurrence, modification) {
@@ -72,32 +102,34 @@ export function applyModification(occurrence, modification) {
       data.end_at = new Date(data.end_at.getTime() + data.start_at.getTime() - occurrence.start_at.getTime());
     }
   }
-  for (const field of ['title', 'description', 'end_at', 'color', 'category', 'is_cancelled']) {
+  for (const field of ['title', 'description', 'end_at', 'color', 'category', 'is_cancelled', 'is_done']) {
     if (modification[field] !== undefined) data[field] = modification[field];
   }
   return data;
 }
 
-export function resolveOccurrence(event, occurrence_start_at) {
-  return expandOccurrences(event, occurrence_start_at, new Date(occurrence_start_at.getTime() + 1))
+export function resolveOccurrence(event, occurrence_start_at, timezone = 'UTC') {
+  return expandOccurrences(event, occurrence_start_at, new Date(occurrence_start_at.getTime() + 1), [], timezone)
     .find(occurrence => occurrence.occurrence_start_at.getTime() === occurrence_start_at.getTime()) ?? null;
 }
 
-export function expandOccurrences(event, from, to, modifications = []) {
-  const { recurrence, start_at, end_at } = event;
+export function expandOccurrences(event, from, to, modifications = [], timezone = 'UTC') {
+  const { recurrence, start_at, end_at, is_done } = event;
   if (!recurrence) return [];
 
   const durationMs = end_at ? end_at.getTime() - start_at.getTime() : 0;
-  const rule = new RRule(toRRuleOptions(recurrence, start_at));
+  const rule = new RRule(toRRuleOptions(recurrence, start_at, timezone));
 
   const windowStart = new Date(from.getTime() - durationMs);
-  const starts = rule.between(windowStart, to, true);
+  const floatingStarts = rule.between(toFloatingUTC(windowStart, timezone), toFloatingUTC(to, timezone), true);
+  const starts = floatingStarts.map(date => fromFloatingUTC(date, timezone));
   const overrides = new Map(modifications.map(modification => [modification.occurrence_start_at.getTime(), modification]));
 
   for (const modification of modifications) {
     const original = modification.occurrence_start_at;
     if (starts.some(start => start.getTime() === original.getTime())) continue;
-    if (rule.between(original, original, true).length) starts.push(original);
+    const floatingOriginal = toFloatingUTC(original, timezone);
+    if (rule.between(floatingOriginal, floatingOriginal, true).length) starts.push(original);
   }
 
   return starts
@@ -105,6 +137,7 @@ export function expandOccurrences(event, from, to, modifications = []) {
       occurrence_start_at: occurrenceStart,
       start_at: occurrenceStart,
       end_at: end_at ? new Date(occurrenceStart.getTime() + durationMs) : undefined,
+      is_done,
     }))
     .map(occurrence => applyModification(occurrence, overrides.get(occurrence.occurrence_start_at.getTime())))
     .filter(occurrence => !occurrence.is_cancelled && occurrence.start_at < to

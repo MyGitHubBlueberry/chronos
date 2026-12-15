@@ -65,12 +65,19 @@ export async function createNotifications(type, source, { calendar, actor, users
     const ref = ref_type === ModelNames.Calendar ? calendar._id : source._id;
     key ??= type.startsWith('invite_') ? `${type}:${source._id}` : randomUUID();
 
+    const memberName = payload.member
+        ? (await DbUser.findById(payload.member).select('display_name'))?.display_name
+        : undefined;
+
     for (const user of recipients) {
         if (actor && user === actor.toString()) continue;
         await DbNotification.updateOne({ user, key }, {
             $setOnInsert: {
                 user, key, calendar: calendar._id, type, ref_type, ref, actor,
-                payload: { calendar_title: calendar.title, title: source.title, ...payload },
+                payload: {
+                    calendar_title: calendar.title, title: source.title,
+                    ...payload, ...(memberName ? { member_name: memberName } : {}),
+                },
                 read_at: null,
                 created_at: new Date(),
             },

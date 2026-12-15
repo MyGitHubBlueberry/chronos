@@ -10,6 +10,7 @@ const fields = {
   color: z.string().regex(/^#[a-f\d]{6}$/i, 'Use a color in #RRGGBB format.').optional(),
   category: z.string().regex(/^[a-f\d]{24}$/i, 'Invalid identifier format.').nullable().optional(),
   is_cancelled: z.boolean().optional(),
+  is_done: z.boolean().optional(),
 };
 
 const modificationCreateSchema = z.strictObject({ occurrence_start_at: dateSchema, ...fields })

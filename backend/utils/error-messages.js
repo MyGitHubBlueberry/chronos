@@ -3,7 +3,7 @@ const ERROR_MESSAGES = Object.freeze({
     TOKEN_INVALID: 'Access token is invalid.',
     TOKEN_EXPIRED: 'Access token expired.',
     EMAIL_TOKEN_MISSING: 'Email verification token is missing.',
-    EMAIL_TOKEN_ERROR: 'Email verification token has expired or invalid. Request password reset again.',
+    EMAIL_TOKEN_ERROR: 'Email verification token has expired or invalid. Request a new verification email.',
     REFRESH_TOKEN_REVOKED: 'Refresh token is revoked. Please log in again.',
     REFRESH_TOKEN_INVALID: 'Refresh token is invalid.',
     REFRESH_TOKEN_EXPIRED: 'Refresh token has expired. Please log in again.',

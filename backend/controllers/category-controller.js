@@ -1,9 +1,11 @@
 import DbCategory from '../models/category.js';
 import { ConflictError } from '../utils/error.js';
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
+import { assertCalendarMutable } from '../middlewares/calendar-middleware.js';
 
 export default class CategoryController {
   static async create(req, res) {
+    assertCalendarMutable(req.calendar);
     const { title, color } = req.body;
 
     try {
@@ -37,6 +39,7 @@ export default class CategoryController {
   }
 
   static async update(req, res) {
+    assertCalendarMutable(req.calendar);
     try {
       const category = await DbCategory.findOneAndUpdate(
         { _id: req.category._id },
@@ -51,6 +54,7 @@ export default class CategoryController {
   }
 
   static async delete(req, res) {
+    assertCalendarMutable(req.calendar);
     await DbCategory.findOneAndDelete({ _id: req.category._id });
     res.status(204).end();
   }

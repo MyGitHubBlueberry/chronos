@@ -9,6 +9,7 @@ const eventModificationSchema = new Schema({
     occurrence_start_at: { type: Date, required: true },
 
     is_cancelled: { type: Boolean, default: false },
+    is_done: Boolean,
 
     // overwrites
     title: String,

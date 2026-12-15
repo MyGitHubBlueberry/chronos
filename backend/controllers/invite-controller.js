@@ -83,7 +83,8 @@ export default class InviteController {
         if (invite.event) populatePaths.push({ path: 'event', select: 'title' });
         await invite.populate(populatePaths);
 
-        res.json(invite.getPublicFields());
+        const { invited_email, invited_user, ...publicFields } = invite.getPublicFields();
+        res.json(publicFields);
     }
 
     static async acceptJoinLink(req, res) {

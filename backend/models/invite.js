@@ -29,6 +29,10 @@ inviteSchema.methods.getPublicFields = function() {
     publicFields.status = InviteStatuses.Expired;
   }
 
+  if (publicFields.event === null) {
+    delete publicFields.event;
+  }
+
   return publicFields;
 }
 

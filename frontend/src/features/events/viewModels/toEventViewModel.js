@@ -13,7 +13,7 @@ export const toEventViewModel = (raw) => {
   const isAllDay = raw.is_all_day === true
   const toDate = isAllDay ? utcDateToLocalDay : (value) => new Date(value)
   const occurrenceStart = raw.occurrence_start_at ?? raw.start_at
-  const isRecurring = Boolean(raw.recurrence) || occurrenceStart !== raw.start_at
+  const isRecurring = raw.is_recurring ?? (Boolean(raw.recurrence) || occurrenceStart !== raw.start_at)
   const reminder = raw.type === EVENT_TYPES.reminder ? toReminder(raw) : null
 
   return {

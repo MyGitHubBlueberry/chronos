@@ -4,15 +4,17 @@ import { NotFoundError } from '../utils/error.js';
 export default class NotificationController {
     static async getAll(req, res) {
         const { page, limit, skip } = req.pagination;
-        const { calendar, is_read } = req.validatedQuery;
+        const { calendar, is_read, type } = req.validatedQuery;
         const filter = { user: req.user.id };
         if (calendar !== undefined) filter.calendar = calendar;
         if (is_read !== undefined) filter.read_at = is_read ? { $ne: null } : null;
+        if (type !== undefined) filter.type = type;
 
         const [notifications, total] = await DbNotification.findAndCount(filter, null, {
             sort: { created_at: -1, _id: -1 },
             skip,
             limit,
+            populate: { path: 'actor', select: 'display_name' },
         });
 
         res.json({ data: notifications, page, limit, total, total_pages: Math.ceil(total / limit) });

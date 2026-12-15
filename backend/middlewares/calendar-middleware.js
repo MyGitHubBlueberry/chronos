@@ -8,6 +8,12 @@ async function loadCalendar(req) {
     return calendar;
 }
 
+export function assertCalendarMutable(calendar) {
+    if (calendar.is_holiday || calendar.is_archived) {
+        throw new ForbiddenError('Cannot modify a holiday or archived calendar.');
+    }
+}
+
 export function isOwnerOrHasPermission(calendar, userId, permission) {
     if (calendar.owner.equals(userId)) return true;
     const member = calendar.members.find(m => m.user.equals(userId));

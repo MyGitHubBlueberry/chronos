@@ -1,4 +1,5 @@
 import { DbCalendar, DbCalendarPreferences } from '../models/calendar.js';
+import { assertCalendarMutable } from '../middlewares/calendar-middleware.js';
 import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
 import DbUser from '../models/user.js';
 import DbEvent from '../models/event.js';
@@ -38,6 +39,9 @@ export default class CalendarController {
     if (req.validatedQuery.is_archived !== undefined) {
       filter.is_archived = req.validatedQuery.is_archived;
     }
+    if (req.validatedQuery.search !== undefined) {
+      filter.title = { $regex: req.validatedQuery.search, $options: 'i' };
+    }
 
     const [calendars, total] = await DbCalendar.findAndCount(filter, null, {
       sort: { created_at: 1 },
@@ -55,6 +59,7 @@ export default class CalendarController {
   }
 
   static async update(req, res) {
+    assertCalendarMutable(req.calendar);
     Object.assign(req.calendar, req.body);
     await req.calendar.save();
     res.json(req.calendar);
@@ -71,6 +76,10 @@ export default class CalendarController {
 
   static async getMembers(req, res) {
     const { page, limit, skip } = req.pagination;
+    await req.calendar.populate([
+      { path: 'owner', select: 'display_name' },
+      { path: 'members.user', select: 'display_name' },
+    ]);
     const allMembers = [
       { user: req.calendar.owner, is_owner: true },
       ...req.calendar.members,
@@ -87,8 +96,12 @@ export default class CalendarController {
   }
 
   static async getMember(req, res) {
-    const member = req.calendar.members.find(m => m.user.equals(req.params.member_id));
-    const isOwner = req.calendar.owner.equals(req.params.member_id);
+    await req.calendar.populate([
+      { path: 'owner', select: 'display_name' },
+      { path: 'members.user', select: 'display_name' },
+    ]);
+    const member = req.calendar.members.find(m => m.user._id.equals(req.params.member_id));
+    const isOwner = req.calendar.owner._id.equals(req.params.member_id);
     if (!member && !isOwner) {
       throw new NotFoundError(ERROR_MESSAGES.MISSING_MEMBER);
     }
@@ -96,6 +109,10 @@ export default class CalendarController {
   }
 
   static async changeMemberPermissions(req, res) {
+    assertCalendarMutable(req.calendar);
+    if (req.params.member_id === req.user.id) {
+      throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+    }
     const member = req.calendar.members.find(m => m.user.equals(req.params.member_id));
     if (!member) {
       throw new NotFoundError(ERROR_MESSAGES.MISSING_MEMBER);
@@ -118,6 +135,7 @@ export default class CalendarController {
   }
 
   static async removeMember(req, res) {
+    assertCalendarMutable(req.calendar);
     if (req.calendar.owner.equals(req.params.member_id)) {
       throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
     }
@@ -178,6 +196,7 @@ export default class CalendarController {
   }
 
   static async invite(req, res) {
+    assertCalendarMutable(req.calendar);
     const token = generateRandomToken();
     const token_hash = hashToken(token);
 

@@ -10,7 +10,7 @@ import { BadRequestError, ValidationError, NotFoundError } from '../utils/error.
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
-import { expandOccurrences, resolveOccurrence, applyModification } from '../services/recurrence.js';
+import { expandOccurrences, resolveOccurrence, applyModification, recurrenceIncludes, resolveCalendarTimezone } from '../services/recurrence.js';
 import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
 import ReminderAnchors from '../models/reminderAnchors.js';
 import { resolveReminder } from '../services/reminder.js';
@@ -84,17 +84,18 @@ export default class EventController {
   static async get(req, res) {
     const { occurrence_start_at } = req.validatedQuery;
     if (!occurrence_start_at || !req.event.recurrence) {
-      return res.json(req.event);
+      return res.json({ ...req.event.toObject(), is_recurring: Boolean(req.event.recurrence) });
     }
 
-    const occurrence = resolveOccurrence(req.event, occurrence_start_at);
+    const timezone = await resolveCalendarTimezone(req.calendar);
+    const occurrence = resolveOccurrence(req.event, occurrence_start_at, timezone);
     if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
 
     const modification = await DbEventModification.findOne({ event: req.event._id, occurrence_start_at });
     if (modification?.is_cancelled) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
     const data = req.event.toObject();
     delete data.recurrence;
-    res.json({ ...data, ...applyModification(occurrence, modification) });
+    res.json({ ...data, is_recurring: true, ...applyModification(occurrence, modification) });
   }
 
   static async getAll(req, res) {
@@ -117,18 +118,19 @@ export default class EventController {
       recurrence: { $ne: null },
     });
     const modifications = await DbEventModification.find({ event: { $in: recurring.map(event => event._id) } });
+    const timezone = recurring.length ? await resolveCalendarTimezone(req.calendar) : 'UTC';
 
     const occurrences = nonRecurring.map(event => {
       const data = event.toObject();
-      return { ...data, occurrence_start_at: data.start_at };
+      return { ...data, occurrence_start_at: data.start_at, is_recurring: false };
     });
 
     for (const event of recurring) {
       const overrides = modifications.filter(modification => modification.event.equals(event._id));
-      for (const occurrence of expandOccurrences(event, from, to, overrides)) {
+      for (const occurrence of expandOccurrences(event, from, to, overrides, timezone)) {
         const data = event.toObject();
         delete data.recurrence;
-        occurrences.push({ ...data, ...occurrence });
+        occurrences.push({ ...data, is_recurring: true, ...occurrence });
       }
     }
 
@@ -146,21 +148,16 @@ export default class EventController {
     const { occurrence_start_at, scope } = req.validatedQuery;
 
     if (req.event.recurrence && scope !== RecurrenceEditScopes.All) {
-      const occurrence = resolveOccurrence(req.event, occurrence_start_at);
+      const timezone = await resolveCalendarTimezone(req.calendar);
+      const occurrence = resolveOccurrence(req.event, occurrence_start_at, timezone);
       if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
 
       if (scope === RecurrenceEditScopes.This) {
         return EventModificationController.updateOccurrence(req, res);
       } else {
-        const untilAt = new Date(occurrence_start_at.getTime() - 1);
-        await DbEvent.updateOne({ _id: req.event._id }, {
-          $set: { 'recurrence.end.mode': RecurrenceEndModes.Until, 'recurrence.end.until_at': untilAt },
-          $unset: { 'recurrence.end.count': '' },
-        });
-
         let end = req.event.recurrence.end;
         if (end?.mode === RecurrenceEndModes.Count) {
-          const occurredBefore = expandOccurrences(req.event, req.event.start_at, occurrence_start_at).length;
+          const occurredBefore = expandOccurrences(req.event, req.event.start_at, occurrence_start_at, [], timezone).length;
           end = { mode: RecurrenceEndModes.Count, count: Math.max(end.count - occurredBefore, 1) };
         }
 
@@ -169,11 +166,22 @@ export default class EventController {
         occurrenceAsEvent.end_at = occurrence.end_at;
 
         const newData = await prepareEvent(req.body, req.calendar, occurrenceAsEvent);
+        const newRecurrence = { ...newData.recurrence, end };
+        if (!recurrenceIncludes(newRecurrence, newData.start_at, timezone)) {
+          throw new BadRequestError('start_at does not match the recurrence pattern.');
+        }
+
+        const untilAt = new Date(occurrence_start_at.getTime() - 1);
+        await DbEvent.updateOne({ _id: req.event._id }, {
+          $set: { 'recurrence.end.mode': RecurrenceEndModes.Until, 'recurrence.end.until_at': untilAt },
+          $unset: { 'recurrence.end.count': '' },
+        });
+
         const newEvent = await eventModels[newData.type].create({
           ...newData,
           author: req.event.author,
           calendar: req.calendar._id,
-          recurrence: { ...req.event.recurrence, end },
+          recurrence: newRecurrence,
         });
         await notify(NotificationTypes.EventUpdated, newEvent, {
           calendar: req.calendar, actor: req.user.id, payload: { changes: { scope } },
@@ -183,6 +191,9 @@ export default class EventController {
     }
 
     const data = await prepareEvent(req.body, req.calendar, req.event);
+    if (data.recurrence && !recurrenceIncludes(data.recurrence, data.start_at, await resolveCalendarTimezone(req.calendar))) {
+      throw new BadRequestError('start_at does not match the recurrence pattern.');
+    }
     const changes = {};
     for (const field of ['start_at', 'end_at', 'is_all_day']) {
       const from = req.event[field];
@@ -211,7 +222,7 @@ export default class EventController {
     const { occurrence_start_at, scope } = req.validatedQuery;
 
     if (req.event.recurrence && scope !== RecurrenceEditScopes.All) {
-      const occurrence = resolveOccurrence(req.event, occurrence_start_at);
+      const occurrence = resolveOccurrence(req.event, occurrence_start_at, await resolveCalendarTimezone(req.calendar));
       if (!occurrence) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
 
       if (scope === RecurrenceEditScopes.This) {
