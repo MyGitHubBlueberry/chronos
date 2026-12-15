@@ -1,4 +1,5 @@
 import { StatusCodes } from 'http-status-codes'
+import { COLOR_PRESETS } from '../../shared/ui/ColorSwatchField/colorPresets.constants.js'
 
 export const MAIN_CALENDAR_HIDE_MESSAGE = 'The main calendar cannot be hidden.'
 
@@ -33,16 +34,7 @@ export const CALENDAR_FIELD_ERROR_KEYS = Object.freeze({
   colorInvalid: 'errors.colorInvalid',
 })
 
-export const CALENDAR_COLORS = Object.freeze([
-  { value: '#0071e3', nameKey: 'colors.blue' },
-  { value: '#5ac8fa', nameKey: 'colors.teal' },
-  { value: '#34c759', nameKey: 'colors.green' },
-  { value: '#ff9500', nameKey: 'colors.orange' },
-  { value: '#ff3b30', nameKey: 'colors.red' },
-  { value: '#af52de', nameKey: 'colors.purple' },
-  { value: '#5856d6', nameKey: 'colors.indigo' },
-  { value: '#86868b', nameKey: 'colors.graphite' },
-])
+export const CALENDAR_COLORS = COLOR_PRESETS
 
 export const CALENDAR_DEFAULT_COLOR = CALENDAR_COLORS[0].value
 

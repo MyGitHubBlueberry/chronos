@@ -13,14 +13,18 @@
 
 .swatches {
   display: grid;
-  grid-template-columns: repeat(4, 44px);
+  grid-template-columns: repeat(var(--swatch-columns-compact, 4), 44px);
   gap: var(--spacing-xs) var(--spacing-md);
   margin-inline: calc(-1 * var(--spacing-xs));
 }
 
+.dense {
+  column-gap: var(--spacing-xs);
+}
+
 @media (min-width: 768px) {
   .swatches {
-    grid-template-columns: repeat(8, 44px);
+    grid-template-columns: repeat(var(--swatch-columns, 8), 44px);
     column-gap: var(--spacing-xs);
   }
 }
@@ -76,6 +80,26 @@
   opacity: 1;
 }
 
+.hollow {
+  background-color: transparent;
+  color: var(--swatch-color);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--color-text-primary) 12%, transparent),
+    inset 0 0 0 3px var(--swatch-color);
+}
+
+.hollow .check {
+  filter: none;
+}
+
+.input:checked + .hollow {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--color-text-primary) 12%, transparent),
+    inset 0 0 0 3px var(--swatch-color),
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-text-primary);
+}
+
 .input:focus-visible + .dot {
   outline: 2px solid var(--color-accent);
   outline-offset: 5px;
@@ -104,6 +128,7 @@
   }
 
   .input:focus-visible + .dot {
-    outline-color: Highlight;
+    outline: 3px solid Highlight;
+    outline-offset: 5px;
   }
 }
