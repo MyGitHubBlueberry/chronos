@@ -86,6 +86,11 @@ export const CALENDAR_NOTICE_KEYS = Object.freeze({
   created: 'notices.created',
   deleted: 'notices.deleted',
   left: 'notices.left',
+  joined: 'notices.joined',
+  joinedUntitled: 'notices.joinedUntitled',
+  attending: 'notices.attending',
+  attendingEvent: 'notices.attendingEvent',
+  attendingUntitled: 'notices.attendingUntitled',
 })
 
 export const CALENDARS_LOCATION_NOTICE_KEY = 'notice'

@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Form, Link as RouterLink, useActionData, useNavigation, useSearchParams } from 'react-router'
+import { Form, Link as RouterLink, useActionData, useLocation, useNavigation, useSearchParams } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { useFocusInvalidField } from '../../../shared/forms/index.js'
@@ -10,11 +10,13 @@ import SurfaceCard from '../../../shared/ui/SurfaceCard/SurfaceCard.jsx'
 import { ShieldEnvelopeIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
 import { EMAIL_FIELD, EMAIL_RESENT_PARAM, EMAIL_RESENT_VALUE } from '../auth.constants.js'
 import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
+import { withRedirectTarget } from '../redirectTarget.js'
 import styles from '../authStatus.module.css'
 
 const VerifyEmailPage = () => {
   const { t } = useTranslation('auth')
   const [searchParams] = useSearchParams()
+  const { search } = useLocation()
   const actionData = useActionData()
   const navigation = useNavigation()
   const formRef = useRef(null)
@@ -65,7 +67,7 @@ const VerifyEmailPage = () => {
           <Button ref={submitRef} type="submit" variant="default" disabled={isSubmitting}>
             {isSubmitting ? t('status.verifyEmail.resending') : t('status.verifyEmail.resend')}
           </Button>
-          <Button as={RouterLink} to={ROUTES.login}>
+          <Button as={RouterLink} to={withRedirectTarget(ROUTES.login, search)}>
             {t('status.verifyEmail.login')}
           </Button>
         </div>

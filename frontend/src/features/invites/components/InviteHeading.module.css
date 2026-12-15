@@ -1,0 +1,7 @@
+.heading {
+  overflow-wrap: anywhere;
+}
+
+.heading:focus {
+  outline: none;
+}

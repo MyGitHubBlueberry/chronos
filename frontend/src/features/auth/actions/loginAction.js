@@ -1,5 +1,7 @@
+import { ROUTES } from '../../../app/routes.constants.js'
 import { createFormAction } from '../../../shared/forms/index.js'
 import { queryClient } from '../../../shared/query/index.js'
+import { hasPendingInvite } from '../../invites/pendingInvite.js'
 import { login } from '../api.js'
 import { LOGIN_ERROR_KEYS_BY_STATUS, LOGIN_FIELDS } from '../auth.constants.js'
 import { loginSchema } from '../auth.schemas.js'
@@ -16,6 +18,7 @@ export const loginAction = createFormAction({
   schema: loginSchema,
   submit: loginAndResetCache,
   errorKeysByStatus: LOGIN_ERROR_KEYS_BY_STATUS,
-  redirectTo: (_user, request) => resolveRedirectTarget(request.url),
+  redirectTo: (_user, request) =>
+    resolveRedirectTarget(request.url, hasPendingInvite() ? ROUTES.invite : ROUTES.calendars),
   echoFields: [LOGIN_FIELDS.login],
 })

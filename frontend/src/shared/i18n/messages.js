@@ -4,6 +4,7 @@ import brand from '../../locales/en/brand.json'
 import calendar from '../../locales/en/calendar.json'
 import calendarSettings from '../../locales/en/calendarSettings.json'
 import events from '../../locales/en/events.json'
+import invites from '../../locales/en/invites.json'
 import notifications from '../../locales/en/notifications.json'
 import settings from '../../locales/en/settings.json'
 
@@ -14,4 +15,4 @@ import settings from '../../locales/en/settings.json'
 * future development, if it'll happen.
 * @author capynq
 */
-export const messages = { app, auth, brand, calendar, calendarSettings, events, notifications, settings }
+export const messages = { app, auth, brand, calendar, calendarSettings, events, invites, notifications, settings }

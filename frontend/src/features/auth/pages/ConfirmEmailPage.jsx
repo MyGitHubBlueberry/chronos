@@ -1,16 +1,18 @@
-import { Link as RouterLink, useLoaderData, useRevalidator } from 'react-router'
+import { Link as RouterLink, useLoaderData, useLocation, useRevalidator } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import { VerifiedIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
 import { CONFIRM_EMAIL_STATUS } from '../auth.constants.js'
 import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
+import { withRedirectTarget } from '../redirectTarget.js'
 import styles from '../authStatus.module.css'
 
 const ConfirmEmailPage = () => {
   const { t } = useTranslation('auth')
   const status = useLoaderData()
   const revalidator = useRevalidator()
+  const { search } = useLocation()
 
   const isRevalidating = revalidator.state !== 'idle'
 
@@ -33,7 +35,7 @@ const ConfirmEmailPage = () => {
             {isRevalidating ? copy('retrying') : copy('retry')}
           </Button>
         ) : (
-          <Button as={RouterLink} to={ROUTES.login}>
+          <Button as={RouterLink} to={withRedirectTarget(ROUTES.login, search)}>
             {copy('login')}
           </Button>
         )}

@@ -8,5 +8,21 @@ const parseSameOriginPath = (target) => {
   return url.origin === REDIRECT_PLACEHOLDER_ORIGIN ? `${url.pathname}${url.search}${url.hash}` : null
 }
 
-export const resolveRedirectTarget = (requestUrl) =>
-  parseSameOriginPath(new URL(requestUrl).searchParams.get(REDIRECT_TO_PARAM)) ?? ROUTES.calendars
+export const readRedirectTarget = (search) => parseSameOriginPath(new URLSearchParams(search).get(REDIRECT_TO_PARAM))
+
+export const resolveRedirectTarget = (requestUrl, fallback = ROUTES.calendars) =>
+  readRedirectTarget(new URL(requestUrl).search) ?? fallback
+
+export const withRedirectTarget = (pathname, search, extraParams = {}) => {
+  const target = readRedirectTarget(search)
+  const params = new URLSearchParams({ ...extraParams, ...(target ? { [REDIRECT_TO_PARAM]: target } : {}) })
+  const query = params.toString()
+
+  return query ? `${pathname}?${query}` : pathname
+}
+
+export const isInviteRedirect = (search) => {
+  const target = readRedirectTarget(search)
+
+  return target !== null && new URL(target, REDIRECT_PLACEHOLDER_ORIGIN).pathname === ROUTES.invite
+}

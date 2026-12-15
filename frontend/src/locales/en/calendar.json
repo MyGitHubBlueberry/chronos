@@ -54,7 +54,12 @@
     "created": "Calendar “{{title}}” created.",
     "undoLabel": "Undo hiding {{title}}",
     "deleted": "Deleted “{{title}}”.",
-    "left": "You left “{{title}}”."
+    "left": "You left “{{title}}”.",
+    "joined": "You joined “{{title}}”.",
+    "joinedUntitled": "You joined the calendar.",
+    "attending": "You’re attending “{{event}}” in “{{calendar}}”.",
+    "attendingEvent": "You’re attending “{{event}}”.",
+    "attendingUntitled": "You’re attending the event."
   },
   "newCalendarDialog": {
     "title": "New calendar",

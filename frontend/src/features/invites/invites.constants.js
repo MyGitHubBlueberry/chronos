@@ -1,0 +1,125 @@
+import { StatusCodes } from 'http-status-codes'
+import { INVITE_FORBIDDEN_MESSAGES } from '../notifications/notifications.constants.js'
+
+export const INVITE_TOKEN_PARAM = 'token'
+
+export const INVITE_TOKEN_PATTERN = /^[a-f\d]{64}$/i
+
+export const PENDING_INVITE_STORAGE_KEY = 'chronos.pendingInvite'
+
+export const PENDING_INVITE_TTL_MS = 24 * 60 * 60 * 1000
+
+export const INVITE_TYPES = Object.freeze({
+  joinLink: 'JoinLink',
+  direct: 'DirectInvite',
+})
+
+export const INVITE_STATUS_KINDS = Object.freeze({
+  missing: 'missing',
+  invalid: 'invalid',
+  expired: 'expired',
+  used: 'used',
+  unavailable: 'unavailable',
+  inviterLostAccess: 'inviterLostAccess',
+  alreadyMember: 'alreadyMember',
+  network: 'network',
+  server: 'server',
+  unknown: 'unknown',
+})
+
+export const INVITE_ERROR_KINDS = Object.freeze({
+  ...INVITE_STATUS_KINDS,
+  emailNotConfirmed: 'emailNotConfirmed',
+  unauthorized: 'unauthorized',
+})
+
+export const INVITE_STATUS_KIND_VALUES = Object.freeze(Object.values(INVITE_STATUS_KINDS))
+
+export const INLINE_JOIN_ERROR_KINDS = Object.freeze([
+  INVITE_ERROR_KINDS.network,
+  INVITE_ERROR_KINDS.server,
+  INVITE_ERROR_KINDS.unknown,
+  INVITE_ERROR_KINDS.emailNotConfirmed,
+])
+
+export const RETRYABLE_STATUS_KINDS = Object.freeze([
+  INVITE_STATUS_KINDS.network,
+  INVITE_STATUS_KINDS.server,
+  INVITE_STATUS_KINDS.unknown,
+])
+
+export const PENDING_INVITE_CLEAR_KINDS = Object.freeze([
+  INVITE_STATUS_KINDS.invalid,
+  INVITE_STATUS_KINDS.expired,
+  INVITE_STATUS_KINDS.used,
+  INVITE_STATUS_KINDS.unavailable,
+  INVITE_STATUS_KINDS.inviterLostAccess,
+  INVITE_STATUS_KINDS.alreadyMember,
+])
+
+export const EVENT_AWARE_STATUS_KINDS = Object.freeze([INVITE_STATUS_KINDS.used, INVITE_STATUS_KINDS.unavailable])
+
+export const INVITE_STATUS_COPY_FIELDS = Object.freeze({
+  title: 'title',
+  body: 'body',
+  eventTitle: 'eventTitle',
+  eventBody: 'eventBody',
+})
+
+export const INVITE_PREVIEW_COPY_KEYS = Object.freeze({
+  calendarTitle: 'preview.calendarTitle',
+  calendarFallbackTitle: 'preview.fallbackTitle',
+  eventTitle: 'preview.eventTitle',
+  eventFallbackTitle: 'preview.eventFallbackTitle',
+  calendarBody: 'preview.calendarBody',
+  calendarBodyFrom: 'preview.calendarBodyFrom',
+  eventBody: 'preview.eventBody',
+  eventBodyFrom: 'preview.eventBodyFrom',
+  join: 'preview.join',
+  joining: 'preview.joining',
+  attend: 'preview.attend',
+  attending: 'preview.attending',
+  guestLoginJoin: 'preview.guestLoginJoin',
+  guestLoginAttend: 'preview.guestLoginAttend',
+})
+
+export const INVITE_API_MESSAGES = Object.freeze({
+  missingInvite: 'Invite not found.',
+  expired: 'Invite has expired.',
+  statusExpired: 'Invite is expired.',
+  statusAccepted: 'Invite is accepted.',
+  statusAccepting: 'Invite is accepting.',
+  statusDeclined: 'Invite is declined.',
+  alreadyDeclined: 'Invitation is already declined.',
+  notPending: 'Invitation is no longer pending.',
+  noLongerAvailable: 'Invitation is no longer available.',
+  calendarNoLongerAvailable: 'Calendar is no longer available.',
+})
+
+export const INVITE_ERROR_KINDS_BY_MESSAGE = Object.freeze({
+  [INVITE_API_MESSAGES.missingInvite]: INVITE_ERROR_KINDS.invalid,
+  [INVITE_API_MESSAGES.expired]: INVITE_ERROR_KINDS.expired,
+  [INVITE_API_MESSAGES.statusExpired]: INVITE_ERROR_KINDS.expired,
+  [INVITE_API_MESSAGES.statusAccepted]: INVITE_ERROR_KINDS.used,
+  [INVITE_API_MESSAGES.statusAccepting]: INVITE_ERROR_KINDS.used,
+  [INVITE_API_MESSAGES.statusDeclined]: INVITE_ERROR_KINDS.used,
+  [INVITE_API_MESSAGES.alreadyDeclined]: INVITE_ERROR_KINDS.used,
+  [INVITE_API_MESSAGES.notPending]: INVITE_ERROR_KINDS.used,
+  [INVITE_API_MESSAGES.noLongerAvailable]: INVITE_ERROR_KINDS.unavailable,
+  [INVITE_API_MESSAGES.calendarNoLongerAvailable]: INVITE_ERROR_KINDS.unavailable,
+})
+
+export const INVITE_FORBIDDEN_KINDS_BY_MESSAGE = Object.freeze({
+  [INVITE_FORBIDDEN_MESSAGES.calendarUnavailable]: INVITE_ERROR_KINDS.unavailable,
+  [INVITE_FORBIDDEN_MESSAGES.senderCannotInvite]: INVITE_ERROR_KINDS.inviterLostAccess,
+  [INVITE_FORBIDDEN_MESSAGES.emailNotConfirmed]: INVITE_ERROR_KINDS.emailNotConfirmed,
+})
+
+export const INVITE_ERROR_KINDS_BY_STATUS = Object.freeze({
+  [StatusCodes.BAD_REQUEST]: INVITE_ERROR_KINDS.invalid,
+  [StatusCodes.UNAUTHORIZED]: INVITE_ERROR_KINDS.unauthorized,
+  [StatusCodes.NOT_FOUND]: INVITE_ERROR_KINDS.unavailable,
+  [StatusCodes.CONFLICT]: INVITE_ERROR_KINDS.used,
+})
+
+export const INVITE_EXPIRY_FORMAT = Object.freeze({ dateStyle: 'medium', timeStyle: 'short' })
