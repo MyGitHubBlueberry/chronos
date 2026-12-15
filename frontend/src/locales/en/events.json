@@ -215,6 +215,9 @@
   "eventInvite": {
     "sent": "Invitation sent to {{recipient}}."
   },
+  "newEventPage": {
+    "back": "Back to {{title}}"
+  },
   "search": {
     "label": "Search events",
     "placeholder": "Search events",

@@ -1,0 +1,25 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-md);
+}
+
+@media (max-width: 767.98px) {
+  .actions {
+    position: sticky;
+    z-index: 1;
+    inset-block-end: calc(var(--app-tab-bar-block-size, 0px) + env(safe-area-inset-bottom, 0px));
+    flex-wrap: nowrap;
+    min-block-size: var(--new-event-actions-block-size);
+    margin-inline: calc(-1 * var(--card-padding));
+    margin-block-end: calc(-1 * var(--card-padding));
+    padding: var(--spacing-md) var(--card-padding);
+    border-block-start: 1px solid var(--color-border);
+    background-color: var(--color-surface-raised);
+  }
+
+  .actions > * {
+    flex: 1 1 0;
+  }
+}

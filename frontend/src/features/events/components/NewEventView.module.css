@@ -1,0 +1,40 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  inline-size: 100%;
+  max-inline-size: 560px;
+  margin-inline: auto;
+}
+
+.page .card {
+  --card-padding: var(--spacing-lg);
+}
+
+@media (max-width: 767.98px) {
+  :global(:root):has(.page) {
+    --new-event-actions-block-size: 68px;
+
+    scroll-padding-block-end: calc(
+      var(--app-tab-bar-block-size, 0px) + env(safe-area-inset-bottom, 0px) + var(--new-event-actions-block-size) + var(--spacing-lg)
+    );
+  }
+
+  .page .card {
+    overflow: clip;
+  }
+}
+
+@media (min-width: 768px) {
+  .page .card {
+    --card-padding: var(--spacing-xl);
+  }
+}
+
+.body {
+  --color-surface: var(--color-surface-raised);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+}
