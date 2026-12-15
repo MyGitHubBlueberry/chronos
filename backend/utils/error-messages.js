@@ -11,6 +11,7 @@ const ERROR_MESSAGES = Object.freeze({
     RESET_TOKEN_MISSING: 'Reset token is missing.',
     INSUFFICIENT_PRIVILEGES: 'Insufficient privileges.',
     INVALID_CREDENTIALS: 'Invalid login credentials.',
+    WRONG_PASSWORD: 'Incorrect password.',
     USER_NOT_FOUND: 'User not found.',
     EMAIL_IN_USE: 'Email is already in use.',
     LOGIN_IN_USE: 'Login is already in use.',
@@ -30,4 +31,8 @@ const ERROR_MESSAGES = Object.freeze({
     NOT_INVITE_RECIPIENT: 'This invite was not sent to you.',
 });
 
-export { ERROR_MESSAGES };
+const ERROR_CODES = Object.freeze({
+    WRONG_PASSWORD: 'WRONG_PASSWORD',
+});
+
+export { ERROR_MESSAGES, ERROR_CODES };

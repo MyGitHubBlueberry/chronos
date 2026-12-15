@@ -59,7 +59,10 @@
     "joinedUntitled": "You joined the calendar.",
     "attending": "You’re attending “{{event}}” in “{{calendar}}”.",
     "attendingEvent": "You’re attending “{{event}}”.",
-    "attendingUntitled": "You’re attending the event."
+    "attendingUntitled": "You’re attending the event.",
+    "declined": "You declined the invite to “{{title}}”.",
+    "declinedEvent": "You declined the invite to “{{event}}”.",
+    "declinedUntitled": "You declined the invite."
   },
   "newCalendarDialog": {
     "title": "New calendar",

@@ -10,3 +10,5 @@ const acceptDirectInvite = (token) => apiRequest(INVITES_API_PATHS.accept, { met
 
 export const joinInvite = ({ token, type }) =>
   type === INVITE_TYPES.joinLink ? joinWithLink(token) : acceptDirectInvite(token)
+
+export const declineInvite = (token) => apiRequest(INVITES_API_PATHS.decline, { method: 'POST', body: { token } })

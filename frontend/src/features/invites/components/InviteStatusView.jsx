@@ -8,13 +8,22 @@ import AuthStatusLayout from '../../auth/layouts/AuthStatusLayout.jsx'
 import { useRetryFailureCount } from '../hooks/useRetryFailureCount.js'
 import { toInviteStatusCopyKeys } from '../toInviteStatusCopyKeys.js'
 import InviteMessage from './InviteMessage.jsx'
+import InviteSwitchAccountButton from './InviteSwitchAccountButton.jsx'
 import hiddenStyles from './visuallyHidden.module.css'
 
-const InviteStatusView = ({ kind, values, isEvent = false, calendarId, onRetry, isRetrying = false }) => {
+const InviteStatusView = ({
+  kind,
+  values,
+  isEvent = false,
+  calendarId,
+  switchAccountToken,
+  onRetry,
+  isRetrying = false,
+}) => {
   const { t } = useTranslation('invites')
   const retryFailures = useRetryFailureCount(isRetrying)
   const copyKeys = toInviteStatusCopyKeys(kind, isEvent)
-  const hasPrimary = Boolean(calendarId || onRetry)
+  const hasPrimary = Boolean(calendarId || switchAccountToken || onRetry)
 
   return (
     <AuthStatusLayout
@@ -32,6 +41,7 @@ const InviteStatusView = ({ kind, values, isEvent = false, calendarId, onRetry, 
             {t('actions.openCalendar')}
           </Button>
         ) : null}
+        {switchAccountToken ? <InviteSwitchAccountButton token={switchAccountToken} /> : null}
         {onRetry ? (
           <Button
             aria-disabled={isRetrying || undefined}

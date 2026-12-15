@@ -3,7 +3,9 @@ import { FORM_ERROR_KEYS } from '../../shared/forms/index.js'
 
 export const LOGIN_MIN_LENGTH = 3
 export const LOGIN_MAX_LENGTH = 32
+export const LOGIN_FORBIDDEN_CHAR = '@'
 export const PASSWORD_MIN_LENGTH = 8
+export const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/
 
 export const LOGIN_FIELDS = Object.freeze({
   login: 'login',
@@ -32,6 +34,7 @@ export const AUTH_ERROR_KEYS = Object.freeze({
   loginRequired: 'loginRequired',
   loginTooShort: 'loginTooShort',
   loginTooLong: 'loginTooLong',
+  loginInvalidChar: 'loginInvalidChar',
   passwordRequired: 'passwordRequired',
   passwordTooShort: 'passwordTooShort',
   invalidCredentials: 'invalidCredentials',

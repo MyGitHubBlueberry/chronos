@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { NOTIFICATION_GROUP_ORDER } from '../notifications.constants.js'
+import scrollChipIntoView from './scrollChipIntoView.js'
 import styles from './NotificationGroupFilter.module.css'
 
 const NotificationGroupFilter = ({ group, onGroupChange }) => {
@@ -22,6 +23,7 @@ const NotificationGroupFilter = ({ group, onGroupChange }) => {
                 value={groupKey}
                 checked={group === groupKey}
                 onChange={() => onGroupChange(groupKey)}
+                onFocus={scrollChipIntoView}
                 className={styles.input}
               />
               <span className={styles.chip}>

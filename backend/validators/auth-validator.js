@@ -1,12 +1,46 @@
 import { z } from "zod";
 
+const TIMEZONE_FORMAT = /^[A-Za-z][A-Za-z0-9_+\-/]*$/;
+const COUNTRY_CODE_FORMAT = /^[A-Z]{2}$/;
+
+function isValidTimeZone(value) {
+    if (!TIMEZONE_FORMAT.test(value)) return false;
+    try {
+        new Intl.DateTimeFormat('en', { timeZone: value });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+const loginField = z.string().trim()
+    .min(3, "Login must be at least 3 characters long.")
+    .max(32, "Login must be at most 32 characters long.")
+    .refine(value => !value.includes('@'), { message: "Login must not contain '@'." });
+
+const timezoneField = z.string().trim()
+    .min(1, "Timezone must not be empty.")
+    .refine(isValidTimeZone, { message: "Timezone must be a valid IANA time zone." });
+
+const countryCodeField = z.string().trim()
+    .min(1, "Country code must not be empty.")
+    .regex(COUNTRY_CODE_FORMAT, { message: "Country code must be an uppercase ISO 3166-1 alpha-2 code." });
+
+const blankToUndefined = value => (typeof value === 'string' && value.trim() === '' ? undefined : value);
+
 const registerSchema = z.object({
     display_name: z.string().nonempty(),
-    login: z.string().min(3).max(32),
+    login: loginField,
     email: z.string().email(),
     password: z.string().min(8),
-    timezone: z.string(),
-    country_code: z.string(),
+    timezone: z.preprocess(blankToUndefined, timezoneField.optional()),
+    country_code: z.preprocess(
+        value => {
+            const normalized = blankToUndefined(value);
+            return typeof normalized === 'string' ? normalized.trim().toUpperCase() : normalized;
+        },
+        countryCodeField.optional(),
+    ),
 });
 
 const loginSchema = z.object({
@@ -27,10 +61,10 @@ const passwordResetSchema = z.object({
 });
 
 const updateProfileSchema = z.object({
-    display_name: z.string().nonempty().optional(),
-    login: z.string().min(3).max(32).optional(),
-    timezone: z.string().optional(),
-    country_code: z.string().optional(),
+    display_name: z.string().trim().min(1, "Display name must not be empty.").optional(),
+    login: loginField.optional(),
+    timezone: timezoneField.optional(),
+    country_code: countryCodeField.optional(),
 }).refine(data => Object.keys(data).length > 0, {
     message: "At least one field must be provided.",
 });

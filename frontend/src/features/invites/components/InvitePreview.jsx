@@ -4,15 +4,19 @@ import { CalendarIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui
 import statusStyles from '../../auth/authStatus.module.css'
 import AuthStatusLayout from '../../auth/layouts/AuthStatusLayout.jsx'
 import { formatInviteExpiry } from '../formatInviteExpiry.js'
+import { INVITE_ERROR_COPY_SECTIONS, INVITE_INTENTS, INVITE_PREVIEW_STATUSES, INVITE_TYPES } from '../invites.constants.js'
 import { toInvitePreviewCopyKeys } from '../toInvitePreviewCopyKeys.js'
 import InviteGuestActions from './InviteGuestActions.jsx'
 import InviteJoinActions from './InviteJoinActions.jsx'
 import InviteMessage from './InviteMessage.jsx'
 
-const InvitePreview = ({ preview, isGuest, isJoining, errorKind, onJoin, onDismiss }) => {
+const InvitePreview = ({ preview, isGuest, pendingIntent, failure, onJoin, onDecline, onDismiss }) => {
   const { t } = useTranslation('invites')
   const expiry = formatInviteExpiry(preview.expiresAt)
   const copyKeys = toInvitePreviewCopyKeys(preview)
+  const isDeclinable =
+    preview.type === INVITE_TYPES.direct &&
+    (preview.status === INVITE_PREVIEW_STATUSES.pending || pendingIntent === INVITE_INTENTS.decline)
   const values = { calendar: preview.calendarTitle, event: preview.eventTitle, inviter: preview.inviterName }
 
   return (
@@ -20,17 +24,21 @@ const InvitePreview = ({ preview, isGuest, isJoining, errorKind, onJoin, onDismi
       <InviteMessage
         title={t(copyKeys.title, values)}
         body={t(copyKeys.body, values)}
-        meta={expiry ? <time dateTime={expiry.iso}>{t('preview.expires', { date: expiry.label })}</time> : null}
+        isQuietBody={preview.type === INVITE_TYPES.joinLink}
+        meta={expiry ? <time dateTime={expiry.iso}>{t(copyKeys.expiry, { date: expiry.label })}</time> : null}
       />
-      <FormError className={statusStyles.formError}>{errorKind ? t(`errors.${errorKind}`) : null}</FormError>
+      <FormError className={statusStyles.formError}>
+        {failure ? t(`${INVITE_ERROR_COPY_SECTIONS[failure.intent]}.${failure.kind}`) : null}
+      </FormError>
       {isGuest ? (
         <InviteGuestActions loginLabelKey={copyKeys.guestLogin} />
       ) : (
         <InviteJoinActions
           joinLabelKey={copyKeys.join}
           joiningLabelKey={copyKeys.joining}
-          isJoining={isJoining}
+          pendingIntent={pendingIntent}
           onJoin={() => onJoin(preview)}
+          onDecline={isDeclinable ? () => onDecline(preview) : undefined}
           onDismiss={onDismiss}
         />
       )}

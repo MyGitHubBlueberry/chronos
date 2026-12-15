@@ -53,8 +53,9 @@ const refreshSession = async () => {
   return refreshWithToken(token, true)
 }
 
-const refreshExclusively = () =>
-  navigator.locks ? navigator.locks.request(REFRESH_LOCK_NAME, refreshSession) : refreshSession()
+const withRefreshLock = (task) => (navigator.locks ? navigator.locks.request(REFRESH_LOCK_NAME, task) : task())
+
+const refreshExclusively = () => withRefreshLock(refreshSession)
 
 const refreshOnce = () => {
   refreshState.pending ??= refreshExclusively().finally(() => {
@@ -63,9 +64,12 @@ const refreshOnce = () => {
   return refreshState.pending
 }
 
+const refreshForRequest = (options) =>
+  options.context.refreshLockHeld && navigator.locks ? refreshSession() : refreshOnce()
+
 const retryUnauthorized = async ({ request, response, options, retryCount }) => {
   const canRefresh = response.status === StatusCodes.UNAUTHORIZED && retryCount === 0 && isAuthed(options)
-  if (!canRefresh || !(await refreshOnce())) return
+  if (!canRefresh || !(await refreshForRequest(options))) return
 
   const headers = new Headers(request.headers)
   headers.set('Authorization', `Bearer ${getJwt()}`)
@@ -75,7 +79,12 @@ const retryUnauthorized = async ({ request, response, options, retryCount }) => 
 
 const toApiError = ({ error }) => {
   if (isHTTPError(error)) {
-    return new ApiError(error.response.status, error.data?.error ?? error.response.statusText, error.data?.details)
+    return new ApiError(
+      error.response.status,
+      error.data?.error ?? error.response.statusText,
+      error.data?.details,
+      error.data?.code,
+    )
   }
 
   return error
@@ -101,10 +110,19 @@ const api = ky.create({
   },
 })
 
-export const apiRequest = async (path, { method = 'GET', body, auth = true } = {}) => {
-  const response = await api(path, { method, json: body, context: { auth } })
+export const apiRequest = async (path, { method = 'GET', body, auth = true, refreshLockHeld = false } = {}) => {
+  const response = await api(path, { method, json: body, context: { auth, refreshLockHeld } })
 
   if (response.status === StatusCodes.NO_CONTENT) return null
 
   return response.json().catch(() => null)
 }
+
+export const requestSessionRotation = (path, options) =>
+  withRefreshLock(async () => {
+    const session = await apiRequest(path, { ...options, refreshLockHeld: true })
+
+    setSession(session)
+
+    return session
+  })

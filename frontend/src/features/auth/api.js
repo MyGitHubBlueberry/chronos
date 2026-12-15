@@ -1,4 +1,4 @@
-import { apiRequest, setSession } from '../../shared/api/index.js'
+import { apiRequest, requestSessionRotation, setSession } from '../../shared/api/index.js'
 import { AUTH_API_PATHS } from './authApi.constants.js'
 
 export const login = async (credentials) => {
@@ -61,11 +61,14 @@ export const verifyPassword = (password) =>
     body: { password },
   })
 
-export const changePassword = (current_password, new_password) =>
-  apiRequest(AUTH_API_PATHS.changePassword, {
+export const changePassword = async ({ current_password, new_password }) => {
+  const { user } = await requestSessionRotation(AUTH_API_PATHS.changePassword, {
     method: 'POST',
     body: { current_password, new_password },
   })
+
+  return user
+}
 
 export const deleteAccount = (password) =>
   apiRequest(AUTH_API_PATHS.deleteAccount, {

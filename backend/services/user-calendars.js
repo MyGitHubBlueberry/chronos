@@ -1,5 +1,6 @@
 import { DbCalendar } from '../models/calendar.js';
 import DbEvent, { Arrangement } from '../models/event.js';
+import DbEventModification from '../models/eventModification.js';
 import { getHolidays } from './holiday.js';
 
 async function ensureCalendar(owner, data) {
@@ -29,9 +30,19 @@ export async function ensureUserCalendars(user) {
     });
 }
 
-export async function loadUserHolidays(user, calendar) {
+function holidayKey(holiday) {
+    return `${new Date(holiday.date).toISOString()}:${holiday.name}`;
+}
+
+async function fetchUserHolidays(user) {
+    if (!user.country_code) return [];
+
     const holidays = await getHolidays({ country_code: user.country_code, year: new Date().getUTCFullYear() });
     if (!Array.isArray(holidays)) throw new Error('Holiday dates are unavailable.');
+    return holidays;
+}
+
+async function upsertHolidays(user, calendar, holidays) {
     if (!holidays.length) return;
 
     await DbEvent.init();
@@ -41,7 +52,7 @@ export async function loadUserHolidays(user, calendar) {
             updateOne: {
                 filter: { calendar: calendar._id, start_at, title: holiday.name },
                 update: {
-                    $set: { holiday_key: `${start_at.toISOString()}:${holiday.name}` },
+                    $set: { holiday_key: holidayKey(holiday) },
                     $setOnInsert: {
                         author: user._id,
                         is_all_day: true,
@@ -53,4 +64,24 @@ export async function loadUserHolidays(user, calendar) {
             },
         };
     }), { ordered: false });
+}
+
+export async function loadUserHolidays(user, calendar) {
+    await upsertHolidays(user, calendar, await fetchUserHolidays(user));
+}
+
+export async function reloadUserHolidays(user) {
+    const calendar = await ensureUserCalendars(user);
+    const holidays = await fetchUserHolidays(user);
+
+    await upsertHolidays(user, calendar, holidays);
+
+    const staleEvents = await DbEvent.find({
+        calendar: calendar._id,
+        holiday_key: { $type: 'string', $nin: holidays.map(holidayKey) },
+    }, '_id');
+    const staleIds = staleEvents.map(event => event._id);
+
+    await DbEventModification.deleteMany({ event: { $in: staleIds } });
+    await DbEvent.deleteMany({ _id: { $in: staleIds } });
 }

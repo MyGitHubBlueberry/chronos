@@ -1,17 +1,44 @@
 import DbUser from '../models/user.js'
 import DbRefreshToken from '../models/refreshToken.js';
-import { ERROR_MESSAGES } from '../utils/error-messages.js';
+import { ERROR_MESSAGES, ERROR_CODES } from '../utils/error-messages.js';
 import { hash, matchHash, hashToken, generateRandomToken } from '../utils/hasher.js';
 import { generateToken } from '../utils/jwt.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError, NotFoundError } from '../utils/error.js';
-import { ensureUserCalendars, loadUserHolidays } from '../services/user-calendars.js';
+import { ensureUserCalendars, loadUserHolidays, reloadUserHolidays } from '../services/user-calendars.js';
 import logger from '../utils/logger.js';
 import { notifyPendingInvites } from '../services/notification.js';
 
 const REFRESH_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const EMAIL_TOKEN_LIFETIME_MS = 10 * 60 * 60 * 1000;
 const PASSWORD_REFRESH_TOKEN_LIFETIME_MS = 5 * 60 * 60 * 1000;
+
+async function issueRefreshToken(userId) {
+    const refresh = generateRandomToken();
+
+    await DbRefreshToken.findOneAndUpdate(
+        { user: userId },
+        {
+            token_hash: hashToken(refresh),
+            expires_at: new Date(Date.now() + REFRESH_TOKEN_LIFETIME_MS),
+            revoked: false,
+        },
+        { upsert: true }
+    );
+
+    return refresh;
+}
+
+async function findUserWithPassword(userId, password) {
+    const user = await DbUser.findById(userId);
+    if (!user) {
+        throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
+    }
+    if (!(await matchHash(password, user.password_hash))) {
+        throw new BadRequestError(ERROR_MESSAGES.WRONG_PASSWORD, ERROR_CODES.WRONG_PASSWORD);
+    }
+    return user;
+}
 
 export default class AuthController {
     static async register(req, res) {
@@ -65,17 +92,7 @@ export default class AuthController {
 
         await notifyPendingInvites(user);
 
-        const refresh = generateRandomToken();
-
-        await DbRefreshToken.findOneAndUpdate(
-            { user: user._id },
-            {
-                token_hash: hashToken(refresh),
-                expires_at: new Date(Date.now() + REFRESH_TOKEN_LIFETIME_MS),
-                revoked: false,
-            },
-            { upsert: true }
-        );
+        const refresh = await issueRefreshToken(user._id);
 
         res.json({
             refresh,
@@ -85,15 +102,7 @@ export default class AuthController {
     }
 
     static async logout(req, res) {
-        await DbRefreshToken.findOneAndUpdate(
-            {
-                user: req.user.id
-            },
-            {
-                $set: {
-                    revoked: true,
-                }
-            });
+        await DbRefreshToken.updateMany({ user: req.user.id }, { $set: { revoked: true } });
 
         res.status(204).end();
     }
@@ -224,6 +233,7 @@ export default class AuthController {
         user.password_reset_token_expires = null;
 
         await user.save();
+        await DbRefreshToken.deleteMany({ user: user._id });
 
         res.json({ message: "Password updated successfully." })
     }
@@ -231,11 +241,9 @@ export default class AuthController {
     static async updateProfile(req, res) {
         const { login, display_name, timezone, country_code } = req.body;
 
-        if (login) {
-            const existing = await DbUser.findOne({ login, _id: { $ne: req.user.id } });
-            if (existing) {
-                throw new ConflictError(ERROR_MESSAGES.LOGIN_IN_USE);
-            }
+        const previous = await DbUser.findById(req.user.id);
+        if (!previous) {
+            throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
         }
 
         const update = { updated_at: new Date() };
@@ -244,21 +252,27 @@ export default class AuthController {
         if (timezone !== undefined) update.timezone = timezone;
         if (country_code !== undefined) update.country_code = country_code;
 
-        const user = await DbUser.findByIdAndUpdate(req.user.id, { $set: update }, { new: true });
+        let user;
+        try {
+            user = await DbUser.findByIdAndUpdate(req.user.id, { $set: update }, { new: true });
+        } catch (err) {
+            if (err.code === 11000) throw new ConflictError(ERROR_MESSAGES.LOGIN_IN_USE);
+            throw err;
+        }
         if (!user) {
             throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
+        }
+
+        if (country_code !== undefined && country_code !== previous.country_code) {
+            await reloadUserHolidays(user)
+                .catch(err => logger.error({ err, userId: user.id }, 'Failed to reload user holidays'));
         }
 
         res.json(user.getPublicFields());
     }
 
     static async verifyPassword(req, res) {
-        const { password } = req.body;
-
-        const user = await DbUser.findById(req.user.id);
-        if (!user || !(await matchHash(password, user.password_hash))) {
-            throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
-        }
+        await findUserWithPassword(req.user.id, req.body.password);
 
         res.status(204).end();
     }
@@ -266,24 +280,23 @@ export default class AuthController {
     static async changePassword(req, res) {
         const { current_password, new_password } = req.body;
 
-        const user = await DbUser.findById(req.user.id);
-        if (!user || !(await matchHash(current_password, user.password_hash))) {
-            throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
-        }
+        const user = await findUserWithPassword(req.user.id, current_password);
 
         user.password_hash = await hash(new_password);
         await user.save();
 
-        res.json({ message: "Password updated successfully." });
+        const refresh = await issueRefreshToken(user._id);
+
+        res.json({
+            message: "Password updated successfully.",
+            refresh,
+            jwt: generateToken({ id: user.id }),
+            user: user.getPublicFields(),
+        });
     }
 
     static async deleteAccount(req, res) {
-        const { password } = req.body;
-
-        const user = await DbUser.findById(req.user.id);
-        if (!user || !(await matchHash(password, user.password_hash))) {
-            throw new UnauthorizedError(ERROR_MESSAGES.INVALID_CREDENTIALS);
-        }
+        const user = await findUserWithPassword(req.user.id, req.body.password);
 
         await DbRefreshToken.deleteMany({ user: user._id });
         await DbUser.findOneAndDelete({ _id: user._id });

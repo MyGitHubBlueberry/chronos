@@ -1,15 +1,16 @@
 class AppError extends Error {
   isOperational = true;
 
-  constructor(message, status) {
+  constructor(message, status, code) {
     super(message);
     this.status = status;
+    if (code) this.code = code;
   }
 }
 
 class BadRequestError extends AppError {
-  constructor(message = 'Bad Request') {
-    super(message, 400);
+  constructor(message = 'Bad Request', code) {
+    super(message, 400, code);
   }
 }
 

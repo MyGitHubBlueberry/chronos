@@ -115,3 +115,11 @@
   --button-bg: var(--color-surface);
   --button-fg: var(--color-error-text);
 }
+
+@media (forced-colors: active) {
+  .button:disabled,
+  .button[aria-disabled='true'] {
+    border-color: GrayText;
+    color: GrayText;
+  }
+}

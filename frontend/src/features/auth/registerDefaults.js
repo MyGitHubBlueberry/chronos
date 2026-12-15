@@ -1,19 +1,15 @@
-const FALLBACK_COUNTRY_CODE = 'US'
+import { deriveCountryCode } from './deriveCountryCode.js'
+import { deriveTimezone } from './deriveTimezone.js'
 
-const deriveTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+export const withRegistrationDefaults = ({ login, ...rest }) => {
+  const timezone = deriveTimezone()
+  const countryCode = deriveCountryCode()
 
-const deriveCountryCode = () => {
-  try {
-    return new Intl.Locale(navigator.language).maximize().region || FALLBACK_COUNTRY_CODE
-  } catch {
-    return FALLBACK_COUNTRY_CODE
+  return {
+    ...rest,
+    login,
+    display_name: login,
+    ...(timezone && { timezone }),
+    ...(countryCode && { country_code: countryCode }),
   }
 }
-
-export const withRegistrationDefaults = ({ login, ...rest }) => ({
-  ...rest,
-  login,
-  display_name: login,
-  timezone: deriveTimezone(),
-  country_code: deriveCountryCode(),
-})

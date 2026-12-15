@@ -1,0 +1,24 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.heading {
+  margin-inline: calc(-1 * var(--settings-heading-bleed));
+  padding-block-end: var(--spacing-sm);
+  padding-inline: var(--settings-heading-bleed);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.footer {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-body);
+}
+
+@media (forced-colors: active) {
+  .heading {
+    border-block-end-color: CanvasText;
+  }
+}

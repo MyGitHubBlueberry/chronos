@@ -3,6 +3,7 @@ import {
   AUTH_ERROR_KEYS,
   EMAIL_FIELD,
   LOGIN_FIELDS,
+  LOGIN_FORBIDDEN_CHAR,
   LOGIN_MAX_LENGTH,
   LOGIN_MIN_LENGTH,
   PASSWORD_MIN_LENGTH,
@@ -38,7 +39,8 @@ export const registerSchema = z
       .trim()
       .min(1, AUTH_ERROR_KEYS.loginRequired)
       .min(LOGIN_MIN_LENGTH, AUTH_ERROR_KEYS.loginTooShort)
-      .max(LOGIN_MAX_LENGTH, AUTH_ERROR_KEYS.loginTooLong),
+      .max(LOGIN_MAX_LENGTH, AUTH_ERROR_KEYS.loginTooLong)
+      .refine((value) => !value.includes(LOGIN_FORBIDDEN_CHAR), AUTH_ERROR_KEYS.loginInvalidChar),
     [REGISTER_FIELDS.email]: z
       .string({ error: AUTH_ERROR_KEYS.emailRequired })
       .trim()

@@ -35,7 +35,7 @@ const ResetPasswordForm = ({ token }) => {
           autoComplete="new-password"
           required
           minLength={PASSWORD_MIN_LENGTH}
-          error={fieldErrors.new_password && t(`errors.${fieldErrors.new_password}`, { defaultValue: t('errors.unknown') })}
+          error={fieldErrors.new_password && t(`errors.${fieldErrors.new_password}`, { min: PASSWORD_MIN_LENGTH, defaultValue: t('errors.unknown') })}
         />
         <Input
           label={t('status.resetPassword.confirmPasswordLabel')}

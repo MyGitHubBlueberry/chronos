@@ -10,4 +10,5 @@ export const toInvitePreviewViewModel = (invite) => ({
   eventTitle: invite?.event?.title || null,
   inviterName: invite?.created_by?.display_name || null,
   expiresAt: invite?.expires_at ?? null,
+  status: invite?.status ?? null,
 })
