@@ -1,16 +1,10 @@
 import { isolate } from '../../shared/i18n/isolate.js'
-import { NOTIFICATION_REF_TYPES, NOTIFICATION_TYPES } from './notifications.constants.js'
+import { ACTOR_NAME_NOTIFICATION_TYPES, NOTIFICATION_REF_TYPES } from './notifications.constants.js'
 
 const hasText = (value) => typeof value === 'string' && value.trim() !== ''
 
-const ACTOR_NAME_TYPES = new Set([
-  NOTIFICATION_TYPES.inviteAccepted,
-  NOTIFICATION_TYPES.inviteDeclined,
-  NOTIFICATION_TYPES.memberJoined,
-])
-
 const canDescribeWithPayload = ({ type, refType, payload, actorName }) =>
-  (!ACTOR_NAME_TYPES.has(type) || hasText(actorName)) &&
+  (!ACTOR_NAME_NOTIFICATION_TYPES.has(type) || hasText(actorName)) &&
   hasText(payload.calendar_title) && (refType !== NOTIFICATION_REF_TYPES.event || hasText(payload.title))
 
 export const toNotificationText = (t, notification) => {

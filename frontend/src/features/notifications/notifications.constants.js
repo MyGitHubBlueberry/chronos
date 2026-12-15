@@ -140,3 +140,9 @@ export const DATE_OTHER_YEAR_FORMAT_OPTIONS = Object.freeze({ month: 'short', da
 export const DATE_TIME_FULL_FORMAT_OPTIONS = Object.freeze({ dateStyle: 'full', timeStyle: 'short' })
 
 export const LIVE_REGION_READY_DELAY_MS = 150
+
+export const ACTOR_NAME_NOTIFICATION_TYPES = new Set([
+  NOTIFICATION_TYPES.inviteAccepted,
+  NOTIFICATION_TYPES.inviteDeclined,
+  NOTIFICATION_TYPES.memberJoined,
+])
