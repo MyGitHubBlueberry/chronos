@@ -1,0 +1,20 @@
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.heading {
+  font-size: max(var(--font-size-subheadline), 1rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  padding: 0;
+  list-style: none;
+}

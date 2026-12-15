@@ -63,7 +63,8 @@
     "typePrefix": "{{type}}, ",
     "separator": "·",
     "listSeparator": ", ",
-    "cannotEdit": "You can't edit this task."
+    "cannotEdit": "You can't edit this task.",
+    "doneState": "Done, "
   },
   "notFound": {
     "title": "Calendar not found",
@@ -213,5 +214,27 @@
   },
   "eventInvite": {
     "sent": "Invitation sent to {{recipient}}."
+  },
+  "search": {
+    "label": "Search events",
+    "placeholder": "Search events",
+    "open": "Search events",
+    "clear": "Clear search",
+    "cancel": "Cancel",
+    "resultsLabel": "Event search results",
+    "hintTitle": "Search this calendar",
+    "hintText": "Find events by title or description from {{from}} to {{to}}.",
+    "loading": "Searching events…",
+    "noResultsTitle": "No matching events",
+    "noResultsText": "Nothing between {{from}} and {{to}} matches “{{query}}”.",
+    "count_one": "{{count}} result",
+    "count_other": "{{count}} results",
+    "capped": "Showing the first {{shown}} of {{total}} results. Add more words to narrow it down.",
+    "keyboardHint": "Use the arrow keys to move through results.",
+    "todayHeading": "Today, {{date}}",
+    "sections": {
+      "upcoming": "Today and upcoming",
+      "past": "Earlier"
+    }
   }
 }

@@ -10,6 +10,12 @@
   text-align: center;
 }
 
+.plain {
+  padding-block: var(--spacing-xl);
+  padding-inline: var(--spacing-md);
+  border: 0;
+}
+
 .title {
   font-size: max(var(--font-size-body), 1rem);
   font-weight: var(--font-weight-semibold);
@@ -23,4 +29,10 @@
 
 .action {
   margin-block-start: var(--spacing-md);
+}
+
+.plain .text {
+  max-inline-size: 36ch;
+  line-height: var(--line-height-body);
+  overflow-wrap: anywhere;
 }

@@ -1,0 +1,44 @@
+.panel {
+  flex: 1;
+  min-block-size: 0;
+  padding-block: var(--spacing-lg) calc(var(--spacing-xl) + env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--spacing-lg), env(safe-area-inset-left, 0px)) max(var(--spacing-lg), env(safe-area-inset-right, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 768px) {
+  .panel {
+    --color-surface: color-mix(in oklab, var(--color-surface-raised) 94%, var(--color-text-primary));
+
+    padding: var(--spacing-lg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .panel {
+    position: absolute;
+    z-index: 10;
+    inset-block-start: calc(100% + var(--spacing-sm));
+    inset-inline-end: 0;
+    inline-size: min(420px, calc(100vw - 2 * var(--spacing-xl)));
+    max-block-size: min(560px, var(--event-search-available, 70dvh));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-raised);
+    box-shadow: 0 12px 32px color-mix(in srgb, black 14%, transparent);
+  }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: event-search-pop 160ms ease-out;
+  }
+}
+
+@keyframes event-search-pop {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}

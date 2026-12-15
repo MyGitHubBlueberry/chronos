@@ -9,6 +9,7 @@ import CheckboxShowcase from './CheckboxShowcase.jsx'
 import ChipShowcase from './ChipShowcase.jsx'
 import AuthTabsShowcase from './AuthTabsShowcase.jsx'
 import SearchFieldShowcase from './SearchFieldShowcase.jsx'
+import EventSearchShowcase from './EventSearchShowcase.jsx'
 import CardShowcase from './CardShowcase.jsx'
 import AvatarShowcase from './AvatarShowcase.jsx'
 import FabShowcase from './FabShowcase.jsx'
@@ -52,6 +53,7 @@ const UiShowcase = () => (
     <ChipShowcase />
     <AuthTabsShowcase />
     <SearchFieldShowcase />
+    <EventSearchShowcase />
     <CardShowcase />
     <AvatarShowcase />
     <FabShowcase />

@@ -19,6 +19,7 @@ const EventCard = ({
   canEdit,
   isToggleLocked,
   plain = false,
+  showToggle = true,
   onOpen,
   onToggleDone,
   onPrepareToggle,
@@ -28,10 +29,11 @@ const EventCard = ({
   const hintId = useId()
   const metaId = useId()
   const isTask = event.type === EVENT_TYPES.task
+  const hasToggle = isTask && showToggle
   const isReminder = event.type === EVENT_TYPES.reminder
   const timeParts = formatEventTimeParts(event, t)
   const lastTimeIndex = timeParts.length - 1
-  const prepareToggle = isTask && canEdit ? () => onPrepareToggle(event) : undefined
+  const prepareToggle = hasToggle && canEdit ? () => onPrepareToggle(event) : undefined
   const typeLabel = t(EVENT_TYPE_LABEL_KEYS[event.type])
   const Container = plain ? 'div' : Card
   const containerProps = plain
@@ -40,7 +42,7 @@ const EventCard = ({
 
   return (
     <Container {...containerProps} onPointerDown={prepareToggle} onFocus={prepareToggle}>
-      {isTask && !plain && (
+      {hasToggle && !plain && (
         <Checkbox
           aria-labelledby={titleId}
           aria-describedby={canEdit ? undefined : hintId}
@@ -79,6 +81,9 @@ const EventCard = ({
           ) : (
             <span className={hidden.visuallyHidden}>{t('card.typePrefix', { type: typeLabel })}</span>
           )}
+          {isTask && !showToggle && event.isDone && (
+            <span className={hidden.visuallyHidden}>{t('card.doneState')}</span>
+          )}
           {timeParts.map((part, index) => (
             <span key={index} className={styles.metaItem}>
               {(plain || index > 0) && <EventMetaSeparator />}
@@ -101,7 +106,7 @@ const EventCard = ({
         {event.description && (
           <p className={clsx(styles.description, plain && styles.expanded)}>{event.description}</p>
         )}
-        {isTask && plain && (
+        {hasToggle && plain && (
           <Checkbox
             label={t('peek.done')}
             aria-describedby={canEdit ? undefined : hintId}
@@ -110,7 +115,7 @@ const EventCard = ({
             onChange={(changeEvent) => onToggleDone(event, changeEvent.target.checked)}
           />
         )}
-        {isTask && !canEdit && (
+        {hasToggle && !canEdit && (
           <span id={hintId} className={hidden.visuallyHidden}>
             {t('card.cannotEdit')}
           </span>

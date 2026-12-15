@@ -1,0 +1,10 @@
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-base);
+}

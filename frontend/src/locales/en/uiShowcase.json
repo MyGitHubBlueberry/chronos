@@ -280,5 +280,36 @@
         "Family"
       ]
     }
+  },
+  "eventSearch": {
+    "heading": "Event search",
+    "mockHint": "Mock data. Try “standup”, “cafe”, “gym” (capped), “Zoë”, “lodz”, “passport” or “xyz”.",
+    "calendarTitle": "Team calendar",
+    "stateLegend": "Data",
+    "states": {
+      "data": "Mock data",
+      "loading": "Loading",
+      "error": "Error"
+    },
+    "opened": "Opened: {{title}}",
+    "liveHeading": "Live calendar",
+    "liveHint": "Add ?calendarId=<id> to the URL while signed in to search a real calendar.",
+    "categories": {
+      "work": "Work",
+      "personal": "Personal"
+    },
+    "events": {
+      "standup": { "title": "Team standup", "description": "Daily sync with the product team." },
+      "review": { "title": "Quarterly review", "description": "Bring the roadmap slides." },
+      "cafe": { "title": "Coffee at Café Mélange", "description": "Catch up with Zoë." },
+      "dentist": { "title": "Dentist", "description": "Check-up and cleaning." },
+      "trip": { "title": "Lisbon trip", "description": "Flights and hotel are booked." },
+      "taxes": { "title": "File taxes", "description": "Send receipts to the accountant." },
+      "passport": { "title": "Renew passport", "description": "Done at the town hall." },
+      "conference": { "title": "Design conference", "description": "Five days in Łódź." },
+      "birthday": { "title": "Mia's birthday", "description": "Buy a gift." },
+      "hebrew": { "title": "ישיבת צוות", "description": "Weekly planning, café afterwards." },
+      "gym": { "title": "Gym session", "description": "Legs and core." }
+    }
   }
 }
