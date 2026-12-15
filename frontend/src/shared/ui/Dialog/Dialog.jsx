@@ -30,7 +30,7 @@ const Dialog = ({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
     >
-      <div className={styles.panel}>
+      <div className={clsx(styles.panel, actions && styles.withActions)}>
         <div className={styles.header}>
           <h2 id={titleId} className={styles.title}>
             {title}
@@ -45,8 +45,8 @@ const Dialog = ({
           </p>
         )}
         {children && <div className={styles.body}>{children}</div>}
-        {actions && <div className={styles.actions}>{actions}</div>}
       </div>
+      {actions && <div className={styles.actions}>{actions}</div>}
     </dialog>
   )
 }
