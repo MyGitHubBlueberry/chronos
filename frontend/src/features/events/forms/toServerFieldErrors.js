@@ -6,6 +6,7 @@ const API_FIELDS = Object.freeze({
   title: () => [EVENT_FORM_FIELDS.title, EVENT_FORM_ERROR_KEYS.titleInvalid],
   description: () => [EVENT_FORM_FIELDS.description, EVENT_FORM_ERROR_KEYS.descriptionTooLong],
   category: () => [EVENT_FORM_FIELDS.categoryId, EVENT_FORM_ERROR_KEYS.categoryMissing],
+  color: () => [EVENT_FORM_FIELDS.color, EVENT_FORM_ERROR_KEYS.colorInvalid],
   start_at: (values) => [
     values.isAllDay ? EVENT_FORM_FIELDS.startDate : EVENT_FORM_FIELDS.startTime,
     EVENT_FORM_ERROR_KEYS.startInvalid,

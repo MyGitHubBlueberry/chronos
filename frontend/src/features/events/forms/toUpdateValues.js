@@ -41,6 +41,7 @@ export const toUpdateValues = (data, initial, event) => {
     ...(data.title !== initial.title && { title: data.title }),
     ...(data.description !== initial.description && { description: data.description }),
     ...(data.categoryId !== initial.categoryId && { categoryId: data.categoryId }),
+    ...(data.color && data.color !== initial.color && { color: data.color }),
     ...(haveDatesChanged(data, initial, scope) && toDateValues(data, initial, event, scope)),
   }
 

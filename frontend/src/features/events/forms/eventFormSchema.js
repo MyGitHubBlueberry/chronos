@@ -4,6 +4,7 @@ import { MS_PER_DAY, TIME_KEY_PATTERN } from '../dates/dates.constants.js'
 import { parseDayKey } from '../dates/parseDayKey.js'
 import { EVENT_TYPE_VALUES, EVENT_TYPES } from '../events.constants.js'
 import {
+  EVENT_COLOR_PATTERN,
   EVENT_DESCRIPTION_MAX_LENGTH,
   EVENT_FORM_ERROR_KEYS,
   EVENT_FORM_FIELDS,
@@ -67,6 +68,7 @@ export const eventFormSchema = z
     [EVENT_FORM_FIELDS.endTime]: z.string(),
     [EVENT_FORM_FIELDS.repeat]: z.enum([...REPEAT_OPTIONS, REPEAT_CUSTOM]),
     [EVENT_FORM_FIELDS.categoryId]: z.string().nullable(),
+    [EVENT_FORM_FIELDS.color]: z.string().regex(EVENT_COLOR_PATTERN, EVENT_FORM_ERROR_KEYS.colorInvalid).nullable(),
     [EVENT_FORM_FIELDS.description]: z.string().max(EVENT_DESCRIPTION_MAX_LENGTH, EVENT_FORM_ERROR_KEYS.descriptionTooLong),
   })
   .superRefine(checkDates)

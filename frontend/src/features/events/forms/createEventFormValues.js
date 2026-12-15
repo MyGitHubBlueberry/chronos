@@ -24,6 +24,7 @@ export const createEventFormValues = ({ day, now, categoryId = null, time = null
     endTime: isClampedToDayEnd ? LAST_TIME_KEY_OF_DAY : toTimeKey(end),
     repeat: REPEAT_NONE,
     categoryId,
+    color: null,
     description: '',
   }
 }

@@ -57,6 +57,7 @@ export const toEventFormValues = (event, { recurrence = null, scope = null } = {
     endTime: toTimeKey(end),
     repeat: toRepeat(recurrence),
     categoryId: event.categoryId,
+    color: event.color?.toLowerCase() ?? null,
     description: event.description,
   }
 }

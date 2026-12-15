@@ -13,6 +13,7 @@ export const toCreateValues = (data) => {
     start,
     end: data.type === EVENT_TYPES.arrangement ? end : undefined,
     categoryId: data.categoryId ?? undefined,
+    color: data.color ?? undefined,
     recurrence: toRecurrence(data.repeat, start, data.isAllDay),
   }
 }

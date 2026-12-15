@@ -16,6 +16,7 @@ export const EVENT_FORM_FIELDS = Object.freeze({
   endTime: 'endTime',
   repeat: 'repeat',
   categoryId: 'categoryId',
+  color: 'color',
   description: 'description',
 })
 
@@ -26,6 +27,7 @@ export const EVENT_FORM_FIELD_ORDER = Object.freeze([
   EVENT_FORM_FIELDS.endDate,
   EVENT_FORM_FIELDS.endTime,
   EVENT_FORM_FIELDS.categoryId,
+  EVENT_FORM_FIELDS.color,
   EVENT_FORM_FIELDS.description,
 ])
 
@@ -41,11 +43,16 @@ export const EVENT_TEXT_FIELDS = Object.freeze([
   EVENT_FORM_FIELDS.title,
   EVENT_FORM_FIELDS.description,
   EVENT_FORM_FIELDS.categoryId,
+  EVENT_FORM_FIELDS.color,
 ])
 
 export const EVENT_TITLE_MAX_LENGTH = 200
 
 export const EVENT_DESCRIPTION_MAX_LENGTH = 10_000
+
+export const EVENT_COLOR_PATTERN = /^#[a-f\d]{6}$/i
+
+export const EVENT_COLOR_FIELD_FALLBACK = 'var(--color-text-secondary)'
 
 export const EVENT_DEFAULT_DURATION_MINUTES = 60
 
@@ -103,6 +110,7 @@ export const EVENT_FORM_ERROR_KEYS = Object.freeze({
   endBeforeStart: 'form.errors.endBeforeStart',
   descriptionTooLong: 'form.errors.descriptionTooLong',
   categoryMissing: 'form.errors.categoryMissing',
+  colorInvalid: 'form.errors.colorInvalid',
   timeSkipped: 'form.errors.timeSkipped',
   tooLong: 'form.errors.tooLong',
   seriesDayChanged: 'form.errors.seriesDayChanged',

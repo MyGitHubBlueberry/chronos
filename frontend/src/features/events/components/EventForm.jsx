@@ -17,6 +17,7 @@ import {
 } from '../forms/eventForm.constants.js'
 import { toRepeatHints } from '../forms/toRepeatHints.js'
 import EventCategoryField from './EventCategoryField.jsx'
+import EventColorField from './EventColorField.jsx'
 import EventDateFields from './EventDateFields.jsx'
 import EventRepeatField from './EventRepeatField.jsx'
 import EventRepeatSummary from './EventRepeatSummary.jsx'
@@ -87,6 +88,13 @@ const EventForm = ({ form, formRef, titleRef, formErrorRef, categories }) => {
           onChange={(categoryId) => setField(EVENT_FORM_FIELDS.categoryId, categoryId)}
         />
       )}
+      <EventColorField
+        value={values.color}
+        automaticColor={form.automaticColor}
+        canUseAutomatic={form.canUseAutomaticColor}
+        error={fieldError(EVENT_FORM_FIELDS.color)}
+        onChange={(color) => setField(EVENT_FORM_FIELDS.color, color)}
+      />
       <Textarea
         label={t('form.descriptionLabel')}
         name={EVENT_FORM_FIELDS.description}

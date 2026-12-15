@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query'
 import { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { toFieldErrors } from '../../../shared/forms/toFieldErrors.js'
@@ -7,6 +8,7 @@ import { dateFormatters } from '../format/dateFormatters.js'
 import { applyAllDayToggle } from '../forms/applyAllDayToggle.js'
 import {
   EVENT_DATE_FIELDS,
+  EVENT_COLOR_FIELD_FALLBACK,
   EVENT_DIALOG_KINDS,
   EVENT_FORM_FIELD_ORDER,
   EVENT_FORM_FIELDS,
@@ -30,6 +32,8 @@ import { toStartSnapshot } from '../forms/toStartSnapshot.js'
 import { toUpdateValues } from '../forms/toUpdateValues.js'
 import { useCreateEvent } from '../mutations/useCreateEvent.js'
 import { useUpdateEvent } from '../mutations/useUpdateEvent.js'
+import { calendarDetailQueryOptions } from '../queries/calendarDetailQueryOptions.js'
+import { resolveEventColor } from '../viewModels/resolveEventColor.js'
 
 export const useEventForm = ({
   kind,
@@ -53,6 +57,7 @@ export const useEventForm = ({
   const allDayStashRef = useRef(null)
   const createEvent = useCreateEvent()
   const updateEvent = useUpdateEvent()
+  const { data: calendar } = useQuery(calendarDetailQueryOptions(calendarId))
   const [values, setValues] = useState(initialValues)
   const [fieldErrors, setFieldErrors] = useState({})
   const [formErrorKey, setFormErrorKey] = useState(null)
@@ -66,6 +71,10 @@ export const useEventForm = ({
   const comparedFields = [...EVENT_TEXT_FIELDS, ...EVENT_DATE_FIELDS]
   const isDirty = !isEdit || comparedFields.some((field) => values[field] !== initialValues[field])
   const occurrenceDate = event ? dateFormatters.dayFull.format(event.start) : ''
+  const automaticColor =
+    resolveEventColor({ categoryId: values.categoryId }, { categories, calendarColor: calendar?.displayColor }) ??
+    EVENT_COLOR_FIELD_FALLBACK
+  const canUseAutomaticColor = !isEdit || !initialValues.color
 
   const isFieldShown = (field) => {
     if (field === EVENT_FORM_FIELDS.endDate) return values.type === EVENT_TYPES.arrangement
@@ -213,6 +222,8 @@ export const useEventForm = ({
     isDirty,
     showAllDay,
     occurrenceDate,
+    automaticColor,
+    canUseAutomaticColor,
     formErrorKey,
     heading: t(titleKey),
     submitLabel,
