@@ -9,8 +9,6 @@ export const useDeleteEvent = () => {
   return useMutation({
     mutationKey: eventMutationKeys.remove,
     mutationFn: ({ calendarId, eventId, scope, occurrenceStart }) => deleteEvent(calendarId, eventId, { scope, occurrenceStart }),
-    onSuccess: (_data, { calendarId }) => {
-      invalidateCalendarEvents(queryClient, calendarId)
-    },
+    onSuccess: (_data, { calendarId }) => invalidateCalendarEvents(queryClient, calendarId),
   })
 }

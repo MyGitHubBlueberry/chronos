@@ -11,8 +11,6 @@ export const useCreateEvent = () => {
   return useMutation({
     mutationKey: eventMutationKeys.create,
     mutationFn: ({ calendarId, values }) => createEvent(calendarId, toEventPayload(values, PAYLOAD_MODES.create)),
-    onSuccess: (_data, { calendarId }) => {
-      invalidateCalendarEvents(queryClient, calendarId)
-    },
+    onSuccess: (_data, { calendarId }) => invalidateCalendarEvents(queryClient, calendarId),
   })
 }

@@ -15,8 +15,6 @@ export const useUpdateEvent = () => {
 
       return updateEvent(calendarId, eventId, toEventPayload(values, mode, event), { scope, occurrenceStart })
     },
-    onSuccess: (_data, { calendarId }) => {
-      invalidateCalendarEvents(queryClient, calendarId)
-    },
+    onSuccess: (_data, { calendarId }) => invalidateCalendarEvents(queryClient, calendarId),
   })
 }

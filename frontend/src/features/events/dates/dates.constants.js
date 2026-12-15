@@ -33,3 +33,9 @@ export const YEAR_KEY_PAD_LENGTH = 4
 export const MIN_DAY_KEY_YEAR = 1970
 
 export const MAX_DAY_KEY_YEAR = 2100
+
+export const MS_PER_MINUTE = 60_000
+
+export const TIME_KEY_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/
+
+export const LAST_HOUR_OF_DAY = HOURS_PER_DAY - 1
