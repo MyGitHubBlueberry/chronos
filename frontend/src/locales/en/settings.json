@@ -1,5 +1,23 @@
 {
   "title": "Settings",
-  "comingSoon": "Settings are coming soon.",
-  "logout": "Log out"
+  "display": {
+    "title": "Display",
+    "appearance": {
+      "legend": "Appearance",
+      "options": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "footer": "System matches the appearance set on your device."
+    }
+  },
+  "account": {
+    "title": "Account",
+    "login": "Login",
+    "email": "Email",
+    "footer": "Editing your profile is coming soon."
+  },
+  "logout": "Log out",
+  "logoutPending": "Logging out…"
 }
