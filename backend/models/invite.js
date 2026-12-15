@@ -21,8 +21,12 @@ inviteSchema.methods.getPublicFields = function() {
     ...publicFields
   } = this.toObject();
 
-  if (publicFields.status === 'pending' && publicFields.expires_at && publicFields.expires_at <= new Date()) {
-    publicFields.status = 'expired';
+  if (this.type === InviteTypes.JoinLink) {
+    publicFields.status = publicFields.expires_at && publicFields.expires_at <= new Date()
+      ? InviteStatuses.Expired
+      : InviteStatuses.Pending;
+  } else if (publicFields.status === InviteStatuses.Pending && publicFields.expires_at && publicFields.expires_at <= new Date()) {
+    publicFields.status = InviteStatuses.Expired;
   }
 
   return publicFields;

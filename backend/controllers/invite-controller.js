@@ -73,7 +73,8 @@ async function joinCalendarOrEvent(invite, userId) {
 
 export default class InviteController {
     static async preview(req, res) {
-        const invite = await getLiveInvite(req.params.token);
+        const invite = await DbInvite.findOne({ token_hash: hashToken(req.params.token) });
+        if (!invite) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
 
         const populatePaths = [
             { path: 'calendar', select: 'title' },

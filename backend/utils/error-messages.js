@@ -27,6 +27,7 @@ const ERROR_MESSAGES = Object.freeze({
     INVITE_EXPIRED: 'Invite has expired.',
     INVITE_NOT_PENDING: 'Invitation is no longer pending.',
     INVITE_BEING_ACCEPTED: 'Invitation is being accepted.',
+    NOT_INVITE_RECIPIENT: 'This invite was not sent to you.',
 });
 
 export { ERROR_MESSAGES };
