@@ -111,3 +111,36 @@
       scale 0s linear;
   }
 }
+
+@media (forced-colors: active) {
+  .fab {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    background-color: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  .fab:focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .fab:disabled {
+    border-color: GrayText;
+    background-color: ButtonFace;
+    color: GrayText;
+  }
+
+  .tooltip {
+    forced-color-adjust: auto;
+    border: 1px solid CanvasText;
+  }
+}
+
+@media (forced-colors: active) and (hover: hover) {
+  .fab:hover:not(:disabled) {
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+}
