@@ -5,7 +5,7 @@ const HOLIDAY_API_URL = process.env.HOLIDAY_API_URL || 'https://openworkdays.com
 const HOLIDAY_FETCH_TIMEOUT_MS = 5000;
 
 async function fetchHolidays({ country_code, year }) {
-    const res = await fetch(URL.parse(`${HOLIDAY_API_URL}/${country_code}/${year}`), {
+    const res = await fetch(URL.parse(`${HOLIDAY_API_URL}/${country_code.toLowerCase()}/${year}.json`), {
         signal: AbortSignal.timeout(HOLIDAY_FETCH_TIMEOUT_MS),
     });
     if (!res.ok) {
