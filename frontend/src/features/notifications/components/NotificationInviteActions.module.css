@@ -1,0 +1,58 @@
+.actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.actions .action {
+  --action-tint: var(--color-accent);
+  --action-fg: var(--color-accent);
+  --button-bg: color-mix(in srgb, var(--action-tint) 14%, transparent);
+  --button-fg: var(--action-fg);
+  --button-border: transparent;
+
+  position: relative;
+  min-block-size: 36px;
+  padding-block: var(--spacing-xs);
+  padding-inline: var(--spacing-lg);
+  font-size: var(--font-size-subheadline);
+  font-weight: var(--font-weight-semibold);
+}
+
+.actions .action::before {
+  content: '';
+  position: absolute;
+  inset-block: -4px;
+  inset-inline: 0;
+}
+
+.actions .accept {
+  --action-tint: var(--color-success);
+  --action-fg: light-dark(color-mix(in oklab, var(--color-success) 50%, var(--color-text-primary)), var(--color-success));
+}
+
+.actions .decline {
+  --action-tint: var(--color-error);
+  --action-fg: color-mix(in oklab, var(--color-error) 70%, var(--color-text-primary));
+}
+
+@media (hover: hover) {
+  .actions .action:hover:not([aria-disabled='true']) {
+    --button-bg: color-mix(in srgb, var(--action-tint) 20%, transparent);
+  }
+}
+
+.actions .action:active:not([aria-disabled='true']) {
+  --button-bg: color-mix(in srgb, var(--action-tint) 26%, transparent);
+}
+
+.actions .action.action[aria-disabled='true'] {
+  --button-bg: color-mix(in srgb, var(--action-tint) 14%, transparent);
+  --button-fg: var(--action-fg);
+  --button-border: transparent;
+
+  opacity: 0.6;
+  cursor: progress;
+}
