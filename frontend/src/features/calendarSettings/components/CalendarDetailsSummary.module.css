@@ -44,6 +44,7 @@
   margin: 0;
   color: var(--color-text-secondary);
   text-align: end;
+  white-space: pre-line;
   overflow-wrap: anywhere;
 }
 

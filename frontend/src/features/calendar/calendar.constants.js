@@ -19,6 +19,8 @@ export const CALENDAR_ERROR_KEYS_BY_STATUS = Object.freeze({
 
 export const CALENDAR_TITLE_MAX_LENGTH = 32
 
+export const CALENDAR_DESCRIPTION_LINE_BREAK_PATTERN = /\r\n?|\n/
+
 export const NEW_CALENDAR_FIELDS = Object.freeze({
   title: 'title',
   description: 'description',

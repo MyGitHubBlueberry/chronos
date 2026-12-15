@@ -60,7 +60,7 @@ const CalendarCard = ({ calendar, onToggleFavorite, onToggleHidden }) => {
           />
         </div>
       </div>
-      {calendar.description && <p className={styles.description}>{calendar.description}</p>}
+      {calendar.descriptionPreview && <p className={styles.description}>{calendar.descriptionPreview}</p>}
       {meta.length > 0 && (
         <ul role="list" aria-label={t('card.metaLabel', { title: calendar.title })} className={styles.meta}>
           {meta.map(({ key, labelKey, count, Icon }) => (

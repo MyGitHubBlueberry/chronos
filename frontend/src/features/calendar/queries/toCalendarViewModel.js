@@ -1,3 +1,5 @@
+import { toDescriptionPreview } from './toDescriptionPreview.js'
+
 export const toCalendarViewModel = (calendar, preferences, sessionUserId) => {
   const preferenceColor = preferences?.color || null
 
@@ -5,6 +7,7 @@ export const toCalendarViewModel = (calendar, preferences, sessionUserId) => {
     id: calendar._id,
     title: calendar.title,
     description: calendar.description ?? '',
+    descriptionPreview: toDescriptionPreview(calendar.description),
     color: calendar.color || null,
     isOwner: Boolean(sessionUserId) && calendar.owner === sessionUserId,
     isDefault: calendar.is_default === true,
