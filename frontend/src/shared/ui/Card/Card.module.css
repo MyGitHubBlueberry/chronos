@@ -39,7 +39,7 @@
   pointer-events: none;
 }
 
-.accented:dir(rtl)::before {
+:root[dir='rtl'] .accented::before {
   background-image: linear-gradient(
     to left,
     var(--card-bar) var(--card-accent-width),

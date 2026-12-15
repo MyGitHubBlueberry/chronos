@@ -16,7 +16,7 @@
     navigation-progress-advance 10s cubic-bezier(0.08, 0.6, 0.2, 1) var(--navigation-progress-delay) forwards;
 }
 
-.bar:dir(rtl) {
+:root[dir='rtl'] .bar {
   transform-origin: right;
 }
 
