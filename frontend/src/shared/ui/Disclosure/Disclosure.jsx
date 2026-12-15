@@ -43,6 +43,7 @@ const Disclosure = ({
 
   return (
     <div className={clsx(styles.disclosure, actions && styles.hasActions, className)}>
+      {actions && <div className={styles.actions}>{actions}</div>}
       <details className={styles.details} name={name} open={isControlled ? open : defaultOpen} onToggle={handleToggle}>
         <summary className={styles.summary}>
           <Heading className={styles.title}>{title}</Heading>
@@ -50,7 +51,6 @@ const Disclosure = ({
         </summary>
         <div className={styles.content}>{children}</div>
       </details>
-      {actions && <div className={styles.actions}>{actions}</div>}
     </div>
   )
 }
