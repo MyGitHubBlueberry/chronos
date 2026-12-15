@@ -65,18 +65,6 @@
     "listSeparator": ", ",
     "cannotEdit": "You can't edit this task."
   },
-  "recurringDone": {
-    "title": "Mark all occurrences done?",
-    "text": "“{{title}}” repeats, and its done state is shared by every occurrence. All of them will be marked done.",
-    "confirm": "Mark all done",
-    "cancel": "Cancel",
-    "close": "Close"
-  },
-  "recurringUndone": {
-    "title": "Mark all occurrences not done?",
-    "text": "“{{title}}” repeats, and its done state is shared by every occurrence. All of them will be marked not done.",
-    "confirm": "Mark all not done"
-  },
   "notFound": {
     "title": "Calendar not found",
     "text": "It may have been deleted, or you no longer have access to it.",

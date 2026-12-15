@@ -39,8 +39,11 @@ export const updateEvent = (calendarId, eventId, body, occurrence) =>
 export const deleteEvent = (calendarId, eventId, occurrence) =>
   apiRequest(`${EVENTS_API_PATHS.event(calendarId, eventId)}${toOccurrenceQuery(occurrence)}`, { method: 'DELETE' })
 
-export const setTaskDone = (calendarId, eventId, isDone) =>
-  apiRequest(EVENTS_API_PATHS.event(calendarId, eventId), { method: 'PATCH', body: { [TASK_DONE_FIELD]: isDone } })
+export const setTaskDone = (calendarId, eventId, isDone, occurrence) =>
+  apiRequest(`${EVENTS_API_PATHS.event(calendarId, eventId)}${toOccurrenceQuery(occurrence)}`, {
+    method: 'PATCH',
+    body: { [TASK_DONE_FIELD]: isDone },
+  })
 
 export const listCategories = (calendarId) =>
   fetchAllPages((page) =>

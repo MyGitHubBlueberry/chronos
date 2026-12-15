@@ -11,12 +11,12 @@ export const useSetTaskDone = () => {
 
   return useMutation({
     mutationKey: eventMutationKeys.setTaskDone,
-    mutationFn: ({ calendarId, eventId, isDone }) => setTaskDone(calendarId, eventId, isDone),
-    onMutate: async ({ calendarId, eventId, isDone }) => {
+    mutationFn: ({ calendarId, eventId, isDone, occurrence }) => setTaskDone(calendarId, eventId, isDone, occurrence),
+    onMutate: async ({ calendarId, eventKey, isDone }) => {
       await queryClient.cancelQueries({ queryKey: eventKeys.ranges(calendarId) })
 
       const snapshots = queryClient.getQueriesData({ queryKey: eventKeys.ranges(calendarId) })
-      queryClient.setQueriesData({ queryKey: eventKeys.ranges(calendarId) }, (events) => applyTaskDone(events, eventId, isDone))
+      queryClient.setQueriesData({ queryKey: eventKeys.ranges(calendarId) }, (events) => applyTaskDone(events, eventKey, isDone))
 
       return { snapshots }
     },

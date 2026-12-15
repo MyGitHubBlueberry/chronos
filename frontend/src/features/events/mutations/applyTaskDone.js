@@ -1,2 +1,2 @@
-export const applyTaskDone = (events, eventId, isDone) =>
-  events?.map((event) => (event.id === eventId ? { ...event, isDone } : event))
+export const applyTaskDone = (events, eventKey, isDone) =>
+  events?.map((event) => (event.key === eventKey ? { ...event, isDone } : event))

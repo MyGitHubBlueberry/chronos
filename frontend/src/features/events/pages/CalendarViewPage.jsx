@@ -15,7 +15,6 @@ import EventActionStatus from '../components/EventActionStatus.jsx'
 import EventFormDialog from '../components/EventFormDialog.jsx'
 import EventNoticeToast from '../components/EventNoticeToast.jsx'
 import EventPeekDialog from '../components/EventPeekDialog.jsx'
-import RecurringTaskDoneDialog from '../components/RecurringTaskDoneDialog.jsx'
 import WeekNavigator from '../components/WeekNavigator.jsx'
 import WeekStrip from '../components/WeekStrip.jsx'
 import {
@@ -228,11 +227,6 @@ const CalendarViewPage = () => {
           onDeleted={dialogs.handleDeleted}
         />
       )}
-      <RecurringTaskDoneDialog
-        confirmation={taskToggle.confirmation}
-        onConfirm={taskToggle.confirm}
-        onCancel={taskToggle.cancel}
-      />
     </div>
   )
 }
