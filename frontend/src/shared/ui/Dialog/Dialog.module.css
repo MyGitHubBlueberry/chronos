@@ -141,6 +141,7 @@
   .actions {
     flex-direction: column-reverse;
     flex-wrap: nowrap;
+    reading-flow: flex-visual;
   }
 
   .actions > * {
