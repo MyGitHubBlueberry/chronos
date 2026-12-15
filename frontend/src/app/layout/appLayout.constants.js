@@ -29,8 +29,6 @@ export const APP_HEADER_NAV_ITEMS = Object.freeze(APP_NAV_ITEMS.filter(({ to }) 
 
 export const APP_ROUTE_NOT_FOUND_STATUS = StatusCodes.NOT_FOUND
 
-export const REVALIDATOR_IDLE_STATE = 'idle'
-
 export const ROUTE_ERROR_KINDS = Object.freeze({
   notFound: 'notFound',
   network: 'network',

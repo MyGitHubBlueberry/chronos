@@ -107,8 +107,6 @@ export const ROW_ACTION_SELECTOR = (id) => `[${ROW_ACTION_ATTRIBUTE}="${CSS.esca
 
 export const FOCUS_FALLBACK_SELECTOR = `[${FOCUS_FALLBACK_ATTRIBUTE}]`
 
-export const REVALIDATOR_IDLE_STATE = 'idle'
-
 export const QUERY_ERROR_STATUS = 'error'
 
 export const RESET_PREFERENCE_COLOR = ''

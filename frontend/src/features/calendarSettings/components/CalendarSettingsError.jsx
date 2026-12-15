@@ -3,10 +3,11 @@ import { Link as RouterLink, useParams, useRevalidator, useRouteError } from 're
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { queryClient } from '../../../shared/query/index.js'
+import { REVALIDATOR_IDLE_STATE } from '../../../shared/router/router.constants.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import { calendarDetailQueryOptions } from '../../events/queries/calendarDetailQueryOptions.js'
 import { CALENDAR_SETTINGS_ROUTE_PARAMS } from '../calendarSettings.constants.js'
-import { QUERY_ERROR_STATUS, REVALIDATOR_IDLE_STATE, SETTINGS_MISSING_STATUSES } from '../calendarSettingsView.constants.js'
+import { QUERY_ERROR_STATUS, SETTINGS_MISSING_STATUSES } from '../calendarSettingsView.constants.js'
 import { toCalendarSettingsErrorKey } from '../toCalendarSettingsErrorKey.js'
 import styles from './CalendarSettingsError.module.css'
 

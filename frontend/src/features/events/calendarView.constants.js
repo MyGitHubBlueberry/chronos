@@ -28,8 +28,6 @@ export const RECURRENCE_LOOKUP_STALE_MS = 300_000
 
 export const TODAY_REFRESH_INTERVAL_MS = 60_000
 
-export const REVALIDATOR_IDLE_STATE = 'idle'
-
 export const CALENDAR_VIEW_MODES = Object.freeze({
   agenda: 'agenda',
   timeline: 'timeline',
