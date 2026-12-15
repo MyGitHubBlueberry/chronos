@@ -11,6 +11,8 @@ const refreshTokenSchema = new Schema({
     created_at: { type: Date, default: Date.now },
 });
 
-refreshTokenSchema.index({ user: 1 }, { unique: true });
+refreshTokenSchema.index({ user: 1 });
+refreshTokenSchema.index({ token_hash: 1 }, { unique: true });
+refreshTokenSchema.index({ expires_at: 1 }, { expireAfterSeconds: 0 });
 
 export default mongoose.model(ModelNames.RefreshToken, refreshTokenSchema);

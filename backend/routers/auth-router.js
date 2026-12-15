@@ -4,7 +4,7 @@ import auth from '../controllers/auth-controller.js';
 import validate from   '../middlewares/validate-middleware.js';
 import authenticateToken from '../middlewares/auth-middleware.js';
 import {
-    jwtRefreshSchema, loginSchema, emailSchema, passwordResetSchema, registerSchema,
+    jwtRefreshSchema, logoutSchema, loginSchema, emailSchema, passwordResetSchema, registerSchema,
     updateProfileSchema, changePasswordSchema, deleteAccountSchema, verifyPasswordSchema,
 } from '../validators/auth-validator.js';
 
@@ -17,7 +17,7 @@ router.post("/login",
     validate(loginSchema),
     auth.login);
 router.post("/logout",
-    authenticateToken,
+    validate(logoutSchema),
     auth.logout);
 router.post("/refresh-jwt",
     validate(jwtRefreshSchema),

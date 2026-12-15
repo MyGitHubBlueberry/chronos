@@ -52,6 +52,10 @@ const jwtRefreshSchema = z.object({
     token: z.string().length(64)
 });
 
+const logoutSchema = z.object({
+    token: z.string().length(64)
+});
+
 const emailSchema = z.object({
     email: z.email()
 });
@@ -83,6 +87,6 @@ const verifyPasswordSchema = z.object({
 });
 
 export {
-    registerSchema, loginSchema, jwtRefreshSchema, emailSchema, passwordResetSchema,
+    registerSchema, loginSchema, jwtRefreshSchema, logoutSchema, emailSchema, passwordResetSchema,
     updateProfileSchema, changePasswordSchema, deleteAccountSchema, verifyPasswordSchema,
 };

@@ -16,15 +16,11 @@ const PASSWORD_REFRESH_TOKEN_LIFETIME_MS = 5 * 60 * 60 * 1000;
 async function issueRefreshToken(userId) {
     const refresh = generateRandomToken();
 
-    await DbRefreshToken.findOneAndUpdate(
-        { user: userId },
-        {
-            token_hash: hashToken(refresh),
-            expires_at: new Date(Date.now() + REFRESH_TOKEN_LIFETIME_MS),
-            revoked: false,
-        },
-        { upsert: true }
-    );
+    await DbRefreshToken.create({
+        user: userId,
+        token_hash: hashToken(refresh),
+        expires_at: new Date(Date.now() + REFRESH_TOKEN_LIFETIME_MS),
+    });
 
     return refresh;
 }
@@ -102,34 +98,43 @@ export default class AuthController {
     }
 
     static async logout(req, res) {
-        await DbRefreshToken.updateMany({ user: req.user.id }, { $set: { revoked: true } });
+        await DbRefreshToken.updateOne({ token_hash: hashToken(req.body.token) }, { $set: { revoked: true } });
 
         res.status(204).end();
     }
 
     static async refreshJwt(req, res) {
         const { token } = req.body;
-        const tokenTable = await DbRefreshToken.findOne({ token_hash: hashToken(token) }).populate('user');
+        const oldHash = hashToken(token);
+        const refresh = generateRandomToken();
+        const now = new Date();
+
+        const tokenTable = await DbRefreshToken.findOneAndUpdate(
+            { token_hash: oldHash, revoked: { $ne: true }, expires_at: { $gt: now } },
+            {
+                $set: {
+                    token_hash: hashToken(refresh),
+                    expires_at: new Date(now.getTime() + REFRESH_TOKEN_LIFETIME_MS),
+                },
+            },
+            { returnDocument: 'after' }
+        ).populate('user');
 
         if (!tokenTable) {
+            const stale = await DbRefreshToken.findOne({ token_hash: oldHash });
+            if (stale?.revoked) {
+                throw new ForbiddenError(ERROR_MESSAGES.REFRESH_TOKEN_REVOKED);
+            }
+            if (stale) {
+                throw new ForbiddenError(ERROR_MESSAGES.REFRESH_TOKEN_EXPIRED);
+            }
             throw new ForbiddenError(ERROR_MESSAGES.REFRESH_TOKEN_INVALID);
         }
 
-        if (tokenTable.revoked) {
-            throw new ForbiddenError(ERROR_MESSAGES.REFRESH_TOKEN_REVOKED);
-        }
-
-        if (tokenTable.expires_at < Date.now()) {
-            throw new ForbiddenError(ERROR_MESSAGES.REFRESH_TOKEN_EXPIRED);
-        }
-
         const user = tokenTable.user;
-        const refresh = generateRandomToken();
-
-        tokenTable.token_hash = hashToken(refresh);
-        tokenTable.expires_at = new Date(Date.now() + REFRESH_TOKEN_LIFETIME_MS);
-
-        await tokenTable.save();
+        if (!user) {
+            throw new ForbiddenError(ERROR_MESSAGES.REFRESH_TOKEN_INVALID);
+        }
 
         res.json({
             refresh,
@@ -285,6 +290,7 @@ export default class AuthController {
         user.password_hash = await hash(new_password);
         await user.save();
 
+        await DbRefreshToken.deleteMany({ user: user._id });
         const refresh = await issueRefreshToken(user._id);
 
         res.json({
