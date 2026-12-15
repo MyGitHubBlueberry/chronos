@@ -109,4 +109,6 @@ export const FOCUS_FALLBACK_SELECTOR = `[${FOCUS_FALLBACK_ATTRIBUTE}]`
 
 export const QUERY_ERROR_STATUS = 'error'
 
+export const SETTLED_REJECTED = 'rejected'
+
 export const RESET_PREFERENCE_COLOR = ''
