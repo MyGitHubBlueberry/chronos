@@ -82,7 +82,7 @@ const EventCard = ({
           {timeParts.map((part, index) => (
             <span key={index} className={styles.metaItem}>
               {(plain || index > 0) && <EventMetaSeparator />}
-              {part}
+              <bdi>{part}</bdi>
               {isRecurring && index === lastTimeIndex && (
                 <RepeatIcon size={ICON_SIZES.small} title={t('card.repeats')} className={styles.repeat} />
               )}

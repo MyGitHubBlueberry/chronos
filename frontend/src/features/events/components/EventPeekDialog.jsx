@@ -92,7 +92,7 @@ const EventPeekDialog = ({
       open={open}
       onClose={onClose}
       size={DIALOG_SIZES.sm}
-      title={peekTitle(t, { events, isGroup })}
+      title={<bdi>{peekTitle(t, { events, isGroup })}</bdi>}
       closeLabel={t('peek.close')}
       actions={actions}
     >

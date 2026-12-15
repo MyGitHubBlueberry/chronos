@@ -8,7 +8,7 @@ const NotificationTime = ({ dateTime, now, className }) => {
 
   return (
     <time dateTime={dateTime} title={fullDateTime} className={className}>
-      <span aria-hidden="true">{formatRelativeTime(dateTime, now, I18N_LOCALE)}</span>
+      <bdi aria-hidden="true">{formatRelativeTime(dateTime, now, I18N_LOCALE)}</bdi>
       <span className={styles.srOnly}>{fullDateTime}</span>
     </time>
   )

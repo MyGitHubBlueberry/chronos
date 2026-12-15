@@ -69,8 +69,8 @@ const TimelineEventBlock = ({
             </span>
             {fullTime && (
               <span className={styles.time}>
-                {segment && <span className={styles.startTime}>{dateFormatters.time.format(event.start)}</span>}
-                <span className={styles.fullTime}>{fullTime}</span>
+                {segment && <bdi className={styles.startTime}>{dateFormatters.time.format(event.start)}</bdi>}
+                <bdi className={styles.fullTime}>{fullTime}</bdi>
                 {isRecurring && <RepeatIcon size={ICON_SIZES.small} className={styles.repeat} />}
               </span>
             )}
