@@ -5,9 +5,9 @@ import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { queryClient } from '../../../shared/query/index.js'
 import { REVALIDATOR_IDLE_STATE } from '../../../shared/router/router.constants.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
-import { calendarDetailQueryOptions } from '../../events/queries/calendarDetailQueryOptions.js'
+import { isCalendarMissing } from '../../events/isCalendarMissing.js'
 import { CALENDAR_SETTINGS_ROUTE_PARAMS } from '../calendarSettings.constants.js'
-import { QUERY_ERROR_STATUS, SETTINGS_MISSING_STATUSES } from '../calendarSettingsView.constants.js'
+import { SETTINGS_MISSING_STATUSES } from '../calendarSettingsView.constants.js'
 import { toCalendarSettingsErrorKey } from '../toCalendarSettingsErrorKey.js'
 import styles from './CalendarSettingsError.module.css'
 
@@ -17,9 +17,7 @@ const CalendarSettingsError = () => {
   const calendarId = useParams()[CALENDAR_SETTINGS_ROUTE_PARAMS.calendarId]
   const revalidator = useRevalidator()
   const titleRef = useRef(null)
-  const detailState = queryClient.getQueryState(calendarDetailQueryOptions(calendarId).queryKey)
-  const isMissing =
-    detailState?.status === QUERY_ERROR_STATUS && SETTINGS_MISSING_STATUSES.includes(detailState.error?.status)
+  const isMissing = isCalendarMissing(queryClient, calendarId, error, SETTINGS_MISSING_STATUSES)
   const isRetrying = revalidator.state !== REVALIDATOR_IDLE_STATE
 
   useEffect(() => {

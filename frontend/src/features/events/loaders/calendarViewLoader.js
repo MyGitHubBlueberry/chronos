@@ -1,4 +1,4 @@
-import { queryClient } from '../../../shared/query/index.js'
+import { awaitPrimaryThenSiblings, queryClient } from '../../../shared/query/index.js'
 import { rangeForWeek } from '../dates/rangeForWeek.js'
 import { EVENTS_ROUTE_PARAMS } from '../events.constants.js'
 import { calendarDetailQueryOptions } from '../queries/calendarDetailQueryOptions.js'
@@ -23,7 +23,10 @@ export const calendarViewLoader = async ({ params, request }) => {
     prefetchEvents(calendarId, { date, category: null, type })
   }
 
-  await Promise.all([queryClient.ensureQueryData(calendarDetailQueryOptions(calendarId)), categoriesPromise])
+  await awaitPrimaryThenSiblings(
+    queryClient.ensureQueryData({ ...calendarDetailQueryOptions(calendarId), revalidateIfStale: true }),
+    [categoriesPromise],
+  )
 
   return null
 }
