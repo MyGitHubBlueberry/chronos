@@ -6,6 +6,7 @@ import { BellIcon, ICON_SIZES, RepeatIcon } from '../../../shared/ui/icons/index
 import { TIMELINE_STYLE_PROPERTIES } from '../calendarView.constants.js'
 import { TIMELINE_SHORT_EVENT_MINUTES } from '../dates/dates.constants.js'
 import { EVENT_TYPES } from '../events.constants.js'
+import { EVENT_ID_ATTRIBUTE, EVENT_KEY_ATTRIBUTE } from '../forms/eventForm.constants.js'
 import { dateFormatters } from '../format/dateFormatters.js'
 import { formatEventAccessibleName } from '../format/formatEventAccessibleName.js'
 import { formatEventTimeParts } from '../format/formatEventTimeParts.js'
@@ -58,6 +59,7 @@ const TimelineEventBlock = ({
           className={styles.open}
           aria-label={formatEventAccessibleName(event, { category, isRecurring }, t)}
           aria-haspopup="dialog"
+          {...{ [EVENT_KEY_ATTRIBUTE]: event.key, [EVENT_ID_ATTRIBUTE]: event.id }}
           onClick={() => onOpen(event)}
         >
           {isReminder && <BellIcon size={ICON_SIZES.small} className={styles.glyph} />}

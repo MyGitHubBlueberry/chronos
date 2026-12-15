@@ -10,6 +10,7 @@ const AgendaEventList = ({
   recurringIds,
   isToggleLocked,
   taskFailure,
+  onOpenEvent,
   onToggleDone,
   onPrepareToggle,
 }) => {
@@ -25,6 +26,7 @@ const AgendaEventList = ({
           {...resolveEventDisplay(event, context)}
           isToggleLocked={isToggleLocked}
           errorKey={taskFailure?.eventKey === event.key ? taskFailure.errorKey : null}
+          onOpen={onOpenEvent && ((target) => onOpenEvent([target.key], false))}
           onToggleDone={onToggleDone}
           onPrepareToggle={onPrepareToggle}
         />

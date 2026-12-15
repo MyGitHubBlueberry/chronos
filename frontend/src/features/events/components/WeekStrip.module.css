@@ -99,3 +99,23 @@
 .day:active:not([aria-pressed='true']) .number {
   background-color: color-mix(in oklab, var(--color-text-primary) 12%, transparent);
 }
+
+@media (forced-colors: active) {
+  .day[aria-current='date'] .number {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+
+  .day[aria-pressed='true'] .number,
+  .day[aria-pressed='true'][aria-current='date'] .number {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .dot {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+}

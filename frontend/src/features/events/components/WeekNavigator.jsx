@@ -16,8 +16,8 @@ const WeekNavigator = ({ headingId, monthLabel, weekRange, onPrevious, onNext, o
         <Button variant="default" className={styles.today} onClick={onToday}>
           {t('week.today')}
         </Button>
-        <IconButton label={t('week.previous')} icon={<ChevronLeftIcon />} onClick={onPrevious} />
-        <IconButton label={t('week.next')} icon={<ChevronRightIcon />} onClick={onNext} />
+        <IconButton label={t('week.previous')} icon={<ChevronLeftIcon className={styles.chevron} />} onClick={onPrevious} />
+        <IconButton label={t('week.next')} icon={<ChevronRightIcon className={styles.chevron} />} onClick={onNext} />
       </div>
       <p className={styles.announcement} aria-live="polite">
         {t('week.label', { range: weekRange })}

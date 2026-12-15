@@ -36,7 +36,7 @@ const AgendaList = ({
   return (
     <section aria-labelledby={headingId} aria-busy={isStale || isLoading} className={styles.agenda}>
       <div className={styles.headingRow}>
-        <h2 id={headingId} className={styles.heading}>
+        <h2 id={headingId} tabIndex={-1} className={styles.heading}>
           {heading}
         </h2>
         {isUpdating && (

@@ -17,6 +17,10 @@
   font-weight: var(--font-weight-semibold);
 }
 
+.heading:focus {
+  outline: none;
+}
+
 .content {
   display: flex;
   flex-direction: column;

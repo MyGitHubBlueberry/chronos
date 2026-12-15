@@ -1,6 +1,6 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
-import { TIMELINE_CLOSED_PEEK, TIMELINE_STYLE_PROPERTIES } from '../calendarView.constants.js'
+import { TIMELINE_STYLE_PROPERTIES } from '../calendarView.constants.js'
 import { initialTimelineMinutes } from '../dates/initialTimelineMinutes.js'
 import { isSameDay } from '../dates/isSameDay.js'
 import { isTimelineAllDay, layoutDayTimeline } from '../dates/layoutDayTimeline.js'
@@ -8,7 +8,6 @@ import { minutesIntoDay } from '../dates/minutesIntoDay.js'
 import { useTimelineColumnCap } from '../hooks/useTimelineColumnCap.js'
 import { useTimelineInitialScroll } from '../hooks/useTimelineInitialScroll.js'
 import { resolveEventDisplay } from '../viewModels/resolveEventDisplay.js'
-import EventPeekDialog from './EventPeekDialog.jsx'
 import TaskErrorToast from './TaskErrorToast.jsx'
 import TimelineEventBlock from './TimelineEventBlock.jsx'
 import TimelineHours from './TimelineHours.jsx'
@@ -29,12 +28,12 @@ const DayTimeline = ({
   shouldReveal,
   onRevealed,
   onDismissFailure,
+  onOpenEvent,
   onToggleDone,
   onPrepareToggle,
 }) => {
   const { t } = useTranslation('events')
   const allDayLabelId = useId()
-  const [peek, setPeek] = useState(TIMELINE_CLOSED_PEEK)
   const { areaRef, columnCap } = useTimelineColumnCap()
   const categoriesById = new Map(categories.map((category) => [category.id, category]))
   const context = { calendar, categories, categoriesById, recurringIds, sessionUserId }
@@ -47,19 +46,12 @@ const DayTimeline = ({
     onRevealed,
   })
   const failedEvent = taskFailure ? events.find((event) => event.key === taskFailure.eventKey) : null
-  const peekEvents = peek.keys.map((key) => events.find((event) => event.key === key)).filter(Boolean)
-
-  if (peek.keys.length > 0 && peekEvents.length === 0) {
-    setPeek(TIMELINE_CLOSED_PEEK)
-  }
-
-  const openPeek = (keys, isGroup) => setPeek({ keys, isGroup, isOpen: true })
 
   const blockProps = (event) => ({
     event,
     ...resolveEventDisplay(event, context),
     isToggleLocked,
-    onOpen: () => openPeek([event.key], false),
+    onOpen: () => onOpenEvent([event.key], false),
     onToggleDone,
     onPrepareToggle,
   })
@@ -93,7 +85,7 @@ const DayTimeline = ({
                 <TimelineMoreBlock
                   key={segment.key}
                   segment={segment}
-                  onOpen={() => openPeek(segment.events.map((event) => event.key), true)}
+                  onOpen={() => onOpenEvent(segment.events.map((event) => event.key), true)}
                 />
               ) : (
                 <TimelineEventBlock key={segment.key} segment={segment} {...blockProps(segment.event)} />
@@ -112,17 +104,6 @@ const DayTimeline = ({
       {failedEvent && (
         <TaskErrorToast title={failedEvent.title} errorKey={taskFailure.errorKey} onDismiss={onDismissFailure} />
       )}
-      <EventPeekDialog
-        open={peek.isOpen && peekEvents.length > 0}
-        events={peekEvents}
-        isGroup={peek.isGroup}
-        context={context}
-        isToggleLocked={isToggleLocked}
-        taskFailure={taskFailure}
-        onClose={() => setPeek((current) => ({ ...current, isOpen: false }))}
-        onToggleDone={onToggleDone}
-        onPrepareToggle={onPrepareToggle}
-      />
     </div>
   )
 }

@@ -23,7 +23,7 @@
 .bell {
   flex-shrink: 0;
   margin-block-start: 1px;
-  color: var(--color-text-secondary);
+  color: var(--card-meta-color, var(--color-text-secondary));
 }
 
 .body {
@@ -43,7 +43,7 @@
 }
 
 .done {
-  color: var(--color-text-secondary);
+  color: var(--card-meta-color, var(--color-text-secondary));
   text-decoration-line: line-through;
   text-decoration-thickness: 1px;
 }
@@ -53,7 +53,7 @@
   flex-wrap: wrap;
   align-items: center;
   row-gap: var(--spacing-xs);
-  color: var(--color-text-secondary);
+  color: var(--card-meta-color, var(--color-text-secondary));
   font-size: var(--font-size-footnote);
   font-variant-numeric: tabular-nums;
   line-height: var(--line-height-base);
@@ -81,7 +81,7 @@
 .description {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--color-text-secondary);
+  color: var(--card-meta-color, var(--color-text-secondary));
   font-size: var(--font-size-subheadline);
   line-height: var(--line-height-body);
   overflow-wrap: anywhere;
@@ -101,5 +101,67 @@
 @media (min-width: 768px) {
   .meta {
     font-size: var(--font-size-subheadline);
+  }
+}
+
+.open {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.open::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: var(--radius-md);
+}
+
+.open:focus-visible {
+  outline: none;
+}
+
+.open:focus-visible::after {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.openable .checkbox {
+  position: relative;
+  z-index: 1;
+}
+
+.openable {
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .openable:has(.open:hover) {
+    --card-bg: color-mix(in oklab, var(--card-rest-bg) 96%, var(--color-text-primary));
+    --card-meta-color: color-mix(in oklab, var(--color-text-secondary) 85%, var(--color-text-primary));
+  }
+}
+
+.openable:has(.open:active) {
+  --card-bg: color-mix(in oklab, var(--card-rest-bg) 93%, var(--color-text-primary));
+  --card-meta-color: color-mix(in oklab, var(--color-text-secondary) 85%, var(--color-text-primary));
+}
+
+@media (forced-colors: active) {
+  .open:focus-visible::after {
+    outline-color: Highlight;
+  }
+
+  .categoryDot {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
   }
 }

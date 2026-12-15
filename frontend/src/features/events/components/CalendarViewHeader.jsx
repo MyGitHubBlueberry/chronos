@@ -1,7 +1,8 @@
 import { Link as RouterLink } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
-import { ChevronLeftIcon, ICON_SIZES } from '../../../shared/ui/icons/index.js'
+import Button from '../../../shared/ui/Button/Button.jsx'
+import { ChevronLeftIcon, ICON_SIZES, PlusIcon } from '../../../shared/ui/icons/index.js'
 import CalendarSettingsLink from '../../calendarSettings/components/CalendarSettingsLink.jsx'
 import { EVENT_FALLBACK_COLOR } from '../calendarView.constants.js'
 import styles from './CalendarViewHeader.module.css'
@@ -13,7 +14,7 @@ const readOnlyNoteKey = (calendar) => {
   return null
 }
 
-const CalendarViewHeader = ({ calendar }) => {
+const CalendarViewHeader = ({ calendar, canCreate, newButtonRef, onCreate }) => {
   const { t } = useTranslation('events')
   const noteKey = readOnlyNoteKey(calendar)
 
@@ -30,7 +31,15 @@ const CalendarViewHeader = ({ calendar }) => {
           aria-hidden="true"
         />
         <h1 className={styles.title}>{calendar.title}</h1>
-        <CalendarSettingsLink calendarId={calendar.id} />
+        <div className={styles.actions}>
+          {canCreate && (
+            <Button ref={newButtonRef} className={styles.newButton} aria-haspopup="dialog" onClick={onCreate}>
+              <PlusIcon aria-hidden="true" />
+              {t('entry.newEvent')}
+            </Button>
+          )}
+          <CalendarSettingsLink calendarId={calendar.id} />
+        </div>
       </div>
       {noteKey && <p className={styles.note}>{t(noteKey)}</p>}
     </header>

@@ -10,9 +10,9 @@
     "task": "tasks"
   },
   "scopes": {
-    "this": "This event",
-    "thisAndFuture": "This and following events",
-    "all": "All events"
+    "this": "This occurrence",
+    "thisAndFuture": "This and following",
+    "all": "All occurrences"
   },
   "errors": {
     "network": "Can't reach the server. Check your connection and try again.",
@@ -102,6 +102,123 @@
   },
   "peek": {
     "close": "Close",
-    "done": "Done"
+    "done": "Done",
+    "edit": "Edit",
+    "delete": "Delete",
+    "opening": "Loading…",
+    "openError": "Couldn't open “{{title}}”. {{reason}}",
+    "loadingStatus": "Loading “{{title}}”…"
+  },
+  "entry": {
+    "newEvent": "New event"
+  },
+  "form": {
+    "createTitle": {
+      "arrangement": "New event",
+      "reminder": "New reminder",
+      "task": "New task"
+    },
+    "editTitle": {
+      "arrangement": "Edit event",
+      "reminder": "Edit reminder",
+      "task": "Edit task"
+    },
+    "typeLegend": "Type",
+    "titleLabel": "Title",
+    "scopeLegend": "Apply changes to",
+    "allDay": "All day",
+    "dates": {
+      "startDate": "Start date",
+      "startTime": "Start time",
+      "endDate": "End date",
+      "endTime": "End time",
+      "dueDate": "Due date",
+      "dueTime": "Due time",
+      "remindDate": "Date",
+      "remindTime": "Time"
+    },
+    "hints": {
+      "datesLockedAll": "Date and time can't be changed for every occurrence at once. To move one occurrence, choose “This occurrence”.",
+      "datesLockedFollowing": "The repeat pattern can't change, so the date stays. You can still change the time.",
+      "allDayLockedThis": "All day can't be changed for a single occurrence.",
+      "relativeReminder": "This reminder's time follows the item it belongs to, so it can't be changed here."
+    },
+    "repeatLabel": "Repeat",
+    "repeat": {
+      "none": "Never",
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month",
+      "yearly": "Every year",
+      "custom": "Custom"
+    },
+    "repeatMonthlyHint": "Months without a day {{day}} are skipped.",
+    "repeatLockedHint": "Repeat can't be changed after an item is created.",
+    "categoryLabel": "Category",
+    "categoryNone": "None",
+    "descriptionLabel": "Description",
+    "cancel": "Cancel",
+    "close": "Close",
+    "create": "Add",
+    "creating": "Adding…",
+    "save": "Save",
+    "saving": "Saving…",
+    "errors": {
+      "titleRequired": "Enter a title.",
+      "titleTooLong": "Use {{max}} characters or fewer.",
+      "titleInvalid": "Check the title and try again.",
+      "dateRequired": "Enter a date.",
+      "timeRequired": "Enter a time.",
+      "startInvalid": "Check the start date and time.",
+      "endBeforeStart": "The end must be after the start.",
+      "descriptionTooLong": "Use {{max}} characters or fewer.",
+      "categoryMissing": "This category no longer exists. Choose another one.",
+      "seriesDayChanged": "This time would move the series to a different day, which repeating items can't do. Choose another time.",
+      "tooLong": "An event can last at most {{days}} days.",
+      "timeSkipped": "This time doesn't exist on this day because of a clock change."
+    },
+    "scopeHints": {
+      "this": "Only the occurrence on {{date}} changes.",
+      "thisAndFuture": "The occurrence on {{date}} and every later one change. Earlier ones stay as they are.",
+      "all": "Title, category and description change for every occurrence. Dates and times stay."
+    },
+    "repeatAnchor": {
+      "weekly": "Because of time zones, this repeats every {{day}}.",
+      "monthly": "Because of time zones, this repeats on day {{day}} of each month.",
+      "yearly": "Because of time zones, this repeats every year on {{date}}."
+    }
+  },
+  "delete": {
+    "title": "Delete “{{title}}”?",
+    "text": "This can't be undone.",
+    "recurringText": "This item repeats. Choose which occurrences to delete. This can't be undone.",
+    "scopeLegend": "Delete",
+    "scopeHints": {
+      "this": "Only the occurrence on {{date}} is removed.",
+      "thisAndFuture": "The occurrence on {{date}} and every later one are removed. Earlier ones stay.",
+      "all": "Every occurrence is removed, including past and edited ones."
+    },
+    "confirm": "Delete",
+    "confirmThis": "Delete this occurrence",
+    "confirmThisAndFuture": "Delete this and following",
+    "confirmAll": "Delete all occurrences",
+    "deleting": "Deleting…",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "status": {
+    "created": "“{{title}}” added.",
+    "saved": "“{{title}}” saved.",
+    "deleted": "“{{title}}” deleted.",
+    "deletedThis": "The occurrence of “{{title}}” on {{date}} was deleted.",
+    "deletedThisAndFuture": "“{{title}}” was deleted from {{date}} on.",
+    "deletedAll": "All occurrences of “{{title}}” were deleted."
+  },
+  "filterNotice": {
+    "createdInCategory": "Added to {{category}}. Hidden by the current filter.",
+    "created": "Added. Hidden by the current filter.",
+    "saved": "Saved. Hidden by the current filter.",
+    "showAll": "Show all",
+    "dismiss": "Dismiss"
   }
 }

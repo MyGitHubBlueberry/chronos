@@ -51,8 +51,16 @@
   max-inline-size: 100%;
 }
 
-.titleRow > a:last-child {
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--spacing-md);
   margin-inline-start: auto;
+}
+
+.newButton {
+  display: none;
 }
 
 .dot {
@@ -75,8 +83,20 @@
 }
 
 @media (min-width: 768px) {
+  .newButton {
+    display: inline-flex;
+    padding-inline: var(--spacing-lg) var(--spacing-xl);
+  }
+
   .dot {
     inline-size: 16px;
     block-size: 16px;
+  }
+}
+
+@media (forced-colors: active) {
+  .dot {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
   }
 }

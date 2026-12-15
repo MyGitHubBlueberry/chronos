@@ -32,11 +32,15 @@
 .today::before {
   content: '';
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  top: 50%;
+  left: 50%;
   inline-size: max(100%, 44px);
   block-size: 44px;
   translate: -50% -50%;
+}
+
+:root[dir='rtl'] .chevron {
+  scale: -1 1;
 }
 
 .announcement {

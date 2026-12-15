@@ -5,6 +5,11 @@
   inline-size: 100%;
   max-inline-size: 560px;
   margin-inline: auto;
+  padding-block-end: calc(2 * var(--spacing-xxl));
+}
+
+.page:has([data-event-toast]) .fab {
+  --fab-offset-bottom: calc(var(--app-tab-bar-block-size, 0px) + var(--event-toast-block-size, 64px));
 }
 
 .week {
@@ -12,4 +17,14 @@
   flex-direction: column;
   gap: var(--spacing-sm);
   margin-block-start: var(--spacing-sm);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding-block-end: 0;
+  }
+
+  .fab {
+    display: none;
+  }
 }

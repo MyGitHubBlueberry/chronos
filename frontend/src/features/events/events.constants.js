@@ -149,3 +149,7 @@ export const EVENT_ERROR_KEYS_BY_STATUS = Object.freeze({
   [StatusCodes.NOT_FOUND]: EVENT_ERROR_KEYS.notFound,
   [StatusCodes.CONFLICT]: EVENT_ERROR_KEYS.conflict,
 })
+
+export const END_BEFORE_START_MESSAGE = 'End must be after start.'
+
+export const CATEGORY_NOT_IN_CALENDAR_MESSAGE = 'Category does not belong to the calendar.'

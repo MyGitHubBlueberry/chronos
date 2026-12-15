@@ -5,6 +5,7 @@ import Card from '../../../shared/ui/Card/Card.jsx'
 import Checkbox from '../../../shared/ui/Checkbox/Checkbox.jsx'
 import { BellIcon, ICON_SIZES, RepeatIcon } from '../../../shared/ui/icons/index.js'
 import { EVENT_TYPE_LABEL_KEYS, EVENT_TYPES } from '../events.constants.js'
+import { EVENT_ID_ATTRIBUTE, EVENT_KEY_ATTRIBUTE } from '../forms/eventForm.constants.js'
 import { formatEventTimeParts } from '../format/formatEventTimeParts.js'
 import EventMetaSeparator from './EventMetaSeparator.jsx'
 import hidden from './visuallyHidden.module.css'
@@ -18,12 +19,14 @@ const EventCard = ({
   canEdit,
   isToggleLocked,
   plain = false,
+  onOpen,
   onToggleDone,
   onPrepareToggle,
 }) => {
   const { t } = useTranslation('events')
   const titleId = useId()
   const hintId = useId()
+  const metaId = useId()
   const isTask = event.type === EVENT_TYPES.task
   const isReminder = event.type === EVENT_TYPES.reminder
   const timeParts = formatEventTimeParts(event, t)
@@ -33,7 +36,7 @@ const EventCard = ({
   const Container = plain ? 'div' : Card
   const containerProps = plain
     ? { className: styles.plain }
-    : { as: 'article', accent: color, 'aria-labelledby': titleId, className: styles.card }
+    : { as: 'article', accent: color, 'aria-labelledby': titleId, className: clsx(styles.card, onOpen && styles.openable) }
 
   return (
     <Container {...containerProps} onPointerDown={prepareToggle} onFocus={prepareToggle}>
@@ -51,10 +54,23 @@ const EventCard = ({
       <div className={styles.body}>
         {!plain && (
           <h3 id={titleId} className={clsx(styles.title, event.isDone && styles.done)}>
-            {event.title}
+            {onOpen ? (
+              <button
+                type="button"
+                className={styles.open}
+                aria-haspopup="dialog"
+                aria-describedby={metaId}
+                {...{ [EVENT_KEY_ATTRIBUTE]: event.key, [EVENT_ID_ATTRIBUTE]: event.id }}
+                onClick={() => onOpen(event)}
+              >
+                {event.title}
+              </button>
+            ) : (
+              event.title
+            )}
           </h3>
         )}
-        <p className={styles.meta}>
+        <p id={metaId} className={styles.meta}>
           {plain ? (
             <span className={styles.metaItem}>
               {isReminder && <BellIcon size={ICON_SIZES.small} />}
