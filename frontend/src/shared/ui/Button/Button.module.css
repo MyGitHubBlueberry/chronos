@@ -94,3 +94,24 @@
 
   cursor: not-allowed;
 }
+
+.button[aria-busy='true'] {
+  --button-border: transparent;
+
+  cursor: progress;
+}
+
+.primary[aria-busy='true'] {
+  --button-bg: var(--color-accent-fill);
+  --button-fg: var(--color-on-accent);
+}
+
+.default[aria-busy='true'] {
+  --button-bg: var(--color-surface);
+  --button-fg: var(--color-text-primary);
+}
+
+.destructive[aria-busy='true'] {
+  --button-bg: var(--color-surface);
+  --button-fg: var(--color-error-text);
+}
