@@ -1,6 +1,13 @@
 import { apiRequest } from '../../shared/api/index.js'
-import { EVENTS_API_PATHS, EVENTS_PAGE_LIMIT, EVENTS_QUERY_PARAMS, TASK_DONE_FIELD } from './eventsApi.constants.js'
+import {
+  EVENTS_API_PATHS,
+  EVENTS_MAX_RANGE_MS,
+  EVENTS_PAGE_LIMIT,
+  EVENTS_QUERY_PARAMS,
+  TASK_DONE_FIELD,
+} from './eventsApi.constants.js'
 import { fetchAllPages } from './fetchAllPages.js'
+import { splitDateRange } from './splitDateRange.js'
 import { toIsoParam } from './toIsoParam.js'
 import { toQueryString } from './toQueryString.js'
 
@@ -14,7 +21,9 @@ export const getCalendar = (calendarId) => apiRequest(EVENTS_API_PATHS.calendar(
 
 export const getCalendarPreferences = (calendarId) => apiRequest(EVENTS_API_PATHS.preferences(calendarId))
 
-export const listEvents = (calendarId, { from, to, category, type } = {}) =>
+const rawEventKey = (raw) => `${raw._id}:${raw.occurrence_start_at ?? raw.start_at}`
+
+const listEventsInRange = (calendarId, { from, to, category, type }) =>
   fetchAllPages((page) =>
     apiRequest(
       `${EVENTS_API_PATHS.events(calendarId)}${toQueryString({
@@ -27,6 +36,13 @@ export const listEvents = (calendarId, { from, to, category, type } = {}) =>
       })}`,
     ),
   )
+
+export const listEvents = async (calendarId, { from, to, category, type } = {}) => {
+  const chunks = splitDateRange(from, to, EVENTS_MAX_RANGE_MS)
+  const pages = await Promise.all(chunks.map((chunk) => listEventsInRange(calendarId, { ...chunk, category, type })))
+
+  return [...new Map(pages.flat().map((raw) => [rawEventKey(raw), raw])).values()]
+}
 
 export const getEvent = (calendarId, eventId, { occurrenceStart } = {}) =>
   apiRequest(`${EVENTS_API_PATHS.event(calendarId, eventId)}${toOccurrenceQuery({ occurrenceStart })}`)

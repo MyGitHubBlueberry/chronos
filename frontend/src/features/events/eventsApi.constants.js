@@ -2,6 +2,8 @@ export const EVENTS_PAGE_LIMIT = 100
 
 export const FIRST_PAGE = 1
 
+export const EVENTS_MAX_RANGE_MS = 366 * 86_400_000
+
 export const EVENTS_API_PATHS = Object.freeze({
   calendar: (calendarId) => `/calendar/${encodeURIComponent(calendarId)}`,
   preferences: (calendarId) => `/calendar/${encodeURIComponent(calendarId)}/preferences`,
