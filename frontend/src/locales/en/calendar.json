@@ -52,7 +52,9 @@
     "undo": "Undo",
     "dismiss": "Dismiss",
     "created": "Calendar “{{title}}” created.",
-    "undoLabel": "Undo hiding {{title}}"
+    "undoLabel": "Undo hiding {{title}}",
+    "deleted": "Deleted “{{title}}”.",
+    "left": "You left “{{title}}”."
   },
   "newCalendarDialog": {
     "title": "New calendar",

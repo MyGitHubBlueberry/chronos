@@ -84,7 +84,13 @@ export const CALENDAR_NOTICE_TONES = Object.freeze({
 export const CALENDAR_NOTICE_KEYS = Object.freeze({
   hidden: 'notices.hidden',
   created: 'notices.created',
+  deleted: 'notices.deleted',
+  left: 'notices.left',
 })
+
+export const CALENDARS_LOCATION_NOTICE_KEY = 'notice'
+
+export const CALENDARS_LOCATION_NOTICE_DELAY_MS = 100
 
 export const CALENDARS_RESULTS_ANNOUNCE_DELAY_MS = 500
 

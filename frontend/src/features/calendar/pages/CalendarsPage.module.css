@@ -12,6 +12,10 @@
   gap: var(--spacing-lg);
 }
 
+.title:focus {
+  outline: none;
+}
+
 .newButton {
   display: none;
 }

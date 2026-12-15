@@ -13,6 +13,7 @@ import NewCalendarDialog from '../components/NewCalendarDialog.jsx'
 import { useCalendarFilters } from '../hooks/useCalendarFilters.js'
 import { useCalendarPreferenceActions } from '../hooks/useCalendarPreferenceActions.js'
 import { useCalendarsNotice } from '../hooks/useCalendarsNotice.js'
+import { useLocationNotice } from '../hooks/useLocationNotice.js'
 import { usePendingFocus } from '../hooks/usePendingFocus.js'
 import { isPointerEvent } from '../isPointerEvent.js'
 import { groupCalendars } from '../queries/groupCalendars.js'
@@ -30,16 +31,20 @@ const CalendarsPage = () => {
   const { t } = useTranslation('calendar')
   const calendars = useCalendars()
   const { filters, setQuery, toggleFilter, setFilter, clearFilters } = useCalendarFilters()
-  const { notice, showHiddenNotice, showCreatedNotice, showErrorNotice, dismissNotice } = useCalendarsNotice()
+  const { notice, showHiddenNotice, showCreatedNotice, showInfoNotice, showErrorNotice, dismissNotice } =
+    useCalendarsNotice()
   const { toggleFavorite, setHidden } = useCalendarPreferenceActions({ onError: showErrorNotice })
   const requestFocus = usePendingFocus(calendars)
   const searchRef = useRef(null)
+  const titleRef = useRef(null)
   const [isDialogOpen, setDialogOpen] = useState(false)
   const groups = groupCalendars(calendars, filters)
   const emptyState = getCalendarsEmptyState({ calendars, groups, filters })
   const query = filters.query.trim()
   const resultsCount = groups.favorites.length + groups.others.length
   const resultsMessage = emptyState ? t(emptyState.titleKey, { query }) : t('results', { count: resultsCount })
+
+  useLocationNotice({ titleRef, onNotice: showInfoNotice })
 
   const handleToggleFavorite = (calendar, event) => {
     const neighbour = findNeighbour([...groups.favorites, ...groups.others], calendar)
@@ -91,7 +96,9 @@ const CalendarsPage = () => {
   return (
     <div className={styles.page}>
       <div className={styles.header}>
-        <h1>{t('title')}</h1>
+        <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
+          {t('title')}
+        </h1>
         <Button className={styles.newButton} onClick={openDialog}>
           <PlusIcon aria-hidden="true" />
           {t('newCalendar')}
