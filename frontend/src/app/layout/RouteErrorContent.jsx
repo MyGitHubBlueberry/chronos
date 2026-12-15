@@ -10,16 +10,20 @@ import styles from './RouteErrorContent.module.css'
 const COPY_KEYS_BY_KIND = Object.freeze({
   [ROUTE_ERROR_KINDS.notFound]: { title: 'routeError.notFoundTitle', text: 'routeError.notFoundText' },
   [ROUTE_ERROR_KINDS.network]: { title: 'routeError.networkTitle', text: 'routeError.networkText' },
+  [ROUTE_ERROR_KINDS.chunkLoad]: { title: 'routeError.chunkLoadTitle', text: 'routeError.chunkLoadText' },
   [ROUTE_ERROR_KINDS.unknown]: { title: 'routeError.title', text: 'routeError.text' },
 })
 
-const RouteErrorContent = () => {
+const reloadPage = () => window.location.reload()
+
+const RouteErrorContent = ({ kind: kindOverride }) => {
   const { t } = useTranslation('app')
   const error = useRouteError()
   const revalidator = useRevalidator()
   const titleRef = useRef(null)
-  const kind = toRouteErrorKind(error)
+  const kind = kindOverride ?? toRouteErrorKind(error)
   const isNotFound = kind === ROUTE_ERROR_KINDS.notFound
+  const isChunkLoad = kind === ROUTE_ERROR_KINDS.chunkLoad
   const isRetrying = revalidator.state !== REVALIDATOR_IDLE_STATE
 
   useEffect(() => {
@@ -37,7 +41,12 @@ const RouteErrorContent = () => {
       </h1>
       <p className={styles.text}>{t(COPY_KEYS_BY_KIND[kind].text)}</p>
       <div className={styles.actions}>
-        {!isNotFound && (
+        {isChunkLoad && (
+          <Button variant="primary" onClick={reloadPage}>
+            {t('routeError.reload')}
+          </Button>
+        )}
+        {!isNotFound && !isChunkLoad && (
           <Button
             variant="primary"
             className={styles.retry}

@@ -7,6 +7,7 @@ import { notificationsRoutes } from '../features/notifications/notifications.rou
 import { settingsRoutes } from '../features/settings/settings.routes.jsx'
 import { devRoutes } from '../dev/dev.routes.js'
 import AppLayout from './layout/AppLayout.jsx'
+import AppShellFallback from './layout/AppShellFallback.jsx'
 import AppRouteError from './layout/AppRouteError.jsx'
 import { requireSessionLoader } from './loaders/requireSessionLoader.js'
 import { rootRedirectLoader } from './loaders/rootRedirectLoader.js'
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
   {
     Component: AppLayout,
     ErrorBoundary: AppRouteError,
+    HydrateFallback: AppShellFallback,
     loader: requireSessionLoader,
     shouldRevalidate: () => true,
     children: [...calendarRoutes, ...eventsRoutes, ...calendarSettingsRoutes, ...notificationsRoutes, ...settingsRoutes],

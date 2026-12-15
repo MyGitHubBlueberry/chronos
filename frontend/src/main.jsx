@@ -6,10 +6,12 @@ import '@fontsource-variable/inter/wght.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import { router } from './app/router.jsx'
+import { reloadOnPreloadError } from './app/routing/reloadOnPreloadError.js'
 import { queryClient } from './shared/query/index.js'
 import { startThemeSync } from './shared/theme/index.js'
 
 startThemeSync()
+reloadOnPreloadError(router)
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

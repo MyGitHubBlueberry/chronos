@@ -1,0 +1,51 @@
+.bar {
+  --navigation-progress-delay: 300ms;
+
+  position: fixed;
+  z-index: 30;
+  inset-block-start: env(safe-area-inset-top, 0px);
+  inset-inline: 0;
+  block-size: 2px;
+  background-color: var(--color-accent);
+  opacity: 0;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+  animation:
+    navigation-progress-reveal 0s linear var(--navigation-progress-delay) forwards,
+    navigation-progress-advance 10s cubic-bezier(0.08, 0.6, 0.2, 1) var(--navigation-progress-delay) forwards;
+}
+
+.bar:dir(rtl) {
+  transform-origin: right;
+}
+
+@keyframes navigation-progress-reveal {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes navigation-progress-advance {
+  from {
+    transform: scaleX(0.08);
+  }
+
+  to {
+    transform: scaleX(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transform: none;
+    animation: navigation-progress-reveal 0s linear var(--navigation-progress-delay) forwards;
+  }
+}
+
+@media (forced-colors: active) {
+  .bar {
+    forced-color-adjust: none;
+    background-color: Highlight;
+  }
+}

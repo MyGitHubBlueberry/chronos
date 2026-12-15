@@ -34,5 +34,6 @@ export const REVALIDATOR_IDLE_STATE = 'idle'
 export const ROUTE_ERROR_KINDS = Object.freeze({
   notFound: 'notFound',
   network: 'network',
+  chunkLoad: 'chunkLoad',
   unknown: 'unknown',
 })
