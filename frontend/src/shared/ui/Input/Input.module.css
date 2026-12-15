@@ -19,7 +19,7 @@
 
   display: block;
   inline-size: 100%;
-  min-block-size: 42px;
+  min-block-size: 44px;
   padding-block: var(--spacing-sm);
   padding-inline: var(--spacing-md);
   border: 1px solid var(--input-border);
@@ -73,7 +73,7 @@
 }
 
 .error {
-  color: var(--color-error);
+  color: var(--color-error-text);
   font-size: var(--font-size-footnote);
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height-base);

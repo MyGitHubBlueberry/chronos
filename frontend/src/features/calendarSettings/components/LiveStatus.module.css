@@ -1,0 +1,13 @@
+.status {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-body);
+}
+
+.status:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -1,0 +1,109 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-inline-size: 0;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: var(--spacing-xs) var(--spacing-md);
+  margin-inline: calc(-1 * var(--spacing-xs));
+}
+
+@media (min-width: 768px) {
+  .swatches {
+    grid-template-columns: repeat(8, 44px);
+    column-gap: var(--spacing-xs);
+  }
+}
+
+.swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+  appearance: none;
+}
+
+.dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  background-color: var(--swatch-color);
+  color: var(--color-on-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-text-primary) 12%, transparent);
+  transition:
+    box-shadow 150ms ease,
+    scale 150ms ease;
+}
+
+.check {
+  opacity: 0;
+  filter: drop-shadow(0 0 1px color-mix(in srgb, black 40%, transparent));
+  transition: opacity 150ms ease;
+}
+
+.input:checked + .dot {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-text-primary);
+}
+
+.input:checked + .dot .check {
+  opacity: 1;
+}
+
+.input:focus-visible + .dot {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .swatch:active .dot {
+    scale: 0.92;
+  }
+}
+
+.error {
+  color: var(--color-error-text);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-base);
+}
+
+@media (forced-colors: active) {
+  .dot {
+    forced-color-adjust: none;
+  }
+
+  .input:checked + .dot {
+    outline: 2px solid CanvasText;
+    outline-offset: 3px;
+  }
+
+  .input:focus-visible + .dot {
+    outline-color: Highlight;
+  }
+}

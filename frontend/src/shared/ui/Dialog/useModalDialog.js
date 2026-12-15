@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { DIALOG_CLOSED_BY } from './Dialog.constants.js'
+import { registerModal, unregisterModal } from './modalStack.js'
 
 const useModalDialog = ({ open, onClose, dismissible = true, initialFocusRef }) => {
   const dialogRef = useRef(null)
@@ -21,6 +22,18 @@ const useModalDialog = ({ open, onClose, dismissible = true, initialFocusRef }) 
       dialog.close()
     }
   }, [open, initialFocusRef])
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+
+    if (!open || !dialog) {
+      return undefined
+    }
+
+    registerModal(dialog)
+
+    return () => unregisterModal(dialog)
+  }, [open])
 
   const handleClose = () => {
     if (open) {

@@ -30,8 +30,8 @@
 .iconButton::before {
   content: '';
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  top: 50%;
+  left: 50%;
   inline-size: max(100%, 44px);
   block-size: max(100%, 44px);
   translate: -50% -50%;
@@ -46,9 +46,14 @@
   --icon-button-bg: var(--color-surface);
 }
 
-.iconButton:is([aria-pressed='true'], [aria-current='page']) {
+.iconButton[aria-current='page'] {
   --icon-button-bg: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface));
   --icon-button-fg: var(--color-accent);
+}
+
+.iconButton[aria-pressed='true'] {
+  --icon-button-bg: var(--color-accent-fill);
+  --icon-button-fg: var(--color-on-accent);
 }
 
 .glyph {
@@ -77,8 +82,12 @@
     --icon-button-fg: var(--color-text-primary);
   }
 
-  .iconButton:is([aria-pressed='true'], [aria-current='page']):hover:not(:disabled) {
+  .iconButton[aria-current='page']:hover:not(:disabled) {
     --icon-button-bg: color-mix(in oklab, var(--color-accent) 22%, var(--color-surface));
+  }
+
+  .iconButton[aria-pressed='true']:hover:not(:disabled) {
+    --icon-button-bg: var(--color-accent-fill-hover);
   }
 }
 
@@ -90,8 +99,12 @@
   --icon-button-bg: color-mix(in oklab, var(--color-surface) 84%, var(--color-text-primary));
 }
 
-.iconButton:is([aria-pressed='true'], [aria-current='page']):active:not(:disabled) {
+.iconButton[aria-current='page']:active:not(:disabled) {
   --icon-button-bg: color-mix(in oklab, var(--color-accent) 28%, var(--color-surface));
+}
+
+.iconButton[aria-pressed='true']:active:not(:disabled) {
+  --icon-button-bg: var(--color-accent-fill-active);
 }
 
 .iconButton:disabled {
@@ -103,8 +116,8 @@
 .tooltip {
   position: absolute;
   z-index: 1;
-  inset-block-start: calc(100% + var(--spacing-sm));
-  inset-inline-start: 50%;
+  top: calc(100% + var(--spacing-sm));
+  left: 50%;
   padding-block: var(--spacing-xs);
   padding-inline: var(--spacing-sm);
   border-radius: var(--radius-sm);
@@ -157,5 +170,28 @@
     translate: none;
     position-anchor: --icon-button;
     position-area: bottom;
+  }
+}
+
+@media (forced-colors: active) {
+  .iconButton[aria-pressed='true'],
+  .iconButton[aria-current='page'] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .iconButton[aria-pressed='true']:disabled {
+    background-color: GrayText;
+    color: Canvas;
+  }
+
+  .iconButton:focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .tooltip {
+    forced-color-adjust: auto;
+    border: 1px solid CanvasText;
   }
 }

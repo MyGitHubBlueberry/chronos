@@ -7,7 +7,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-sm);
-  min-block-size: 42px;
+  min-block-size: 44px;
   padding-block: var(--spacing-sm);
   padding-inline: var(--spacing-xl);
   border: 1px solid var(--button-border);
@@ -49,28 +49,69 @@
   --button-fg: var(--color-text-primary);
 }
 
+.destructive {
+  --button-bg: var(--color-surface);
+  --button-fg: var(--color-error-text);
+}
+
 @media (hover: hover) {
-  .primary:hover:not(:disabled) {
+  .primary:hover:not(:disabled, [aria-disabled='true']) {
     --button-bg: var(--color-accent-fill-hover);
   }
 
-  .default:hover:not(:disabled) {
+  .default:hover:not(:disabled, [aria-disabled='true']) {
     --button-bg: color-mix(in oklab, var(--color-surface) 92%, var(--color-text-primary));
+  }
+
+  .destructive:hover:not(:disabled, [aria-disabled='true']) {
+    --button-bg: light-dark(
+      color-mix(in oklab, var(--color-background) 94%, var(--color-error)),
+      color-mix(in oklab, var(--color-surface) 94%, var(--color-error))
+    );
   }
 }
 
-.primary:active:not(:disabled) {
+.primary:active:not(:disabled, [aria-disabled='true']) {
   --button-bg: var(--color-accent-fill-active);
 }
 
-.default:active:not(:disabled) {
+.default:active:not(:disabled, [aria-disabled='true']) {
   --button-bg: color-mix(in oklab, var(--color-surface) 84%, var(--color-text-primary));
 }
 
-.button:disabled {
+.destructive:active:not(:disabled, [aria-disabled='true']) {
+  --button-bg: light-dark(
+    color-mix(in oklab, var(--color-background) 90%, var(--color-error)),
+    color-mix(in oklab, var(--color-background) 82%, var(--color-error))
+  );
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
   --button-bg: var(--color-border);
   --button-fg: var(--color-text-muted);
   --button-border: var(--color-text-muted);
 
   cursor: not-allowed;
+}
+
+.button[aria-busy='true'] {
+  --button-border: transparent;
+
+  cursor: progress;
+}
+
+.primary[aria-busy='true'] {
+  --button-bg: var(--color-accent-fill);
+  --button-fg: var(--color-on-accent);
+}
+
+.default[aria-busy='true'] {
+  --button-bg: var(--color-surface);
+  --button-fg: var(--color-text-primary);
+}
+
+.destructive[aria-busy='true'] {
+  --button-bg: var(--color-surface);
+  --button-fg: var(--color-error-text);
 }

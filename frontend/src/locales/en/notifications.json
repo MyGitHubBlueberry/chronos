@@ -1,4 +1,140 @@
 {
   "title": "Notifications",
-  "comingSoon": "Your notifications are coming soon."
+  "close": "Close notifications",
+  "unread": "Unread",
+  "filtersLabel": "Filter by type",
+  "showRead": "Show read",
+  "markAllRead": "Mark all as read",
+  "loading": "Loading notifications…",
+  "loadError": "Couldn't load notifications.",
+  "retry": "Try again",
+  "loadMore": "Load more",
+  "loadingMore": "Loading…",
+  "loadMoreError": "Couldn't load more notifications.",
+  "groups": {
+    "all": "All",
+    "invites": "Invitations",
+    "calendarUpdates": "Calendar updates",
+    "reminders": "Reminders"
+  },
+  "fallback": {
+    "title": "Notification",
+    "description": "You have a new notification."
+  },
+  "types": {
+    "invite_received": {
+      "title": "Calendar invitation",
+      "description": "You've been invited to join {{calendar}}.",
+      "descriptionGeneric": "You've been invited to join a calendar."
+    },
+    "invite_accepted": {
+      "title": "Invitation accepted",
+      "description": "Someone accepted your invitation to {{calendar}}.",
+      "descriptionGeneric": "Someone accepted your invitation."
+    },
+    "invite_declined": {
+      "title": "Invitation declined",
+      "description": "Someone declined your invitation to {{calendar}}.",
+      "descriptionGeneric": "Someone declined your invitation."
+    },
+    "invite_revoked": {
+      "title": "Invitation withdrawn",
+      "description": "Your invitation to {{calendar}} was withdrawn.",
+      "descriptionGeneric": "An invitation to you was withdrawn."
+    },
+    "member_joined": {
+      "title": "New member",
+      "description": "Someone joined {{calendar}}.",
+      "descriptionGeneric": "Someone joined your calendar."
+    },
+    "member_removed": {
+      "title": "Removed from a calendar",
+      "description": "You're no longer a member of {{calendar}}.",
+      "descriptionGeneric": "You're no longer a member of a calendar."
+    },
+    "permissions_changed": {
+      "title": "Permissions changed",
+      "description": "Your permissions in {{calendar}} were updated.",
+      "descriptionGeneric": "Your permissions in a calendar were updated."
+    },
+    "calendar_archived": {
+      "title": "Calendar archived",
+      "description": "{{calendar}} was archived.",
+      "descriptionGeneric": "A calendar you belong to was archived."
+    },
+    "calendar_deleted": {
+      "title": "Calendar deleted",
+      "description": "{{calendar}} was deleted.",
+      "descriptionGeneric": "A calendar you belonged to was deleted."
+    },
+    "event_created": {
+      "title": "New event",
+      "description": "“{{title}}” was added to {{calendar}}.",
+      "descriptionGeneric": "An event was added to a calendar."
+    },
+    "event_updated": {
+      "title": "Event updated",
+      "description": "“{{title}}” in {{calendar}} was changed.",
+      "descriptionGeneric": "An event in a calendar was changed."
+    },
+    "event_cancelled": {
+      "title": "Event cancelled",
+      "description": "“{{title}}” in {{calendar}} was cancelled.",
+      "descriptionGeneric": "An event in a calendar was cancelled."
+    },
+    "reminder_due": {
+      "title": "Reminder",
+      "description": "“{{title}}” in {{calendar}} is due.",
+      "descriptionGeneric": "You have a reminder due."
+    },
+    "event_upcoming": {
+      "title": "Event starting soon",
+      "description": "“{{title}}” in {{calendar}} is about to start.",
+      "descriptionGeneric": "An event is about to start."
+    }
+  },
+  "actions": {
+    "accept": "Accept",
+    "decline": "Decline",
+    "accepting": "Accepting…",
+    "declining": "Declining…",
+    "accepted": "Invitation accepted.",
+    "declined": "Invitation declined."
+  },
+  "empty": {
+    "all": {
+      "unread": "You're all caught up.",
+      "any": "No notifications yet."
+    },
+    "invites": {
+      "unread": "No unread invitations.",
+      "any": "No invitations yet."
+    },
+    "calendarUpdates": {
+      "unread": "No unread calendar updates.",
+      "any": "No calendar updates yet."
+    },
+    "reminders": {
+      "unread": "No unread reminders.",
+      "any": "No reminders yet."
+    },
+    "showReadHint": "Turn on Show read to see earlier notifications.",
+    "loadMoreHint": "Older notifications may match. Load more to check."
+  },
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "invalid": "That request wasn't valid. Please try again.",
+    "forbidden": "You don't have permission to do that.",
+    "notFound": "This notification or invitation no longer exists.",
+    "inviteNoLongerPending": "This invitation is no longer pending.",
+    "unknown": "Something went wrong. Please try again.",
+    "calendarUnavailable": "This calendar is archived or can't be joined anymore.",
+    "senderCannotInvite": "The person who invited you can no longer add members to this calendar.",
+    "emailNotConfirmed": "Verify your email address before responding to invitations."
+  },
+  "markAllReadDone": "All notifications marked as read.",
+  "hints": {
+    "markRead": "Marks it as read.",
+    "openAndMarkRead": "Opens the calendar and marks it as read."
+  }
 }

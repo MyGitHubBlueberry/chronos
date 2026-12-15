@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Form, useNavigate } from 'react-router'
+import { Form, useLoaderData, useNavigate } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
-import { ApiError, clearSession, getSessionUser, updateSessionUser } from '../../../shared/api/index.js'
+import { ApiError, clearSession, updateSessionUser } from '../../../shared/api/index.js'
 import { THEME_PREFERENCES, THEMES, useTheme } from '../../../shared/theme/index.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import Switch from '../../../shared/ui/Switch/Switch.jsx'
@@ -26,7 +26,8 @@ import styles from './SettingsPage.module.css'
 const SettingsPage = () => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
-  const [user, setUser] = useState(() => getSessionUser())
+  const { user: loaderUser } = useLoaderData()
+  const [user, setUser] = useState(loaderUser)
   const { resolvedTheme, setPreference } = useTheme()
   const isDark = resolvedTheme === THEMES.dark
 

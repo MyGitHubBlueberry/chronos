@@ -1,0 +1,36 @@
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.search {
+  flex: 1;
+}
+
+.toggles {
+  display: none;
+  flex-shrink: 0;
+  gap: var(--spacing-md);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md) var(--spacing-sm);
+}
+
+@media (min-width: 768px) and (hover: hover) {
+  .toolbar {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .toggles {
+    display: flex;
+  }
+
+  .chips {
+    display: none;
+  }
+}

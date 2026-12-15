@@ -1,0 +1,17 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 18px;
+  block-size: 18px;
+  padding-inline: var(--spacing-xs);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-accent-fill);
+  box-shadow: 0 0 0 2px var(--badge-ring, var(--color-background));
+  color: var(--color-on-accent);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  pointer-events: none;
+}

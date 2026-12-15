@@ -1,8 +1,9 @@
 import { ROUTES } from '../../../app/routes.constants.js'
 import { createFormAction } from '../../../shared/forms/index.js'
 import { register } from '../api.js'
-import { REGISTER_ERROR_KEYS_BY_STATUS, REGISTER_FIELDS } from '../auth.constants.js'
+import { EMAIL_FIELD, REGISTER_ERROR_KEYS_BY_STATUS, REGISTER_FIELDS } from '../auth.constants.js'
 import { registerSchema } from '../auth.schemas.js'
+import { withRedirectTarget } from '../redirectTarget.js'
 import { withRegistrationDefaults } from '../registerDefaults.js'
 
 export const registerAction = createFormAction({
@@ -12,6 +13,7 @@ export const registerAction = createFormAction({
     return { email: data[REGISTER_FIELDS.email] }
   },
   errorKeysByStatus: REGISTER_ERROR_KEYS_BY_STATUS,
-  redirectTo: ({ email }) => `${ROUTES.verifyEmail}?email=${encodeURIComponent(email)}`,
+  redirectTo: ({ email }, request) =>
+    withRedirectTarget(ROUTES.verifyEmail, new URL(request.url).search, { [EMAIL_FIELD]: email }),
   echoFields: [REGISTER_FIELDS.login, REGISTER_FIELDS.email],
 })

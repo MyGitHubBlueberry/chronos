@@ -1,0 +1,26 @@
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-xxl);
+  padding-inline: var(--spacing-lg);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+.title {
+  max-inline-size: 32ch;
+  font-size: max(var(--font-size-h3), 1.125rem);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  max-inline-size: 48ch;
+  color: var(--color-text-secondary);
+}
+
+.action {
+  margin-block-start: var(--spacing-sm);
+}

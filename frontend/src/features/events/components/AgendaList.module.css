@@ -1,0 +1,59 @@
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.headingRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-xs) var(--spacing-md);
+}
+
+.heading {
+  font-size: max(var(--font-size-h4), 1rem);
+  font-weight: var(--font-weight-semibold);
+}
+
+.heading:focus {
+  outline: none;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.updating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-base);
+}
+
+.spinner {
+  inline-size: 12px;
+  block-size: 12px;
+  border: 2px solid var(--color-border);
+  border-block-start-color: var(--color-text-secondary);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.loading {
+  padding-block: var(--spacing-xl);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-subheadline);
+  text-align: center;
+}

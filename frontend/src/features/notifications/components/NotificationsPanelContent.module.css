@@ -1,0 +1,22 @@
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding-block: var(--spacing-xxl);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-body);
+  text-align: center;
+}
+
+.state .retry {
+  --button-bg: color-mix(in oklab, var(--color-text-primary) 7%, transparent);
+
+  min-block-size: 44px;
+}
+
+.state .retry[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}

@@ -1,0 +1,56 @@
+.block {
+  position: absolute;
+  inset-block-start: calc(var(--block-top) * var(--timeline-hour-size) / 60);
+  inset-inline-start: calc(100% * var(--block-column) / var(--block-columns));
+  display: flex;
+  inline-size: calc(100% / var(--block-columns));
+  block-size: calc(var(--block-height) * var(--timeline-hour-size) / 60);
+  padding-block-end: 2px;
+  padding-inline-end: 2px;
+}
+
+.block:focus-within,
+.block:hover {
+  z-index: 2;
+}
+
+.open {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  justify-content: center;
+  min-inline-size: 0;
+  padding: var(--spacing-sm);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-subheadline);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.open:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .open:hover {
+    background-color: var(--color-surface);
+  }
+}
+
+@media (forced-colors: active) {
+  .open {
+    border-color: ButtonText;
+  }
+
+  .open:focus-visible {
+    outline-color: Highlight;
+  }
+}

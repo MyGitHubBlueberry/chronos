@@ -1,0 +1,67 @@
+.dates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.allDay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.allDayLocked label {
+  cursor: not-allowed;
+}
+
+.allDayLocked label > span:last-child {
+  opacity: 0.55;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-md);
+  align-items: start;
+}
+
+.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.input input {
+  font-variant-numeric: tabular-nums;
+}
+
+.input input::-webkit-date-and-time-value {
+  text-align: start;
+}
+
+.input input::-webkit-calendar-picker-indicator {
+  margin-inline-start: var(--spacing-xs);
+  cursor: pointer;
+}
+
+.locked input {
+  --input-bg: color-mix(in oklab, var(--color-surface) 94%, var(--color-text-primary));
+  --input-border: var(--color-border);
+
+  color: var(--color-text-primary);
+  cursor: default;
+}
+
+.locked input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-body);
+}
+
+@media (forced-colors: active) {
+  .locked input {
+    border-style: dashed;
+  }
+}

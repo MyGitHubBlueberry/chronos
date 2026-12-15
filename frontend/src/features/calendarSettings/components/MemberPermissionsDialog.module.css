@@ -1,0 +1,48 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-block-end: var(--spacing-xs);
+  padding: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-subheadline);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+}
+
+.removeRow {
+  padding-block-start: var(--spacing-lg);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.remove {
+  inline-size: 100%;
+  min-block-size: 44px;
+  border-color: color-mix(in oklab, var(--color-error-text) 40%, transparent);
+}
+
+.failures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.failures:empty {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.failure {
+  color: var(--color-error-text);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-body);
+}

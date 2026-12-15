@@ -2,6 +2,7 @@
   "buttons": {
     "primary": "Primary",
     "default": "Default",
+    "destructive": "Delete",
     "disabled": "Disabled"
   },
   "inputs": {
@@ -58,6 +59,32 @@
     "declined": "Show declined events",
     "disabledOff": "Sync with device",
     "disabledOn": "Use 24-hour time"
+  },
+  "segmentedControls": {
+    "heading": "Segmented controls",
+    "appearance": {
+      "legend": "Appearance",
+      "options": {
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      }
+    },
+    "view": {
+      "legend": "Calendar view",
+      "options": {
+        "day": "Day",
+        "week": "Week",
+        "month": "Month"
+      }
+    },
+    "disabled": {
+      "legend": "Week starts on",
+      "options": {
+        "monday": "Monday",
+        "sunday": "Sunday"
+      }
+    }
   },
   "checkboxes": {
     "heading": "Checkboxes",

@@ -1,10 +1,10 @@
 import ky, { isHTTPError } from 'ky'
 import { StatusCodes } from 'http-status-codes'
-import { API_BASE_URL, SESSION_REJECTED_STATUSES } from './api.constants.js'
+import { API_BASE_URL, REFRESH_LOCK_NAME, ROTATION_SETTLE_DELAY_MS, SESSION_REJECTED_STATUSES } from './api.constants.js'
 import { ApiError } from './ApiError.js'
 import { API_PATHS } from './apiPaths.constants.js'
 import { NetworkError } from './NetworkError.js'
-import { clearSession, getJwt, getRefreshToken, setSession } from './session.js'
+import { clearSession, expireSession, getJwt, getRefreshToken, setSession } from './session.js'
 
 const refreshState = { pending: null }
 
@@ -15,6 +15,33 @@ const attachAuthorization = ({ request, options }) => {
   if (isAuthed(options) && jwt) request.headers.set('Authorization', `Bearer ${jwt}`)
 }
 
+const requestRefresh = (token) => api.post(API_PATHS.refreshJwt, { json: { token }, context: { auth: false } }).json()
+
+const readSettledRefreshToken = async (rejectedToken) => {
+  if (getRefreshToken() !== rejectedToken) return getRefreshToken()
+
+  await new Promise((resolve) => setTimeout(resolve, ROTATION_SETTLE_DELAY_MS))
+
+  return getRefreshToken()
+}
+
+const refreshWithToken = async (token, canRetry) => {
+  try {
+    setSession(await requestRefresh(token))
+    return true
+  } catch (error) {
+    if (!SESSION_REJECTED_STATUSES.includes(error.status)) throw error
+
+    const storedToken = await readSettledRefreshToken(token)
+    const rotatedElsewhere = Boolean(storedToken) && storedToken !== token
+
+    if (rotatedElsewhere && canRetry) return refreshWithToken(storedToken, false)
+    if (!rotatedElsewhere) expireSession()
+
+    return false
+  }
+}
+
 const refreshSession = async () => {
   const token = getRefreshToken()
 
@@ -23,19 +50,14 @@ const refreshSession = async () => {
     return false
   }
 
-  try {
-    setSession(await api.post(API_PATHS.refreshJwt, { json: { token }, context: { auth: false } }).json())
-    return true
-  } catch (error) {
-    if (!SESSION_REJECTED_STATUSES.includes(error.status)) throw error
-
-    clearSession()
-    return false
-  }
+  return refreshWithToken(token, true)
 }
 
+const refreshExclusively = () =>
+  navigator.locks ? navigator.locks.request(REFRESH_LOCK_NAME, refreshSession) : refreshSession()
+
 const refreshOnce = () => {
-  refreshState.pending ??= refreshSession().finally(() => {
+  refreshState.pending ??= refreshExclusively().finally(() => {
     refreshState.pending = null
   })
   return refreshState.pending

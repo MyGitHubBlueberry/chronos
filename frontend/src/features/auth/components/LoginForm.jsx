@@ -25,7 +25,7 @@ const LoginForm = () => {
   useFocusInvalidField(formRef, submitRef, Object.values(LOGIN_FIELDS), actionData)
 
   return (
-    <Form ref={formRef} method="post" noValidate className={styles.form} aria-busy={isSubmitting || undefined}>
+    <Form ref={formRef} method="post" replace noValidate className={styles.form} aria-busy={isSubmitting || undefined}>
       <div className={styles.fields}>
         <Input
           label={t('login.loginLabel')}

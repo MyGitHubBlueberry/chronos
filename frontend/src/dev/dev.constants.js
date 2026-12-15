@@ -15,7 +15,6 @@ import {
   GearIcon,
   ICON_SIZES,
   ICON_STROKE_WIDTHS,
-  LinkIcon,
   LockResetIcon,
   MailBadgeIcon,
   PencilIcon,
@@ -61,10 +60,9 @@ export const SHOWCASE_ICONS = [
   { name: 'verified', Icon: VerifiedIcon },
   { name: 'lock-reset', Icon: LockResetIcon },
   { name: 'shield-envelope', Icon: ShieldEnvelopeIcon },
-  { name: 'link', Icon: LinkIcon },
 ]
 
-export const SHOWCASE_AUTH_ICON_NAMES = ['mail-badge', 'verified', 'lock-reset', 'shield-envelope', 'link']
+export const SHOWCASE_AUTH_ICON_NAMES = ['mail-badge', 'verified', 'lock-reset', 'shield-envelope']
 
 export const SHOWCASE_ICON_SIZES = [ICON_SIZES.small, ICON_SIZES.regular, ICON_SIZES.large]
 
@@ -253,4 +251,17 @@ export const SHOWCASE_DIALOGS = {
   confirm: 'confirm',
   form: 'form',
   locked: 'locked',
+}
+
+export const SHOWCASE_SEGMENTED_STACK_STYLE = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 'var(--spacing-xl)',
+  maxInlineSize: '420px',
+}
+
+export const SHOWCASE_SEGMENTED_CONTROLS = {
+  appearance: { name: 'showcase-appearance', values: ['system', 'light', 'dark'], initial: 'system' },
+  view: { name: 'showcase-calendar-view', values: ['day', 'week', 'month'], initial: 'week' },
+  disabled: { name: 'showcase-week-start', values: ['monday', 'sunday'], initial: 'monday' },
 }

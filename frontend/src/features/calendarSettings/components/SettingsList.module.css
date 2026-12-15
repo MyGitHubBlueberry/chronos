@@ -1,0 +1,21 @@
+.list {
+  --settings-separator-inset: var(--spacing-lg);
+
+  margin: 0;
+  padding: 0;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+  list-style: none;
+}
+
+.list > li {
+  position: relative;
+}
+
+.list > li + li::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--settings-separator-inset) 0;
+  border-block-start: 0.5px solid var(--color-border);
+}

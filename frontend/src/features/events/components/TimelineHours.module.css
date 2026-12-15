@@ -1,0 +1,27 @@
+.hours {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(24, var(--timeline-hour-size));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hour {
+  position: relative;
+  border-block-start: 1px solid var(--color-border);
+  margin-inline-start: var(--timeline-gutter);
+}
+
+.label {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(100% + var(--spacing-sm));
+  translate: 0 -50%;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+}

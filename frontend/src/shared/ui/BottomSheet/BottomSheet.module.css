@@ -58,6 +58,11 @@
   background-color: var(--color-backdrop);
 }
 
+.sheet[open][data-covered]::backdrop {
+  background-color: transparent;
+  transition: none;
+}
+
 @starting-style {
   .sheet[open]::backdrop {
     background-color: transparent;

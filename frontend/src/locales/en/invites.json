@@ -1,0 +1,84 @@
+{
+  "loading": {
+    "title": "Opening your invite…",
+    "body": "Checking the invite link."
+  },
+  "preview": {
+    "calendarTitle": "Join “{{calendar}}”",
+    "fallbackTitle": "You’ve been invited to a calendar",
+    "eventTitle": "Attend “{{event}}”",
+    "eventFallbackTitle": "You’ve been invited to an event",
+    "calendarBody": "You’ve been invited to this calendar.",
+    "calendarBodyFrom": "{{inviter}} invited you to this calendar.",
+    "eventBody": "You’ve been invited to this event in “{{calendar}}”.",
+    "eventBodyFrom": "{{inviter}} invited you to this event in “{{calendar}}”.",
+    "expires": "This invite expires on {{date}}.",
+    "join": "Join",
+    "joining": "Joining…",
+    "attend": "Attend",
+    "attending": "Accepting…",
+    "notNow": "Not now",
+    "guestLoginJoin": "Log in to join",
+    "guestLoginAttend": "Log in to attend",
+    "guestRegister": "Create account"
+  },
+  "status": {
+    "stillFailing": "Still couldn’t open the invite.",
+    "missing": {
+      "title": "This invite link is incomplete",
+      "body": "Open the invite link again, or ask for a new one."
+    },
+    "invalid": {
+      "title": "This invite isn’t valid",
+      "body": "It may have been revoked, or the link was copied incompletely. Ask the person who invited you for a new link."
+    },
+    "expired": {
+      "title": "This invite has expired",
+      "body": "Ask the person who invited you to send a new invite."
+    },
+    "used": {
+      "title": "This invite has already been used",
+      "body": "It was accepted or declined earlier. If you accepted it, the calendar is already in your list. Otherwise, ask for a new invite.",
+      "eventTitle": "This invite has already been used",
+      "eventBody": "It was accepted or declined earlier. Ask for a new invite if you still want to attend this event."
+    },
+    "unavailable": {
+      "title": "This calendar can’t be joined",
+      "body": "It may have been archived or deleted since the invite was sent.",
+      "eventTitle": "This event is no longer available",
+      "eventBody": "It may have been cancelled, or its calendar archived or deleted, since the invite was sent."
+    },
+    "inviterLostAccess": {
+      "title": "This invite is no longer active",
+      "body": "The person who invited you can no longer add members to this calendar. Ask a calendar owner for a new invite."
+    },
+    "alreadyMember": {
+      "title": "You’re already in “{{calendar}}”",
+      "body": "You’re a member of this calendar, so there’s nothing to join."
+    },
+    "network": {
+      "title": "We couldn’t open this invite",
+      "body": "Check your connection and try again."
+    },
+    "server": {
+      "title": "Chronos is having trouble",
+      "body": "Something went wrong on our side while opening this invite. Try again in a moment."
+    },
+    "unknown": {
+      "title": "Something went wrong",
+      "body": "We couldn’t open this invite. Please try again."
+    }
+  },
+  "errors": {
+    "network": "We couldn’t reach Chronos. Check your connection and try again.",
+    "server": "Chronos ran into a problem on its side. Try again in a moment.",
+    "emailNotConfirmed": "Confirm your email address before joining. Check your inbox for the confirmation link.",
+    "unknown": "Something went wrong while joining. Please try again."
+  },
+  "actions": {
+    "goToCalendars": "Go to calendars",
+    "openCalendar": "Open calendar",
+    "retry": "Try again",
+    "retrying": "Trying again…"
+  }
+}

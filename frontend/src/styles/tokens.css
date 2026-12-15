@@ -52,6 +52,7 @@
   --color-success: light-dark(#34c759, #30d158);
   --color-warning: light-dark(#ff9500, #ff9f0a);
   --color-error: light-dark(#d70015, #ff453a);
+  --color-error-text: color-mix(in oklab, var(--color-error) 70%, var(--color-text-primary));
   --color-info: light-dark(#5ac8fa, #64d2ff);
   --color-backdrop: rgb(0 0 0 / 0.5);
 }

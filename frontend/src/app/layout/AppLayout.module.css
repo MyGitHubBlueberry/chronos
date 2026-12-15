@@ -1,5 +1,10 @@
-.layout {
+:global(:root):has(.layout) {
+  --app-header-block-size: 64px;
   --app-tab-bar-block-size: 56px;
+}
+
+.layout {
+  --notifications-panel-inline-size: clamp(320px, 40vw, 400px);
   --app-gutter-inline: var(--spacing-xl);
   --fab-offset-bottom: var(--app-tab-bar-block-size);
 
@@ -51,12 +56,19 @@
 }
 
 @media (min-width: 768px) {
-  .layout {
+  :global(:root):has(.layout) {
     --app-tab-bar-block-size: 0px;
+  }
+
+  .layout {
     --app-gutter-inline: var(--spacing-xxl);
   }
 
   .main {
     padding-block-start: var(--spacing-xl);
+  }
+
+  .panelOpen .main {
+    padding-inline-end: calc(var(--notifications-panel-inline-size) + var(--app-gutter-inline));
   }
 }

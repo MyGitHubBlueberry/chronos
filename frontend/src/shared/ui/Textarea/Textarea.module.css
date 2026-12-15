@@ -1,0 +1,89 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  min-inline-size: 0;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+}
+
+.textarea {
+  --textarea-bg: var(--color-surface);
+  --textarea-fg: var(--color-text-primary);
+  --textarea-border: var(--color-border-strong);
+
+  display: block;
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding-block: var(--spacing-sm);
+  padding-inline: var(--spacing-md);
+  border: 1px solid var(--textarea-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--textarea-bg);
+  color: var(--textarea-fg);
+  font-family: var(--font-family-base);
+  font-size: max(1rem, var(--font-size-body));
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+  caret-color: var(--color-accent);
+  resize: vertical;
+  field-sizing: content;
+  max-block-size: 12lh;
+  appearance: none;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+@supports (field-sizing: content) {
+  .textarea {
+    min-block-size: calc(3lh + 2 * var(--spacing-sm) + 2px);
+  }
+}
+
+.textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .textarea:hover:not(:disabled, :focus, [aria-invalid="true"]) {
+    --textarea-border: color-mix(in oklab, var(--color-border-strong) 60%, var(--color-text-primary));
+  }
+}
+
+.textarea:focus {
+  --textarea-border: var(--color-accent);
+}
+
+.textarea:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.textarea[aria-invalid="true"] {
+  --textarea-border: var(--color-error);
+}
+
+.textarea:disabled {
+  --textarea-bg: var(--color-border);
+  --textarea-fg: var(--color-text-muted);
+  --textarea-border: var(--color-text-muted);
+
+  cursor: not-allowed;
+  opacity: 1;
+  -webkit-text-fill-color: var(--textarea-fg);
+}
+
+.error {
+  color: var(--color-error-text);
+  font-size: var(--font-size-footnote);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+}

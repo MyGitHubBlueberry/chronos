@@ -4,6 +4,7 @@ import Link from '../shared/ui/Link/Link.jsx'
 import IconShowcase from './IconShowcase.jsx'
 import IconButtonShowcase from './IconButtonShowcase.jsx'
 import SwitchShowcase from './SwitchShowcase.jsx'
+import SegmentedControlShowcase from './SegmentedControlShowcase.jsx'
 import CheckboxShowcase from './CheckboxShowcase.jsx'
 import ChipShowcase from './ChipShowcase.jsx'
 import AuthTabsShowcase from './AuthTabsShowcase.jsx'
@@ -23,6 +24,7 @@ const UiShowcase = () => (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--spacing-md)' }}>
       <Button>{buttons.primary}</Button>
       <Button variant="default">{buttons.default}</Button>
+      <Button variant="destructive">{buttons.destructive}</Button>
       <Button disabled>{buttons.disabled}</Button>
     </div>
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-lg)', maxInlineSize: '360px' }}>
@@ -45,6 +47,7 @@ const UiShowcase = () => (
     </div>
     <IconButtonShowcase />
     <SwitchShowcase />
+    <SegmentedControlShowcase />
     <CheckboxShowcase />
     <ChipShowcase />
     <AuthTabsShowcase />

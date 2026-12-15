@@ -25,6 +25,14 @@
     color 150ms ease;
 }
 
+.tab:first-child {
+  border-start-start-radius: inherit;
+}
+
+.tab:last-child {
+  border-start-end-radius: inherit;
+}
+
 .tab[aria-current='page'] {
   background-color: var(--color-surface);
   color: var(--color-text-primary);
@@ -44,6 +52,26 @@
 
 .tab:active:not([aria-current='page']) {
   background-color: color-mix(in oklab, var(--color-surface) 85%, black);
+}
+
+@media (forced-colors: active) {
+  .tabs {
+    border-block-end: 1px solid CanvasText;
+  }
+
+  .tab[aria-current='page'] {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .tab:focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .tab[aria-current='page']:focus-visible {
+    outline-color: HighlightText;
+  }
 }
 
 @media (min-width: 768px) {

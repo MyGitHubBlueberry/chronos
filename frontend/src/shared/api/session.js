@@ -2,6 +2,8 @@ import { REFRESH_TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from './api.constants.js'
 
 const state = { jwt: null, user: null }
 
+const sessionExpiredListeners = new Set()
+
 const readStoredUser = () => {
   try {
     return JSON.parse(localStorage.getItem(USER_STORAGE_KEY))
@@ -36,9 +38,33 @@ export const updateSessionUser = (user) => {
   localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
 }
 
+export const hasLiveSession = () => state.jwt !== null || state.user !== null
+
 export const clearSession = () => {
   state.jwt = null
   state.user = null
   localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY)
   localStorage.removeItem(USER_STORAGE_KEY)
+}
+
+export const onSessionExpired = (listener) => {
+  sessionExpiredListeners.add(listener)
+
+  return () => sessionExpiredListeners.delete(listener)
+}
+
+export const expireSession = () => {
+  clearSession()
+  sessionExpiredListeners.forEach((listener) => listener())
+}
+
+export const onRefreshTokenRemoved = (listener) => {
+  const handleStorage = ({ storageArea, key }) => {
+    const touchesToken = key === REFRESH_TOKEN_STORAGE_KEY || key === null
+    if (storageArea === localStorage && touchesToken && !getRefreshToken()) listener()
+  }
+
+  window.addEventListener('storage', handleStorage)
+
+  return () => window.removeEventListener('storage', handleStorage)
 }
