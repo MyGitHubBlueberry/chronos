@@ -57,6 +57,8 @@
 .segment {
   position: relative;
   display: flex;
+  min-inline-size: 0;
+  container-type: inline-size;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
@@ -96,6 +98,25 @@
   line-height: var(--line-height-base);
   text-align: center;
   transition: background-color 150ms ease;
+}
+
+.labelText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@container (width < 80px) {
+  .label {
+    padding-inline: 2px;
+  }
+}
+
+@container (width < 60px) {
+  .label {
+    font-size: var(--font-size-footnote);
+  }
 }
 
 .input:checked + .label {

@@ -27,7 +27,9 @@ const SegmentedControl = ({ legend, name, options, value, onChange, hideLegend =
               checked={option.value === value}
               onChange={(event) => onChange?.(option.value, event)}
             />
-            <span className={styles.label}>{option.label}</span>
+            <span className={styles.label}>
+              <span className={styles.labelText}>{option.label}</span>
+            </span>
           </label>
         ))}
       </div>
