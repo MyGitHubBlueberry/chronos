@@ -26,6 +26,7 @@ import {
   CALENDAR_VIEW_MODE_VALUES,
   CALENDAR_VIEW_MODES,
   CALENDAR_VIEW_UNIT_NAVIGATION_KEYS,
+  CREATE_SHORTCUT,
   TODAY_REFRESH_INTERVAL_MS,
 } from '../calendarView.constants.js'
 import { DATE_UNITS, WEEK_MIDDLE_DAY_INDEX } from '../dates/dates.constants.js'
@@ -40,6 +41,7 @@ import { formatPeriodLabel } from '../format/formatPeriodLabel.js'
 import { useCalendarViewParams } from '../hooks/useCalendarViewParams.js'
 import { isElementShown } from '../hooks/isElementShown.js'
 import { resolveViewEntry } from '../hooks/resolveViewEntry.js'
+import { useCreateShortcut } from '../hooks/useCreateShortcut.js'
 import { useEventDialogs } from '../hooks/useEventDialogs.js'
 import { useRecurringEventIds } from '../hooks/useRecurringEventIds.js'
 import { useTaskDoneToggle } from '../hooks/useTaskDoneToggle.js'
@@ -150,6 +152,7 @@ const CalendarViewPage = () => {
   })
 
   const handleCreateAt = canCreate ? (day, time) => dialogs.openCreate(day, time) : undefined
+  useCreateShortcut({ enabled: canCreate, onCreate: () => dialogs.openCreate(date) })
   const newEventTo = toNewEventPath(calendarId, { date, view, category: activeCategory, type })
 
   const focusArrival = useEffectEvent((value) => dialogs.focusArrival(value))
@@ -321,7 +324,14 @@ const CalendarViewPage = () => {
           />
         )}
         {canCreate && (
-          <Fab as={RouterLink} ref={fabRef} to={newEventTo} label={t('entry.newEvent')} className={styles.fab} />
+          <Fab
+            as={RouterLink}
+            ref={fabRef}
+            to={newEventTo}
+            label={t('entry.newEvent')}
+            aria-keyshortcuts={CREATE_SHORTCUT.ariaKeys}
+            className={styles.fab}
+          />
         )}
         <EventActionStatus status={dialogs.status} />
         <EventNoticeToast notice={dialogs.notice} onShowAll={dialogs.showAllFromNotice} onDismiss={dialogs.dismissNotice} />

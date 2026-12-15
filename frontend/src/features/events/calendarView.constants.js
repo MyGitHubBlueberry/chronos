@@ -1,5 +1,5 @@
 import { StatusCodes } from 'http-status-codes'
-import { KEYS } from '../../shared/keyboard/keys.constants.js'
+import { KEY_CODES, KEYS } from '../../shared/keyboard/keys.constants.js'
 import { DATE_UNITS } from './dates/dates.constants.js'
 
 export const EVENT_FALLBACK_COLOR = 'var(--color-border-strong)'
@@ -105,6 +105,12 @@ export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 export const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)'
 
 export const CREATE_SLOT_MINUTES = 30
+
+export const CREATE_SHORTCUT = Object.freeze({
+  key: KEYS.n,
+  code: KEY_CODES.n,
+  ariaKeys: KEYS.n.toUpperCase(),
+})
 
 export const TIMELINE_STYLE_PROPERTIES = Object.freeze({
   eventColor: '--event-color',

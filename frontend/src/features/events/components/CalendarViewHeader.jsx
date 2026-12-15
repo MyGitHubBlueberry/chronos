@@ -4,7 +4,7 @@ import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import { ChevronLeftIcon, ICON_SIZES, PlusIcon } from '../../../shared/ui/icons/index.js'
 import CalendarSettingsLink from '../../calendarSettings/components/CalendarSettingsLink.jsx'
-import { EVENT_FALLBACK_COLOR } from '../calendarView.constants.js'
+import { CREATE_SHORTCUT, EVENT_FALLBACK_COLOR } from '../calendarView.constants.js'
 import EventSearch from './EventSearch.jsx'
 import styles from './CalendarViewHeader.module.css'
 
@@ -41,7 +41,13 @@ const CalendarViewHeader = ({ calendar, canCreate, newButtonRef, newEventTo, dis
             onOpenEvent={onOpenSearchResult}
           />
           {canCreate && (
-            <Button as={RouterLink} ref={newButtonRef} to={newEventTo} className={styles.newButton}>
+            <Button
+              as={RouterLink}
+              ref={newButtonRef}
+              to={newEventTo}
+              aria-keyshortcuts={CREATE_SHORTCUT.ariaKeys}
+              className={styles.newButton}
+            >
               <PlusIcon aria-hidden="true" />
               {t('entry.newEvent')}
             </Button>
