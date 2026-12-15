@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { isolate, stripIsolates } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Input from '../../../shared/ui/Input/Input.jsx'
 import { FIELD_ERROR_KEYS } from '../calendarSettingsView.constants.js'
@@ -9,7 +10,7 @@ const DeleteCalendarDialog = ({ open, calendarTitle, isPending, error, onClose, 
   const inputRef = useRef(null)
   const [typed, setTyped] = useState('')
   const [isMismatch, setMismatch] = useState(false)
-  const matches = typed.trim() === calendarTitle.trim()
+  const matches = stripIsolates(typed).trim() === calendarTitle.trim()
 
   const confirm = () => {
     if (isPending) return
@@ -33,7 +34,7 @@ const DeleteCalendarDialog = ({ open, calendarTitle, isPending, error, onClose, 
       open={open}
       onClose={onClose}
       onConfirm={confirm}
-      title={t('deleteDialog.title', { title: calendarTitle })}
+      title={t('deleteDialog.title', { title: isolate(calendarTitle) })}
       description={t('deleteDialog.description')}
       confirmLabel={t('deleteDialog.confirm')}
       pendingLabel={t('deleteDialog.pending')}
@@ -45,7 +46,7 @@ const DeleteCalendarDialog = ({ open, calendarTitle, isPending, error, onClose, 
       <form noValidate onSubmit={handleSubmit}>
         <Input
           ref={inputRef}
-          label={t('deleteDialog.confirmLabel', { title: calendarTitle })}
+          label={t('deleteDialog.confirmLabel', { title: isolate(calendarTitle) })}
           value={typed}
           onChange={(event) => {
             setTyped(event.target.value)

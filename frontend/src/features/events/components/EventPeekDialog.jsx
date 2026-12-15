@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import Dialog from '../../../shared/ui/Dialog/Dialog.jsx'
@@ -13,9 +14,9 @@ import styles from './EventPeekDialog.module.css'
 
 const peekTitle = (t, { events, isGroup }) => {
   if (events.length === 0) return ''
-  if (!isGroup) return events[0].title
+  if (!isGroup) return <bdi>{events[0].title}</bdi>
 
-  return t('timeline.moreLabel', { count: events.length, time: formatGroupTimeRange(events) })
+  return t('timeline.moreLabel', { count: events.length, time: isolate(formatGroupTimeRange(events)) })
 }
 
 const EventPeekDialog = ({
@@ -92,7 +93,7 @@ const EventPeekDialog = ({
       open={open}
       onClose={onClose}
       size={DIALOG_SIZES.sm}
-      title={<bdi>{peekTitle(t, { events, isGroup })}</bdi>}
+      title={peekTitle(t, { events, isGroup })}
       closeLabel={t('peek.close')}
       actions={actions}
     >
@@ -119,7 +120,7 @@ const EventPeekDialog = ({
           />
           {errorKey && <InlineError>{t('agenda.taskError', { reason: t(errorKey) })}</InlineError>}
           {actionErrorKey && (
-            <InlineError>{t('peek.openError', { title: event.title, reason: t(actionErrorKey) })}</InlineError>
+            <InlineError>{t('peek.openError', { title: isolate(event.title), reason: t(actionErrorKey) })}</InlineError>
           )}
         </div>
       )}

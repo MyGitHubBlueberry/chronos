@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { TIMELINE_CLOSED_PEEK } from '../calendarView.constants.js'
 import { toDayKey } from '../dates/toDayKey.js'
 import { RECURRENCE_SCOPES } from '../events.constants.js'
@@ -121,7 +122,7 @@ export const useEventDialogs = ({
 
     setOpening({ key: event.key, kind })
     setOpenError(null)
-    announce(t('peek.loadingStatus', { title: event.title }))
+    announce(t('peek.loadingStatus', { title: isolate(event.title) }))
 
     try {
       const detail = await queryClient.fetchQuery(recurrenceLookupOptions(calendarId, event.id))
@@ -181,7 +182,7 @@ export const useEventDialogs = ({
 
       setNotice((current) => ({
         id: (current?.id ?? 0) + 1,
-        message: t(filterNoticeKey(kind, category), { category }),
+        message: t(filterNoticeKey(kind, category), { category: isolate(category) }),
         eventId,
         type,
         categoryId,
@@ -190,7 +191,7 @@ export const useEventDialogs = ({
       return
     }
 
-    announce(t(EVENT_STATUS_KEYS[kind], { title }))
+    announce(t(EVENT_STATUS_KEYS[kind], { title: isolate(title) }))
     requestFocus({
       selectors: [eventKeySelector(eventKey), eventIdSelector(eventId)],
       fallback: kind === EVENT_DIALOG_KINDS.create ? focusEntry : focusHeading,
@@ -203,7 +204,7 @@ export const useEventDialogs = ({
     const statusKey = scope ? DELETED_STATUS_KEYS[scope] : EVENT_STATUS_KEYS[EVENT_DIALOG_KINDS.remove]
 
     setRemoval((current) => ({ ...current, open: false }))
-    announce(t(statusKey, { title: event.title, date: dateFormatters.dayFull.format(event.start) }))
+    announce(t(statusKey, { title: isolate(event.title), date: dateFormatters.dayFull.format(event.start) }))
     requestFocus({ selectors: [eventKeySelector(neighbour?.key)], fallback: focusHeading })
   }
 

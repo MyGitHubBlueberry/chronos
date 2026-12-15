@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import Checkbox from '../../../shared/ui/Checkbox/Checkbox.jsx'
@@ -26,7 +27,7 @@ const MemberPermissionsDialog = ({ open, member, name, calendarId, canRemove, on
     <Dialog
       open={open}
       onClose={onClose}
-      title={t('memberDialog.title', { name })}
+      title={t('memberDialog.title', { name: isolate(name) })}
       description={t('memberDialog.description')}
       closeLabel={t('common.close')}
       actions={<Button onClick={onClose}>{t('common.done')}</Button>}

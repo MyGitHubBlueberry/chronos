@@ -30,7 +30,9 @@ const CalendarViewHeader = ({ calendar, canCreate, newButtonRef, onCreate }) => 
           style={{ '--calendar-color': calendar.displayColor ?? EVENT_FALLBACK_COLOR }}
           aria-hidden="true"
         />
-        <h1 className={styles.title}>{calendar.title}</h1>
+        <h1 className={styles.title}>
+          <bdi>{calendar.title}</bdi>
+        </h1>
         <div className={styles.actions}>
           {canCreate && (
             <Button ref={newButtonRef} className={styles.newButton} aria-haspopup="dialog" onClick={onCreate}>

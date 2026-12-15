@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Disclosure from '../../../shared/ui/Disclosure/Disclosure.jsx'
 import { FOCUS_FALLBACK_ATTRIBUTE, SETTINGS_DIALOGS } from '../calendarSettingsView.constants.js'
@@ -66,7 +67,7 @@ const MembersSection = ({ calendarId, capabilities }) => {
     removeMember.mutateAsync({ calendarId, userId }).then(
       () => {
         closeDialog()
-        setStatus(t('members.removed', { name }))
+        setStatus(t('members.removed', { name: isolate(name) }))
         restoreFocus()
       },
       () => undefined,
@@ -109,7 +110,7 @@ const MembersSection = ({ calendarId, capabilities }) => {
           open={dialog.kind === SETTINGS_DIALOGS.remove}
           onClose={backToManage}
           onConfirm={handleRemove}
-          title={t('removeMember.title', { name: dialog.name })}
+          title={t('removeMember.title', { name: isolate(dialog.name) })}
           description={t('removeMember.description')}
           confirmLabel={t('removeMember.confirm')}
           pendingLabel={t('removeMember.pending')}

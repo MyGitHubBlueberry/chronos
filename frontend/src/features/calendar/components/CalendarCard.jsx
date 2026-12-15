@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import { generatePath, Link } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Card from '../../../shared/ui/Card/Card.jsx'
 import IconButton from '../../../shared/ui/IconButton/IconButton.jsx'
@@ -32,7 +33,7 @@ const CalendarCard = ({ calendar, onToggleFavorite, onToggleHidden }) => {
             to={generatePath(ROUTES.calendar, { calendarId: calendar.id })}
             className={styles.link}
           >
-            {calendar.title}
+            <bdi>{calendar.title}</bdi>
           </Link>
         </h3>
         <div className={styles.actions}>
@@ -41,7 +42,7 @@ const CalendarCard = ({ calendar, onToggleFavorite, onToggleHidden }) => {
               id={toCalendarElementId(CALENDAR_ELEMENT_ID_PREFIXES.hide, calendar.id)}
               size={ICON_BUTTON_SIZES.sm}
               label={t('card.hide')}
-              aria-label={t('card.hideLabel', { title: calendar.title })}
+              aria-label={t('card.hideLabel', { title: isolate(calendar.title) })}
               pressed={calendar.isHidden}
               icon={<EyeSlashIcon />}
               className={clsx(styles.action, !calendar.isHidden && styles.revealOnHover)}
@@ -52,7 +53,7 @@ const CalendarCard = ({ calendar, onToggleFavorite, onToggleHidden }) => {
             id={toCalendarElementId(CALENDAR_ELEMENT_ID_PREFIXES.favorite, calendar.id)}
             size={ICON_BUTTON_SIZES.sm}
             label={t('card.favorite')}
-            aria-label={t('card.favoriteLabel', { title: calendar.title })}
+            aria-label={t('card.favoriteLabel', { title: isolate(calendar.title) })}
             pressed={calendar.isFavorited}
             icon={calendar.isFavorited ? <StarFilledIcon /> : <StarIcon />}
             className={styles.action}
@@ -62,7 +63,7 @@ const CalendarCard = ({ calendar, onToggleFavorite, onToggleHidden }) => {
       </div>
       {calendar.descriptionPreview && <p className={styles.description}>{calendar.descriptionPreview}</p>}
       {meta.length > 0 && (
-        <ul role="list" aria-label={t('card.metaLabel', { title: calendar.title })} className={styles.meta}>
+        <ul role="list" aria-label={t('card.metaLabel', { title: isolate(calendar.title) })} className={styles.meta}>
           {meta.map(({ key, labelKey, count, Icon }) => (
             <li key={key} className={styles.metaItem}>
               {Icon && <Icon className={styles.metaIcon} {...CALENDAR_CARD_META_ICON} />}

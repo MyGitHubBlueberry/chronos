@@ -26,7 +26,7 @@ const EventCategoryField = ({ categories, value, error, onChange }) => {
             />
             {option.color && <span className={styles.dot} style={{ '--category-color': option.color }} aria-hidden="true" />}
             <span className={styles.label} data-label={option.title}>
-              {option.title}
+              <bdi>{option.title}</bdi>
             </span>
           </label>
         ))}

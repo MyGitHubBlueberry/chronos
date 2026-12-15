@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import Disclosure from '../../../shared/ui/Disclosure/Disclosure.jsx'
@@ -116,7 +117,7 @@ const InvitesSection = ({ calendarId, canInvite }) => {
             open={isDialogOpen}
             calendarId={calendarId}
             onClose={() => setDialogOpen(false)}
-            onInvited={(recipient) => setStatus(t('invites.sent', { recipient }))}
+            onInvited={(recipient) => setStatus(t('invites.sent', { recipient: isolate(recipient) }))}
           />
         )}
       </Disclosure>

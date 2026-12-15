@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import LiveStatus from '../../calendarSettings/components/LiveStatus.jsx'
 import { SETTINGS_DIALOGS } from '../settings.constants.js'
@@ -15,8 +16,8 @@ const ProfileSection = ({ user }) => {
   const [status, setStatus] = useState('')
   const showsLoginOnly = !user.display_name || user.display_name === user.login
   const nameLoginValue = showsLoginOnly
-    ? t('profile.loginValue', { login: user.login })
-    : t('profile.nameLoginValue', { name: user.display_name, login: user.login })
+    ? t('profile.loginValue', { login: isolate(user.login) })
+    : t('profile.nameLoginValue', { name: isolate(user.display_name), login: isolate(user.login) })
 
   const openDialog = (kind) => {
     setStatus('')

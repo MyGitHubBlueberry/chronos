@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import Disclosure from '../../../shared/ui/Disclosure/Disclosure.jsx'
@@ -112,7 +113,7 @@ const CalendarActionsSection = ({ calendar, capabilities, onLeave }) => {
           onConfirm={() =>
             leave.mutate({ calendarId: calendar.id }, { onSuccess: () => leaveToCalendars(CALENDAR_NOTICE_KEYS.left) })
           }
-          title={t('leaveDialog.title', { title: calendar.title })}
+          title={t('leaveDialog.title', { title: isolate(calendar.title) })}
           description={t('leaveDialog.description')}
           confirmLabel={t('leaveDialog.confirm')}
           pendingLabel={t('leaveDialog.pending')}

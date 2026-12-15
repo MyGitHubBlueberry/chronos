@@ -1,3 +1,4 @@
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Avatar from '../../../shared/ui/Avatar/Avatar.jsx'
 import Button from '../../../shared/ui/Button/Button.jsx'
@@ -34,7 +35,7 @@ const MemberRow = ({ member, canManage, onManage }) => {
         <Button
           variant="default"
           className={styles.manage}
-          aria-label={t('members.manageLabel', { name: label })}
+          aria-label={t('members.manageLabel', { name: isolate(label) })}
           onClick={() => onManage(member.userId)}
           {...{ [ROW_ACTION_ATTRIBUTE]: member.userId }}
         >

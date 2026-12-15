@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import Dialog from '../../../shared/ui/Dialog/Dialog.jsx'
@@ -44,7 +45,7 @@ const DeleteEventDialog = ({ open, event, isRecurring, calendarId, onClose, onDe
       open={open}
       onClose={onClose}
       size={DIALOG_SIZES.sm}
-      title={t('delete.title', { title: event.title })}
+      title={t('delete.title', { title: isolate(event.title) })}
       description={isRecurring ? t('delete.recurringText') : t('delete.text')}
       closeLabel={t('delete.close')}
       dismissible={!isPending}

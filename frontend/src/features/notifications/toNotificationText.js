@@ -1,3 +1,4 @@
+import { isolate } from '../../shared/i18n/isolate.js'
 import { NOTIFICATION_REF_TYPES, NOTIFICATION_TYPES } from './notifications.constants.js'
 
 const hasText = (value) => typeof value === 'string' && value.trim() !== ''
@@ -15,7 +16,11 @@ const canDescribeWithPayload = ({ type, refType, payload, actorName }) =>
 export const toNotificationText = (t, notification) => {
   const typeKey = `types.${notification.type}`
   const fallbackDescription = t('fallback.description')
-  const values = { calendar: notification.payload.calendar_title, title: notification.payload.title, actor: notification.actorName }
+  const values = {
+    calendar: isolate(notification.payload.calendar_title),
+    title: isolate(notification.payload.title),
+    actor: isolate(notification.actorName),
+  }
 
   return {
     title: t(`${typeKey}.title`, { defaultValue: t('fallback.title') }),

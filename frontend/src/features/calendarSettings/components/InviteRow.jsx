@@ -1,3 +1,4 @@
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import { EnvelopeIcon, ICON_SIZES, LinkIcon } from '../../../shared/ui/icons/index.js'
@@ -20,7 +21,7 @@ const inviteMetaParts = (invite, t) => {
 }
 
 const revokeLabel = (invite, title, t) => {
-  if (!invite.isJoinLink) return t('invites.revokeLabel', { name: title })
+  if (!invite.isJoinLink) return t('invites.revokeLabel', { name: isolate(title) })
 
   const expires = formatSettingsDate(invite.expiresAt)
 

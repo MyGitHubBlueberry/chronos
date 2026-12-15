@@ -1,3 +1,4 @@
+import { isolateValues } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import { CalendarIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
@@ -17,7 +18,11 @@ const InvitePreview = ({ preview, isGuest, pendingIntent, failure, onJoin, onDec
   const isDeclinable =
     preview.type === INVITE_TYPES.direct &&
     (preview.status === INVITE_PREVIEW_STATUSES.pending || pendingIntent === INVITE_INTENTS.decline)
-  const values = { calendar: preview.calendarTitle, event: preview.eventTitle, inviter: preview.inviterName }
+  const values = isolateValues({
+    calendar: preview.calendarTitle,
+    event: preview.eventTitle,
+    inviter: preview.inviterName,
+  })
 
   return (
     <AuthStatusLayout icon={<CalendarIcon size={ICON_SIZES.hero} strokeWidth={ICON_STROKE_WIDTHS.hero} />}>

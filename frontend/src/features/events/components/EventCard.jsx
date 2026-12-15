@@ -63,10 +63,10 @@ const EventCard = ({
                 {...{ [EVENT_KEY_ATTRIBUTE]: event.key, [EVENT_ID_ATTRIBUTE]: event.id }}
                 onClick={() => onOpen(event)}
               >
-                {event.title}
+                <bdi>{event.title}</bdi>
               </button>
             ) : (
-              event.title
+              <bdi>{event.title}</bdi>
             )}
           </h3>
         )}
@@ -94,7 +94,7 @@ const EventCard = ({
               {category.color && (
                 <span className={styles.categoryDot} style={{ '--category-color': category.color }} aria-hidden="true" />
               )}
-              {category.title}
+              <bdi>{category.title}</bdi>
             </span>
           )}
         </p>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Disclosure from '../../../shared/ui/Disclosure/Disclosure.jsx'
 import IconButton from '../../../shared/ui/IconButton/IconButton.jsx'
@@ -103,7 +104,7 @@ const CategoriesSection = ({ calendarId, canManage }) => {
               open={dialog.kind === SETTINGS_DIALOGS.delete && Boolean(selected)}
               onClose={closeDialog}
               onConfirm={handleDelete}
-              title={t('deleteCategory.title', { name: dialog.name })}
+              title={t('deleteCategory.title', { name: isolate(dialog.name) })}
               description={t('deleteCategory.description')}
               confirmLabel={t('deleteCategory.confirm')}
               pendingLabel={t('deleteCategory.pending')}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import clsx from 'clsx'
+import { isolate, isolateValues } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import IconButton from '../../../shared/ui/IconButton/IconButton.jsx'
@@ -21,12 +22,12 @@ const CalendarsNotice = ({ notice, onUndo, onDismiss }) => {
     <div role="status" className={styles.region}>
       {notice && (
         <div className={clsx(styles.notice, notice.tone === CALENDAR_NOTICE_TONES.error && styles.error)}>
-          <p className={styles.message}>{t(notice.messageKey, notice.values)}</p>
+          <p className={styles.message}>{t(notice.messageKey, isolateValues(notice.values))}</p>
           {undoCalendar && (
             <Button
               ref={undoRef}
               variant="default"
-              aria-label={t('notices.undoLabel', { title: undoCalendar.title })}
+              aria-label={t('notices.undoLabel', { title: isolate(undoCalendar.title) })}
               className={styles.undo}
               onClick={onUndo}
             >

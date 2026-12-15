@@ -22,7 +22,7 @@ const CategoryChips = ({ categories, selectedId, onSelect }) => {
             color={category.color ?? undefined}
             onClick={() => onSelect(isSelected ? null : category.id)}
           >
-            {category.title}
+            <bdi>{category.title}</bdi>
           </Chip>
         )
       })}

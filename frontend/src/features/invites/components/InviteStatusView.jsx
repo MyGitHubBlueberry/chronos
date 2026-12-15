@@ -1,5 +1,6 @@
 import { generatePath, Link as RouterLink } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
+import { isolateValues } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import { CalendarIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
@@ -23,13 +24,14 @@ const InviteStatusView = ({
   const { t } = useTranslation('invites')
   const retryFailures = useRetryFailureCount(isRetrying)
   const copyKeys = toInviteStatusCopyKeys(kind, isEvent)
+  const isolatedValues = isolateValues(values)
   const hasPrimary = Boolean(calendarId || switchAccountToken || onRetry)
 
   return (
     <AuthStatusLayout
       icon={calendarId ? <CalendarIcon size={ICON_SIZES.hero} strokeWidth={ICON_STROKE_WIDTHS.hero} /> : undefined}
     >
-      <InviteMessage title={t(copyKeys.title, values)} body={t(copyKeys.body, values)} />
+      <InviteMessage title={t(copyKeys.title, isolatedValues)} body={t(copyKeys.body, isolatedValues)} />
       {onRetry ? (
         <p role="status" className={hiddenStyles.visuallyHidden}>
           {retryFailures > 0 && !isRetrying ? t('status.stillFailing') : null}

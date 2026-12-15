@@ -1,5 +1,6 @@
 import { generatePath, Link as RouterLink } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { ChevronLeftIcon, ICON_SIZES } from '../../../shared/ui/icons/index.js'
 import { SETTINGS_FALLBACK_COLOR } from '../calendarSettingsView.constants.js'
@@ -21,7 +22,7 @@ const CalendarSettingsHeader = ({ calendar }) => {
       <RouterLink
         to={generatePath(ROUTES.calendar, { calendarId: calendar.id })}
         className={styles.back}
-        aria-label={t('page.back', { title: calendar.title })}
+        aria-label={t('page.back', { title: isolate(calendar.title) })}
       >
         <ChevronLeftIcon size={ICON_SIZES.medium} className={styles.backIcon} />
         <span
@@ -29,7 +30,9 @@ const CalendarSettingsHeader = ({ calendar }) => {
           style={{ '--calendar-color': calendar.displayColor ?? SETTINGS_FALLBACK_COLOR }}
           aria-hidden="true"
         />
-        <span className={styles.backLabel}>{calendar.title}</span>
+        <span dir="auto" className={styles.backLabel}>
+          {calendar.title}
+        </span>
       </RouterLink>
       <h1 className={styles.title}>{t('page.title')}</h1>
       {noteKey && <p className={styles.note}>{t(noteKey)}</p>}

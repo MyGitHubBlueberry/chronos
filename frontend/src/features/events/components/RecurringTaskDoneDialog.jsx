@@ -1,3 +1,4 @@
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import Dialog from '../../../shared/ui/Dialog/Dialog.jsx'
@@ -13,7 +14,7 @@ const RecurringTaskDoneDialog = ({ confirmation, onConfirm, onCancel }) => {
       onClose={onCancel}
       size={DIALOG_SIZES.sm}
       title={t(`${copyKey}.title`)}
-      description={t(`${copyKey}.text`, { title: confirmation?.event.title ?? '' })}
+      description={t(`${copyKey}.text`, { title: isolate(confirmation?.event.title ?? '') })}
       closeLabel={t('recurringDone.close')}
       actions={
         <>
