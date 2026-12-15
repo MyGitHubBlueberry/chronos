@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { Form, Link as RouterLink, useActionData, useLocation, useNavigation, useSearchParams } from 'react-router'
 import { ROUTES } from '../../../app/routes.constants.js'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { useFocusInvalidField } from '../../../shared/forms/index.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
@@ -39,9 +40,14 @@ const VerifyEmailPage = () => {
       <div className={styles.text}>
         <h1>{t('status.verifyEmail.title')}</h1>
         <p className={styles.body}>{t('status.verifyEmail.body')}</p>
+        {email && !isResent && !needsEmailField && (
+          <p className={styles.hint}>
+            {t('status.verifyEmail.inboxHint')} <strong>{isolate(email)}</strong>
+          </p>
+        )}
         {isResent && (
           <p role="status" className={styles.hint}>
-            {t('status.verifyEmail.sent')} <strong>{email}</strong>
+            {t('status.verifyEmail.sent')} <strong>{isolate(email)}</strong>
           </p>
         )}
       </div>
