@@ -1,6 +1,4 @@
-import { EVENT_FALLBACK_COLOR } from '../calendarView.constants.js'
-import { canEditEvent } from '../permissions/canEditEvent.js'
-import { resolveEventColor } from '../viewModels/resolveEventColor.js'
+import { resolveEventDisplay } from '../viewModels/resolveEventDisplay.js'
 import AgendaEventItem from './AgendaEventItem.jsx'
 import styles from './AgendaEventList.module.css'
 
@@ -16,6 +14,7 @@ const AgendaEventList = ({
   onPrepareToggle,
 }) => {
   const categoriesById = new Map(categories.map((category) => [category.id, category]))
+  const context = { calendar, categories, categoriesById, recurringIds, sessionUserId }
 
   return (
     <ul role="list" className={styles.list}>
@@ -23,10 +22,7 @@ const AgendaEventList = ({
         <AgendaEventItem
           key={event.key}
           event={event}
-          category={categoriesById.get(event.categoryId) ?? null}
-          color={resolveEventColor(event, { categories, calendarColor: calendar.displayColor }) ?? EVENT_FALLBACK_COLOR}
-          isRecurring={event.isRecurring || recurringIds.has(event.id)}
-          canEdit={canEditEvent(calendar, event, sessionUserId)}
+          {...resolveEventDisplay(event, context)}
           isToggleLocked={isToggleLocked}
           errorKey={taskFailure?.eventKey === event.key ? taskFailure.errorKey : null}
           onToggleDone={onToggleDone}

@@ -1,6 +1,6 @@
+import { hasTimeRange } from '../dates/hasTimeRange.js'
 import { isSameDay } from '../dates/isSameDay.js'
 import { lastMomentOf } from '../dates/lastMomentOf.js'
-import { EVENT_TYPES } from '../events.constants.js'
 import { dateFormatters } from './dateFormatters.js'
 
 const formatAllDay = (event, t) => {
@@ -20,7 +20,5 @@ const formatTimeRange = (event) => {
 export const formatEventTimeParts = (event, t) => {
   if (event.isAllDay) return formatAllDay(event, t)
 
-  const hasRange = event.type === EVENT_TYPES.arrangement && event.end && event.end > event.start
-
-  return [hasRange ? formatTimeRange(event) : dateFormatters.time.format(event.start)]
+  return [hasTimeRange(event) ? formatTimeRange(event) : dateFormatters.time.format(event.start)]
 }

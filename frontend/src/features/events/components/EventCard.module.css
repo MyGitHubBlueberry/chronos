@@ -5,6 +5,11 @@
   padding-block: var(--spacing-md);
 }
 
+.plain {
+  display: flex;
+  flex-direction: column;
+}
+
 .checkbox {
   grid-template-columns: auto;
   gap: 0;
@@ -83,6 +88,14 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+
+.expanded {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
+  line-clamp: none;
+  white-space: pre-line;
 }
 
 @media (min-width: 768px) {

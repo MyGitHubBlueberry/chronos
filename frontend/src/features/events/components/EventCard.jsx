@@ -10,7 +10,17 @@ import EventMetaSeparator from './EventMetaSeparator.jsx'
 import hidden from './visuallyHidden.module.css'
 import styles from './EventCard.module.css'
 
-const EventCard = ({ event, category, color, isRecurring, canEdit, isToggleLocked, onToggleDone, onPrepareToggle }) => {
+const EventCard = ({
+  event,
+  category,
+  color,
+  isRecurring,
+  canEdit,
+  isToggleLocked,
+  plain = false,
+  onToggleDone,
+  onPrepareToggle,
+}) => {
   const { t } = useTranslation('events')
   const titleId = useId()
   const hintId = useId()
@@ -19,17 +29,15 @@ const EventCard = ({ event, category, color, isRecurring, canEdit, isToggleLocke
   const timeParts = formatEventTimeParts(event, t)
   const lastTimeIndex = timeParts.length - 1
   const prepareToggle = isTask && canEdit ? () => onPrepareToggle(event) : undefined
+  const typeLabel = t(EVENT_TYPE_LABEL_KEYS[event.type])
+  const Container = plain ? 'div' : Card
+  const containerProps = plain
+    ? { className: styles.plain }
+    : { as: 'article', accent: color, 'aria-labelledby': titleId, className: styles.card }
 
   return (
-    <Card
-      as="article"
-      accent={color}
-      aria-labelledby={titleId}
-      className={styles.card}
-      onPointerDown={prepareToggle}
-      onFocus={prepareToggle}
-    >
-      {isTask && (
+    <Container {...containerProps} onPointerDown={prepareToggle} onFocus={prepareToggle}>
+      {isTask && !plain && (
         <Checkbox
           aria-labelledby={titleId}
           aria-describedby={canEdit ? undefined : hintId}
@@ -39,16 +47,25 @@ const EventCard = ({ event, category, color, isRecurring, canEdit, isToggleLocke
           onChange={(changeEvent) => onToggleDone(event, changeEvent.target.checked)}
         />
       )}
-      {isReminder && <BellIcon size={ICON_SIZES.medium} className={styles.bell} />}
+      {isReminder && !plain && <BellIcon size={ICON_SIZES.medium} className={styles.bell} />}
       <div className={styles.body}>
-        <h3 id={titleId} className={clsx(styles.title, event.isDone && styles.done)}>
-          {event.title}
-        </h3>
+        {!plain && (
+          <h3 id={titleId} className={clsx(styles.title, event.isDone && styles.done)}>
+            {event.title}
+          </h3>
+        )}
         <p className={styles.meta}>
-          <span className={hidden.visuallyHidden}>{t('card.typePrefix', { type: t(EVENT_TYPE_LABEL_KEYS[event.type]) })}</span>
+          {plain ? (
+            <span className={styles.metaItem}>
+              {isReminder && <BellIcon size={ICON_SIZES.small} />}
+              {typeLabel}
+            </span>
+          ) : (
+            <span className={hidden.visuallyHidden}>{t('card.typePrefix', { type: typeLabel })}</span>
+          )}
           {timeParts.map((part, index) => (
             <span key={index} className={styles.metaItem}>
-              {index > 0 && <EventMetaSeparator />}
+              {(plain || index > 0) && <EventMetaSeparator />}
               {part}
               {isRecurring && index === lastTimeIndex && (
                 <RepeatIcon size={ICON_SIZES.small} title={t('card.repeats')} className={styles.repeat} />
@@ -65,14 +82,25 @@ const EventCard = ({ event, category, color, isRecurring, canEdit, isToggleLocke
             </span>
           )}
         </p>
-        {event.description && <p className={styles.description}>{event.description}</p>}
+        {event.description && (
+          <p className={clsx(styles.description, plain && styles.expanded)}>{event.description}</p>
+        )}
+        {isTask && plain && (
+          <Checkbox
+            label={t('peek.done')}
+            aria-describedby={canEdit ? undefined : hintId}
+            checked={event.isDone}
+            disabled={!canEdit || isToggleLocked}
+            onChange={(changeEvent) => onToggleDone(event, changeEvent.target.checked)}
+          />
+        )}
         {isTask && !canEdit && (
           <span id={hintId} className={hidden.visuallyHidden}>
             {t('card.cannotEdit')}
           </span>
         )}
       </div>
-    </Card>
+    </Container>
   )
 }
 

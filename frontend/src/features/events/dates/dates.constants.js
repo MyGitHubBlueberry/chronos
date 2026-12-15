@@ -6,9 +6,23 @@ export const MINUTES_PER_HOUR = 60
 
 export const MINUTES_PER_DAY = 1440
 
+export const HOURS_PER_DAY = 24
+
+export const MS_PER_HOUR = 3_600_000
+
 export const MS_PER_DAY = 86_400_000
 
-export const DEFAULT_TIMELINE_EVENT_MINUTES = 30
+export const TIMELINE_MIN_EVENT_MINUTES = 45
+
+export const TIMELINE_SHORT_EVENT_MINUTES = 60
+
+export const TIMELINE_NOW_CONTEXT_MINUTES = 60
+
+export const TIMELINE_EVENT_CONTEXT_MINUTES = 30
+
+export const TIMELINE_DEFAULT_SCROLL_MINUTES = 480
+
+export const TIMELINE_MORE_KEY_PREFIX = 'more:'
 
 export const DAY_KEY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
 

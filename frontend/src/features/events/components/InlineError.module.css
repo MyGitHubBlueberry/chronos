@@ -1,0 +1,10 @@
+.error {
+  padding-block: var(--spacing-sm);
+  padding-inline: var(--spacing-md);
+  border: 1px solid color-mix(in oklab, var(--color-error) 30%, var(--color-surface));
+  border-radius: var(--radius-md);
+  background-color: color-mix(in oklab, var(--color-error) 6%, var(--color-surface));
+  color: var(--color-error-text);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-base);
+}

@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router'
+import { DEFAULT_CALENDAR_VIEW_MODE } from '../calendarView.constants.js'
 import { isSameDay } from '../dates/isSameDay.js'
 import { startOfWeek } from '../dates/startOfWeek.js'
 import { toDayKey } from '../dates/toDayKey.js'
@@ -21,7 +22,7 @@ const withParams = (searchParams, values) => {
 
 export const useCalendarViewParams = (today) => {
   const [searchParams, setSearchParams] = useSearchParams()
-  const { date, category, type } = parseCalendarViewParams(searchParams, today)
+  const { date, category, type, view } = parseCalendarViewParams(searchParams, today)
 
   const setParams = (values, { replace }) =>
     setSearchParams((current) => withParams(current, values), { replace, preventScrollReset: true })
@@ -34,5 +35,8 @@ export const useCalendarViewParams = (today) => {
   const clearFilters = () =>
     setParams({ [CALENDAR_VIEW_PARAMS.category]: null, [CALENDAR_VIEW_PARAMS.type]: null }, { replace: true })
 
-  return { date, category, type, selectDay, selectCategory, clearFilters }
+  const selectView = (mode) =>
+    setParams({ [CALENDAR_VIEW_PARAMS.view]: mode === DEFAULT_CALENDAR_VIEW_MODE ? null : mode }, { replace: true })
+
+  return { date, category, type, view, selectDay, selectCategory, clearFilters, selectView }
 }

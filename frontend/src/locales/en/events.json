@@ -54,7 +54,8 @@
     "taskError": "Couldn't update the task. {{reason}}",
     "countNone": "No events",
     "count_one": "{{count}} event",
-    "count_other": "{{count}} events"
+    "count_other": "{{count}} events",
+    "updating": "Updating…"
   },
   "card": {
     "allDay": "All day",
@@ -83,5 +84,24 @@
     "retry": "Try again",
     "retrying": "Trying again…",
     "back": "Back to Calendars"
+  },
+  "dayView": {
+    "legend": "Show day as",
+    "agenda": "Agenda",
+    "timeline": "Timeline"
+  },
+  "timeline": {
+    "label": "Timeline, {{date}}",
+    "done": "Done",
+    "taskError": "Couldn't update “{{title}}”. {{reason}}",
+    "dismissError": "Dismiss",
+    "more_one": "+{{count}} more",
+    "more_other": "+{{count}} more",
+    "moreLabel_one": "{{count}} more event, {{time}}",
+    "moreLabel_other": "{{count}} more events, {{time}}"
+  },
+  "peek": {
+    "close": "Close",
+    "done": "Done"
   }
 }

@@ -125,6 +125,7 @@ export const CALENDAR_VIEW_PARAMS = Object.freeze({
   date: 'date',
   category: 'category',
   type: 'type',
+  view: 'view',
 })
 
 export const READ_ONLY_CALENDAR_MESSAGE = 'Events in holiday or archived calendars cannot be changed.'

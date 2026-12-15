@@ -1,0 +1,41 @@
+.toast {
+  position: fixed;
+  inset-block-end: calc(var(--app-tab-bar-block-size, 0px) + env(safe-area-inset-bottom, 0px) + var(--spacing-sm));
+  inset-inline: var(--app-gutter-inline, var(--spacing-xl));
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  max-inline-size: 560px;
+  margin-inline: auto;
+  padding-block: var(--spacing-xs);
+  padding-inline: var(--spacing-md) var(--spacing-xs);
+  border: 1px solid color-mix(in oklab, var(--color-error) 30%, var(--color-surface-raised));
+  border-radius: var(--radius-md);
+  background-color: color-mix(in oklab, var(--color-error) 6%, var(--color-surface-raised));
+  box-shadow: 0 6px 20px color-mix(in srgb, black 18%, transparent);
+}
+
+.message {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--color-error-text);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-base);
+}
+
+.dismiss {
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .toast {
+    inset-block-end: var(--spacing-xl);
+  }
+}
+
+@media (forced-colors: active) {
+  .toast {
+    border-color: CanvasText;
+  }
+}

@@ -1,2 +1,3 @@
-export const lastMomentOf = (event) =>
-  event.end && event.end > event.start ? new Date(event.end.getTime() - 1) : event.start
+import { hasTimeRange } from './hasTimeRange.js'
+
+export const lastMomentOf = (event) => (hasTimeRange(event) ? new Date(event.end.getTime() - 1) : event.start)
