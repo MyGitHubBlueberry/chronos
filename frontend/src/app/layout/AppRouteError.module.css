@@ -1,0 +1,6 @@
+.main {
+  min-block-size: 100dvh;
+  padding-block: calc(var(--spacing-xxl) + env(safe-area-inset-top, 0px)) calc(var(--spacing-xxl) + env(safe-area-inset-bottom, 0px));
+  padding-inline: max(var(--spacing-xl), env(safe-area-inset-left, 0px)) max(var(--spacing-xl), env(safe-area-inset-right, 0px));
+  background-color: var(--color-background);
+}

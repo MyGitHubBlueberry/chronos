@@ -1,3 +1,4 @@
+import { StatusCodes } from 'http-status-codes'
 import { BellIcon, CalendarIcon, GearIcon, ICON_SIZES } from '../../shared/ui/icons/index.js'
 import { ROUTES } from '../routes.constants.js'
 
@@ -25,3 +26,13 @@ export const APP_NAV_ITEMS = Object.freeze([
 ])
 
 export const APP_HEADER_NAV_ITEMS = Object.freeze(APP_NAV_ITEMS.filter(({ to }) => to !== ROUTES.calendars))
+
+export const APP_ROUTE_NOT_FOUND_STATUS = StatusCodes.NOT_FOUND
+
+export const REVALIDATOR_IDLE_STATE = 'idle'
+
+export const ROUTE_ERROR_KINDS = Object.freeze({
+  notFound: 'notFound',
+  network: 'network',
+  unknown: 'unknown',
+})
