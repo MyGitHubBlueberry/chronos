@@ -1,7 +1,7 @@
 {
   "notFound": {
-    "title": "Page not found",
-    "backToLogin": "Go to log in"
+    "backToLogin": "Go to log in",
+    "backToCalendars": "Go to your calendars"
   },
   "routeError": {
     "notFoundTitle": "Page not found",
