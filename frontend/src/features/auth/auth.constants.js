@@ -67,3 +67,5 @@ export const CONFIRM_EMAIL_STATUS = Object.freeze({
 })
 
 export const CONFIRM_EMAIL_TOKEN_PARAM = 'token'
+
+export const REDIRECT_PLACEHOLDER_ORIGIN = 'http://redirect-check.invalid'

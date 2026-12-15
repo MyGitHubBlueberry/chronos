@@ -18,7 +18,7 @@ export const createFormAction =
 
       try {
         const result = await submit(parsed.data)
-        return redirect(typeof redirectTo === 'function' ? redirectTo(result) : redirectTo)
+        return redirect(typeof redirectTo === 'function' ? redirectTo(result, request) : redirectTo)
       } catch (error) {
         if (!(error instanceof ApiError)) throw error
 
