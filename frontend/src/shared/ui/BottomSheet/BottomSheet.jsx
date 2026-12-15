@@ -19,7 +19,9 @@ const BottomSheet = ({ open, onClose, title, closeLabel, children, dismissible =
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          <IconButton className={styles.close} label={closeLabel} icon={<XMarkIcon />} onClick={onClose} />
+          {dismissible && (
+            <IconButton className={styles.close} label={closeLabel} icon={<XMarkIcon />} onClick={onClose} />
+          )}
         </div>
       </div>
       <div className={styles.content}>{children}</div>

@@ -74,7 +74,6 @@ const DialogShowcase = () => {
         onClose={closeDialog}
         title={dialogs.locked.title}
         description={dialogs.locked.description}
-        closeLabel={dialogs.close}
         size={DIALOG_SIZES.sm}
         dismissible={false}
         actions={

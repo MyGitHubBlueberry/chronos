@@ -35,7 +35,9 @@ const Dialog = ({
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          <IconButton className={styles.close} label={closeLabel} icon={<XMarkIcon />} onClick={onClose} />
+          {dismissible && (
+            <IconButton className={styles.close} label={closeLabel} icon={<XMarkIcon />} onClick={onClose} />
+          )}
         </div>
         {description && (
           <p id={descriptionId} className={styles.description}>
