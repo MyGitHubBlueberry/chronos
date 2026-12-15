@@ -4,6 +4,7 @@ export { NetworkError } from './NetworkError.js'
 export {
   clearSession,
   expireSession,
+  getRefreshToken,
   getSessionUser,
   hasLiveSession,
   hasSession,

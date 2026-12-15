@@ -1,4 +1,4 @@
-import { apiRequest, requestSessionRotation, setSession } from '../../shared/api/index.js'
+import { apiRequest, getRefreshToken, requestSessionRotation, setSession } from '../../shared/api/index.js'
 import { AUTH_API_PATHS } from './authApi.constants.js'
 
 export const login = async (credentials) => {
@@ -13,7 +13,13 @@ export const login = async (credentials) => {
   return user
 }
 
-export const logout = () => apiRequest(AUTH_API_PATHS.logout, { method: 'POST' })
+export const logout = () => {
+  const token = getRefreshToken()
+
+  if (!token) return Promise.resolve(null)
+
+  return apiRequest(AUTH_API_PATHS.logout, { method: 'POST', body: { token }, auth: false })
+}
 
 export const confirmEmail = (token) =>
   apiRequest(AUTH_API_PATHS.confirmEmail(token), {
