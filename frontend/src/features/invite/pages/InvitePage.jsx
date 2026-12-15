@@ -15,7 +15,14 @@ import SurfaceCard from '../../../shared/ui/SurfaceCard/SurfaceCard.jsx'
 import { LinkIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
 import AuthStatusLayout from '../../auth/layouts/AuthStatusLayout.jsx'
 import styles from '../../auth/authStatus.module.css'
-import { INVITE_INTENT_FIELD, INVITE_INTENTS, INVITE_STATUSES, INVITE_TOKEN_PARAM } from '../invite.constants.js'
+import {
+  INVITE_INTENT_FIELD,
+  INVITE_INTENTS,
+  INVITE_STATUSES,
+  INVITE_TOKEN_PARAM,
+  INVITE_TYPE_FIELD,
+  INVITE_TYPES,
+} from '../invite.constants.js'
 
 const icon = <LinkIcon size={ICON_SIZES.hero} strokeWidth={ICON_STROKE_WIDTHS.hero} />
 
@@ -36,26 +43,68 @@ const InvitePage = () => {
 
   const status = isForbidden
     ? INVITE_STATUSES.forbidden
-    : isJoining && data.status === INVITE_STATUSES.pending ? INVITE_STATUSES.accepting : data.status
+    : actionData?.joined
+      ? INVITE_STATUSES.joined
+      : isJoining && data.status === INVITE_STATUSES.pending ? INVITE_STATUSES.accepting : data.status
   const copy = (key) => t(`status.${status}.${key}`)
 
   if (status === INVITE_STATUSES.pending) {
-    const name = data.event?.title ?? data.calendar?.title
+    const isJoinLink = data.type === INVITE_TYPES.joinLink
     const loggedIn = hasSession()
     const redirectTarget = `${ROUTES.invite}?${INVITE_TOKEN_PARAM}=${encodeURIComponent(data.token)}`
     const loginLink = `${ROUTES.login}?${REDIRECT_TO_PARAM}=${encodeURIComponent(redirectTarget)}`
 
+    const title = isJoinLink ? (
+      <>
+        {t('joinLink.title')} <strong>{data.calendar?.title}</strong>?
+      </>
+    ) : (
+      <>
+        {t('title')} <strong>{data.event?.title ?? data.calendar?.title}</strong>{' '}
+        {data.event ? t('titleEvent') : t('titleCalendar')}
+      </>
+    )
+
+    const hint = isJoinLink ? (
+      <SurfaceCard
+        extra={
+          <p className={styles.hint}>
+            {t('joinLink.validUntil')} {new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' }).format(new Date(data.expires_at))}
+          </p>
+        }
+      >
+        {t('joinLink.hint')}
+      </SurfaceCard>
+    ) : (
+      <SurfaceCard>{t('hint')}</SurfaceCard>
+    )
+
+    const rejectButton = isJoinLink ? null : loggedIn ? (
+      <Button
+        type="submit"
+        name={INVITE_INTENT_FIELD}
+        value={INVITE_INTENTS.reject}
+        variant="default"
+        disabled={navigation.state !== 'idle'}
+      >
+        {isRejecting ? t('rejecting') : t('reject')}
+      </Button>
+    ) : (
+      <Button as={RouterLink} to={loginLink} variant="default">
+        {t('loginToReject')}
+      </Button>
+    )
+
     return (
       <AuthStatusLayout icon={icon}>
         <div className={styles.text}>
-          <h1>
-            {t('title')} <strong>{name}</strong> {data.event ? t('titleEvent') : t('titleCalendar')}
-          </h1>
+          <h1>{title}</h1>
         </div>
         {loggedIn ? (
           <Form method="post" className={styles.form}>
             <input type="hidden" name={INVITE_TOKEN_PARAM} value={data.token} />
-            <SurfaceCard>{t('hint')}</SurfaceCard>
+            <input type="hidden" name={INVITE_TYPE_FIELD} value={data.type} />
+            {hint}
             <FormError className={styles.formError}>{formError}</FormError>
             <div className={styles.actions}>
               <Button
@@ -66,27 +115,17 @@ const InvitePage = () => {
               >
                 {isJoining ? t('joining') : t('join')}
               </Button>
-              <Button
-                type="submit"
-                name={INVITE_INTENT_FIELD}
-                value={INVITE_INTENTS.reject}
-                variant="default"
-                disabled={navigation.state !== 'idle'}
-              >
-                {isRejecting ? t('rejecting') : t('reject')}
-              </Button>
+              {rejectButton}
             </div>
           </Form>
         ) : (
           <>
-            <SurfaceCard>{t('hint')}</SurfaceCard>
+            {hint}
             <div className={styles.actions}>
               <Button as={RouterLink} to={loginLink}>
                 {t('loginToJoin')}
               </Button>
-              <Button as={RouterLink} to={loginLink} variant="default">
-                {t('loginToReject')}
-              </Button>
+              {rejectButton}
             </div>
           </>
         )}

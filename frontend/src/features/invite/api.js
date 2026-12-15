@@ -18,3 +18,8 @@ export const declineInvite = (token) =>
     method: 'POST',
     body: { token },
   })
+
+export const joinViaLink = (token) =>
+  apiRequest(INVITE_API_PATHS.joinViaLink(token), {
+    method: 'POST',
+  })

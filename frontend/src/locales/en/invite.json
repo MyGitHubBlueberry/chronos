@@ -10,6 +10,11 @@
   "loginToJoin": "Log in to Join",
   "loginToReject": "Log in to Reject",
   "home": "Home",
+  "joinLink": {
+    "title": "Join calendar",
+    "hint": "This is public join link. Anyone with a link can join, don't share it with random people.",
+    "validUntil": "Valid until"
+  },
   "status": {
     "loading": {
       "title": "Loading invite…",
@@ -23,6 +28,10 @@
       "title": "Thanks for accepting the invite!",
       "calendarBody": "You can find this calendar in your calendar list.",
       "eventBody": "You can find the event in your default calendar."
+    },
+    "joined": {
+      "title": "You're in!",
+      "body": "You can find this calendar in your calendar list."
     },
     "declined": {
       "title": "This invite has been rejected",
