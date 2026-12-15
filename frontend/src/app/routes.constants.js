@@ -2,6 +2,7 @@ export const ROUTES = Object.freeze({
   root: '/',
   login: '/login',
   calendars: '/calendars',
+  calendar: '/calendars/:calendarId',
   notifications: '/notifications',
   settings: '/settings',
   register: '/register',

@@ -1,0 +1,43 @@
+.notice {
+  margin-block-start: var(--spacing-md);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding-block: var(--spacing-xs);
+  padding-inline: var(--spacing-lg) var(--spacing-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.error {
+  border-color: color-mix(in oklab, var(--color-error) 40%, transparent);
+  background-color: color-mix(in oklab, var(--color-error) 8%, var(--color-surface));
+  color: color-mix(in oklab, var(--color-error) 70%, var(--color-text-primary));
+}
+
+.message {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block: var(--spacing-sm);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-base);
+}
+
+.undo {
+  --button-fg: var(--color-link);
+
+  padding-inline: var(--spacing-md);
+  font-size: var(--font-size-subheadline);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (hover: hover) {
+  .undo:hover:not(:disabled) {
+    --button-fg: color-mix(in oklab, var(--color-link) 70%, var(--color-text-primary));
+  }
+}
+
+.undo:active:not(:disabled) {
+  --button-fg: color-mix(in oklab, var(--color-link) 70%, var(--color-text-primary));
+}

@@ -1,5 +1,94 @@
 {
   "title": "Calendars",
-  "comingSoon": "Your calendars are coming soon.",
-  "newCalendar": "New calendar"
+  "newCalendar": "New calendar",
+  "toolbar": {
+    "label": "Filter calendars",
+    "searchLabel": "Search calendars",
+    "searchPlaceholder": "Search",
+    "clearSearch": "Clear search",
+    "favoritesOnly": "Favorites only",
+    "showHidden": "Show hidden",
+    "showArchived": "Show archived",
+    "favoritesChip": "Favorites",
+    "hiddenChip": "Hidden",
+    "archivedChip": "Archived"
+  },
+  "sections": {
+    "favorites": "Favorites",
+    "others": "Other calendars",
+    "all": "All calendars"
+  },
+  "card": {
+    "favorite": "Favorite",
+    "favoriteLabel": "Favorite {{title}}",
+    "hide": "Hide",
+    "hideLabel": "Hide {{title}}",
+    "metaLabel": "{{title}} details",
+    "default": "Default",
+    "holidays": "Holidays",
+    "shared": "Shared with you",
+    "members_one": "{{count}} member",
+    "members_other": "{{count}} members",
+    "archived": "Archived",
+    "muted": "Muted",
+    "hidden": "Hidden"
+  },
+  "empty": {
+    "noCalendarsTitle": "No calendars yet",
+    "noCalendarsText": "Create a calendar to start planning.",
+    "noMatchesTitle": "No calendars match “{{query}}”",
+    "noMatchesText": "Check the spelling or try another name.",
+    "noFilterMatchesTitle": "No calendars to show",
+    "noFilterMatchesText": "Hidden and archived calendars are filtered out. Use the filters above to show them.",
+    "noFavoritesTitle": "No favorites yet",
+    "noFavoritesText": "Star a calendar to keep it at the top of this page.",
+    "favoritesFilteredTitle": "Your favorites are hidden or archived",
+    "favoritesFilteredText": "Use the filters above to show hidden and archived calendars.",
+    "clearFilters": "Clear filters",
+    "showAll": "Show all calendars"
+  },
+  "notices": {
+    "hidden": "“{{title}}” is hidden. Use the filters above to show hidden calendars.",
+    "undo": "Undo",
+    "dismiss": "Dismiss",
+    "created": "Calendar “{{title}}” created.",
+    "undoLabel": "Undo hiding {{title}}"
+  },
+  "newCalendarDialog": {
+    "title": "New calendar",
+    "titleLabel": "Title",
+    "titleHint": "Up to {{max}} characters",
+    "descriptionLabel": "Description",
+    "colorLabel": "Color",
+    "cancel": "Cancel",
+    "submit": "Create",
+    "submitting": "Creating…",
+    "close": "Close"
+  },
+  "colors": {
+    "blue": "Blue",
+    "teal": "Teal",
+    "green": "Green",
+    "orange": "Orange",
+    "red": "Red",
+    "purple": "Purple",
+    "indigo": "Indigo",
+    "graphite": "Graphite"
+  },
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "mainCalendarCannotBeHidden": "Your main calendar can't be hidden.",
+    "invalid": "Check the calendar details and try again.",
+    "forbidden": "You don't have permission to do that.",
+    "notFound": "This calendar no longer exists.",
+    "unknown": "Something went wrong. Please try again.",
+    "titleRequired": "Enter a name for the calendar.",
+    "titleTooLong": "Use 32 characters or fewer.",
+    "colorInvalid": "Choose one of the colors.",
+    "loadTitle": "Couldn't load your calendars",
+    "retry": "Try again",
+    "retrying": "Trying again…"
+  },
+  "results_one": "{{count}} calendar",
+  "results_other": "{{count}} calendars"
 }
