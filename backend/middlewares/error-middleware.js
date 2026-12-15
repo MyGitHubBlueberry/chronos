@@ -20,6 +20,10 @@ export default function errorHandler(err, req, res, next) {
   if (err.isOperational) {
     const response = { error: err.message };
 
+    if (err.code) {
+      response.code = err.code;
+    }
+
     const hasDetails = Array.isArray(err.details)
       ? err.details.length > 0
       : err.details && Object.keys(err.details).length > 0;
