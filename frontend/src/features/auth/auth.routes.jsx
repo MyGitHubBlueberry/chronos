@@ -14,6 +14,7 @@ import { guestOnlyLoader } from './loaders/guestOnlyLoader.js'
 import { resetPasswordLoader } from './loaders/resetPasswordLoader.js'
 import ConfirmEmailPending from './pages/ConfirmEmailPending.jsx'
 import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
 
 const lazyAuthPage = (importModule) => lazyComponent(importModule, { Fallback: AppChunkLoadError })
 
@@ -21,9 +22,9 @@ export const authRoutes = [
   { path: ROUTES.login, Component: LoginPage, loader: guestOnlyLoader, action: loginAction },
   {
     path: ROUTES.register,
+    Component: RegisterPage,
     loader: guestOnlyLoader,
     action: registerAction,
-    lazy: { Component: lazyAuthPage(() => import('./pages/RegisterPage.jsx')) },
   },
   { path: ROUTES.logout, loader: rootRedirectLoader, action: logoutAction },
   {
