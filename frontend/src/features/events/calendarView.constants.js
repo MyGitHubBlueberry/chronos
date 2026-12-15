@@ -19,6 +19,7 @@ export const DATE_FORMATS = Object.freeze({
   time: { hour: 'numeric', minute: '2-digit' },
   dateTime: { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' },
   dateShort: { month: 'short', day: 'numeric' },
+  weekdayDate: { weekday: 'short', month: 'short', day: 'numeric' },
   hour: { hour: 'numeric', timeZone: 'UTC' },
   weekdayUtc: { weekday: 'long', timeZone: 'UTC' },
   monthDayUtc: { month: 'long', day: 'numeric', timeZone: 'UTC' },

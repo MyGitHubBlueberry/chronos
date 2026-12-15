@@ -31,7 +31,7 @@ const EventCard = ({
   const isTask = event.type === EVENT_TYPES.task
   const hasToggle = isTask && showToggle
   const isReminder = event.type === EVENT_TYPES.reminder
-  const timeParts = formatEventTimeParts(event, t)
+  const timeParts = formatEventTimeParts(event, t, { withDate: plain })
   const lastTimeIndex = timeParts.length - 1
   const prepareToggle = hasToggle && canEdit ? () => onPrepareToggle(event) : undefined
   const typeLabel = t(EVENT_TYPE_LABEL_KEYS[event.type])
