@@ -259,6 +259,51 @@
       "Pacific/Auckland"
     ]
   },
+  "monthGrid": {
+    "heading": "Month grid",
+    "previous": "Previous month",
+    "next": "Next month",
+    "lastAction": "Last action:",
+    "none": "none",
+    "actions": {
+      "select": "Selected {{date}}",
+      "open": "Opened “{{title}}”",
+      "more": "Opened {{count}} events on {{date}}",
+      "create": "Create at {{date}}"
+    },
+    "agendaHeading": "Selected day · {{date}}",
+    "categories": {
+      "work": "Work",
+      "personal": "Personal",
+      "family": "Family",
+      "health": "Health"
+    },
+    "events": {
+      "lateNovember": "Family visit",
+      "offsite": "Team offsite in Lisbon",
+      "conference": "Web Summit conference",
+      "holidays": "Christmas holidays",
+      "yearEnd": "Year-end retrospective with all product, design and engineering teams",
+      "hebrewTrip": "חופשה משפחתית באילת",
+      "nightShift": "Night shift",
+      "hackathon": "Hackathon",
+      "standup": "Team standup",
+      "design": "Design review",
+      "oneOnOne": "1:1 with Zoë",
+      "lunch": "Lunch with Mia",
+      "planning": "Quarterly planning review with the extended leadership team",
+      "expenses": "Submit expenses",
+      "callMom": "Call mom",
+      "kickoff": "Offsite kickoff",
+      "passport": "Renew passport",
+      "rent": "Pay rent",
+      "dentist": "Dentist",
+      "flights": "Book flights",
+      "arabic": "اجتماع الفريق الأسبوعي",
+      "dinner": "Christmas Eve dinner",
+      "gym": "Gym session"
+    }
+  },
   "disclosures": {
     "heading": "Disclosures",
     "hint": "Calendar settings sections. Members and Categories share a name, so opening one closes the other.",

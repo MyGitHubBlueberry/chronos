@@ -1,0 +1,100 @@
+.root {
+  container: month-grid / inline-size;
+  min-inline-size: 0;
+}
+
+.grid {
+  --month-week-column: 32px;
+  --month-chip-size: 24px;
+  --month-chip-inset: var(--spacing-xs);
+  --month-slot-gap: 2px;
+  --month-label-trim: 23px;
+  --month-cell-size: calc((100cqi - 2px - var(--month-week-column)) / 7);
+  --month-cell-min-size: calc(
+    28px + var(--spacing-xs) + 6px + var(--month-slot-gap) + 4 * (var(--month-chip-size) + var(--month-slot-gap))
+  );
+
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-background);
+}
+
+.headerRow,
+.row {
+  display: grid;
+  grid-template-columns: var(--month-week-column) repeat(7, minmax(0, 1fr));
+}
+
+.row {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.weekday {
+  min-inline-size: 0;
+  padding-block: var(--spacing-sm) 6px;
+  padding-inline: 10px var(--spacing-xs);
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-base);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.weekdayNarrow {
+  display: none;
+}
+
+.weekNumber {
+  display: flex;
+  justify-content: center;
+  padding-block-start: calc(var(--spacing-xs) + 8px);
+  color: var(--color-text-secondary);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+@container month-grid (width >= 880px) {
+  .grid {
+    --month-week-column: 36px;
+  }
+}
+
+@container month-grid (width < 560px) {
+  .grid {
+    --month-week-column: 22px;
+    --month-cell-min-size: 64px;
+
+    border-radius: var(--radius-md);
+  }
+
+  .weekday {
+    padding-inline: 0;
+    text-align: center;
+  }
+
+  .weekdayShort {
+    display: none;
+  }
+
+  .weekdayNarrow {
+    display: inline;
+  }
+
+  .weekNumber {
+    padding-block-start: calc(var(--spacing-xs) + 9px);
+    font-size: 0.625rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .grid,
+  .row {
+    border-color: CanvasText;
+  }
+}

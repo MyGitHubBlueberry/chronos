@@ -16,6 +16,7 @@ import FabShowcase from './FabShowcase.jsx'
 import DialogShowcase from './DialogShowcase.jsx'
 import BottomSheetShowcase from './BottomSheetShowcase.jsx'
 import DisclosureShowcase from './DisclosureShowcase.jsx'
+import MonthGridShowcase from './MonthGridShowcase.jsx'
 import showcaseMessages from '../locales/en/uiShowcase.json'
 
 const { buttons, inputs, links } = showcaseMessages
@@ -60,6 +61,7 @@ const UiShowcase = () => (
     <DialogShowcase />
     <BottomSheetShowcase />
     <DisclosureShowcase />
+    <MonthGridShowcase />
     <IconShowcase />
   </div>
 )
