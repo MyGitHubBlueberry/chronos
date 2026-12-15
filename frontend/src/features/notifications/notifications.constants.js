@@ -8,6 +8,8 @@ export const UNREAD_COUNT_STALE_TIME_MS = 30_000
 
 export const NOTIFICATIONS_REFETCH_INTERVAL_MS = 60_000
 
+export const NOTIFICATIONS_SESSION_REQUIRED_MESSAGE = 'Notifications require a session.'
+
 export const NOTIFICATIONS_PREFETCH_STALE_TIME_MS = 30_000
 
 export const NOTIFICATION_TYPES = Object.freeze({

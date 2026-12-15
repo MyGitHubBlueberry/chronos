@@ -1,7 +1,8 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
-import { NOTIFICATIONS_REFETCH_INTERVAL_MS } from '../notifications.constants.js'
+import { hasSession } from '../../../shared/api/index.js'
 import { flattenPages } from './flattenPages.js'
 import { notificationsInfiniteQueryOptions } from './notificationsInfiniteQueryOptions.js'
+import { notificationsRefetchInterval } from './notificationsRefetchInterval.js'
 
 export const useNotificationsQuery = ({ showRead = false } = {}) => {
   const {
@@ -17,7 +18,8 @@ export const useNotificationsQuery = ({ showRead = false } = {}) => {
   } = useInfiniteQuery({
     ...notificationsInfiniteQueryOptions({ showRead }),
     placeholderData: keepPreviousData,
-    refetchInterval: NOTIFICATIONS_REFETCH_INTERVAL_MS,
+    enabled: hasSession,
+    refetchInterval: notificationsRefetchInterval,
   })
 
   return {
