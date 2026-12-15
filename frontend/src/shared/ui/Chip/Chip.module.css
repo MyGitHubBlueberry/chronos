@@ -35,8 +35,8 @@
 .chip::before {
   content: '';
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  top: 50%;
+  left: 50%;
   inline-size: max(100% + 2px, 44px);
   block-size: 44px;
   translate: -50% -50%;
@@ -134,4 +134,55 @@
 .chip:disabled .dot {
   opacity: 0.4;
   box-shadow: none;
+}
+
+@media (forced-colors: active) {
+  .chip[aria-pressed='true'] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+
+  .chip[aria-pressed='true'] .count {
+    background-color: HighlightText;
+    color: Highlight;
+  }
+
+  .dot {
+    forced-color-adjust: none;
+    outline: 1px solid CanvasText;
+  }
+
+  .chip[aria-pressed='true'] .dot {
+    outline-color: HighlightText;
+    box-shadow: none;
+  }
+
+  .chip:disabled {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  .chip[aria-pressed='true']:disabled {
+    background-color: GrayText;
+    color: Canvas;
+  }
+
+  .chip:disabled .dot {
+    outline-color: GrayText;
+  }
+
+  .chip[aria-pressed='true']:disabled .dot {
+    outline-color: Canvas;
+  }
+
+  .chip[aria-pressed='true']:disabled .count {
+    background-color: Canvas;
+    color: GrayText;
+  }
+
+  .chip:focus-visible {
+    outline-color: CanvasText;
+  }
 }
