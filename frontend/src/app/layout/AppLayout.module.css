@@ -1,9 +1,9 @@
 :global(:root):has(.layout) {
   --app-header-block-size: 64px;
+  --app-tab-bar-block-size: 56px;
 }
 
 .layout {
-  --app-tab-bar-block-size: 56px;
   --notifications-panel-inline-size: clamp(320px, 40vw, 400px);
   --app-gutter-inline: var(--spacing-xl);
   --fab-offset-bottom: var(--app-tab-bar-block-size);
@@ -56,8 +56,11 @@
 }
 
 @media (min-width: 768px) {
-  .layout {
+  :global(:root):has(.layout) {
     --app-tab-bar-block-size: 0px;
+  }
+
+  .layout {
     --app-gutter-inline: var(--spacing-xxl);
   }
 
