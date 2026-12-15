@@ -53,6 +53,11 @@
   background-color: var(--color-backdrop);
 }
 
+.dialog[open][data-covered]::backdrop {
+  background-color: transparent;
+  transition: none;
+}
+
 @starting-style {
   .dialog[open]::backdrop {
     background-color: transparent;
