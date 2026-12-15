@@ -2,5 +2,15 @@
   "notFound": {
     "title": "Page not found",
     "backToLogin": "Go to log in"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "navLabel": "Main",
+    "brandLink": "Chronos, Calendars",
+    "nav": {
+      "calendars": "Calendars",
+      "notifications": "Notifications",
+      "settings": "Settings"
+    }
   }
 }

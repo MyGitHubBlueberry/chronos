@@ -8,6 +8,6 @@ export const loginAction = createFormAction({
   schema: loginSchema,
   submit: login,
   errorKeysByStatus: LOGIN_ERROR_KEYS_BY_STATUS,
-  redirectTo: ROUTES.calendar,
+  redirectTo: ROUTES.calendars,
   echoFields: [LOGIN_FIELDS.login],
 })

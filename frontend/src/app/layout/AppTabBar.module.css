@@ -1,0 +1,82 @@
+.tabBar {
+  position: fixed;
+  z-index: 10;
+  inset-inline: 0;
+  inset-block-end: 0;
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  border-block-start: 0.5px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .tabBar {
+    background-color: color-mix(in oklab, var(--color-surface) 80%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+}
+
+.list {
+  display: flex;
+  block-size: var(--app-tab-bar-block-size);
+  max-inline-size: 560px;
+  margin-inline: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex: 1;
+  padding: var(--spacing-xs);
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  min-block-size: 44px;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-base);
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease;
+}
+
+.link[aria-current='page'] {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (hover: hover) {
+  .link:hover:not([aria-current='page']) {
+    color: var(--color-text-primary);
+  }
+}
+
+.link:active:not([aria-current='page']) {
+  color: var(--color-text-primary);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+}
+
+.label {
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .tabBar {
+    display: none;
+  }
+}
