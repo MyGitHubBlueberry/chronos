@@ -1,0 +1,1 @@
+export const TEXTAREA_DEFAULT_ROWS = 3
