@@ -3,3 +3,13 @@
   flex-direction: column;
   gap: var(--spacing-sm);
 }
+
+.status {
+  padding-block: var(--spacing-sm);
+  padding-inline: var(--spacing-md);
+  border-radius: var(--radius-md);
+  background-color: color-mix(in oklab, var(--color-success) 8%, var(--color-surface));
+  color: var(--color-text-primary);
+  font-size: var(--font-size-subheadline);
+  line-height: var(--line-height-base);
+}

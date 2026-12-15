@@ -94,6 +94,7 @@
     "done": "Done",
     "edit": "Edit",
     "delete": "Delete",
+    "invite": "Invite",
     "opening": "Loading…",
     "openError": "Couldn't open “{{title}}”. {{reason}}",
     "loadingStatus": "Loading “{{title}}”…"
@@ -209,5 +210,8 @@
     "saved": "Saved. Hidden by the current filter.",
     "showAll": "Show all",
     "dismiss": "Dismiss"
+  },
+  "eventInvite": {
+    "sent": "Invitation sent to {{recipient}}."
   }
 }

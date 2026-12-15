@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
@@ -6,10 +6,14 @@ import Dialog from '../../../shared/ui/Dialog/Dialog.jsx'
 import { DIALOG_SIZES } from '../../../shared/ui/Dialog/Dialog.constants.js'
 import { EVENT_DIALOG_KINDS, PEEK_SELECTORS } from '../forms/eventForm.constants.js'
 import { formatGroupTimeRange } from '../format/formatGroupTimeRange.js'
+import { EVENT_INVITE_CLOSED } from '../eventInvite.constants.js'
+import { canInviteToEvent } from '../permissions/canInviteToEvent.js'
 import { resolveEventDisplay } from '../viewModels/resolveEventDisplay.js'
+import InviteDialog from '../../calendarSettings/components/InviteDialog.jsx'
 import AgendaEventList from './AgendaEventList.jsx'
 import EventCard from './EventCard.jsx'
 import InlineError from './InlineError.jsx'
+import hidden from './visuallyHidden.module.css'
 import styles from './EventPeekDialog.module.css'
 
 const peekTitle = (t, { events, isGroup }) => {
@@ -43,7 +47,14 @@ const EventPeekDialog = ({
   const actionErrorKey = isSingle && openError?.key === event.key ? openError.errorKey : null
   const isOpening = (kind) => isSingle && opening?.key === event.key && opening.kind === kind
   const isBusy = isSingle && opening?.key === event.key
-  const hasActions = Boolean(display?.canEdit || display?.canDelete)
+  const canInvite = isSingle && canInviteToEvent(context.calendar, event)
+  const hasActions = Boolean(display?.canEdit || display?.canDelete || canInvite)
+  const [invite, setInvite] = useState(EVENT_INVITE_CLOSED)
+  const inviteScopeKey = open && isSingle ? event.key : null
+
+  if (invite.key !== null && invite.key !== inviteScopeKey) setInvite(EVENT_INVITE_CLOSED)
+
+  const sentTo = invite.key === inviteScopeKey ? invite.sentTo : null
   const contentRef = useRef(null)
   const singleKey = isSingle ? event.key : null
 
@@ -64,8 +75,28 @@ const EventPeekDialog = ({
     action(event)
   }
 
+  const openInvite = () =>
+    setInvite((current) => ({ key: event.key, session: current.session + 1, isOpen: true, sentTo: null }))
+
+  const closeInvite = () => setInvite((current) => ({ ...current, isOpen: false }))
+
+  const handleClose = () => {
+    setInvite(EVENT_INVITE_CLOSED)
+    onClose()
+  }
+
   const actions = hasActions ? (
     <>
+      {canInvite && (
+        <Button
+          variant="default"
+          aria-haspopup="dialog"
+          aria-disabled={isBusy || undefined}
+          onClick={runAction(openInvite)}
+        >
+          {t('peek.invite')}
+        </Button>
+      )}
       {display.canDelete && (
         <Button
           variant="destructive"
@@ -89,42 +120,62 @@ const EventPeekDialog = ({
   ) : null
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      size={DIALOG_SIZES.sm}
-      title={peekTitle(t, { events, isGroup })}
-      closeLabel={t('peek.close')}
-      actions={actions}
-    >
-      {isGroup && events.length > 0 && (
-        <AgendaEventList
-          events={events}
-          {...context}
-          isToggleLocked={isToggleLocked}
-          taskFailure={taskFailure}
-          onOpenEvent={onOpenEvent}
-          onToggleDone={onToggleDone}
-          onPrepareToggle={onPrepareToggle}
-        />
-      )}
-      {isSingle && (
-        <div ref={contentRef} className={styles.content}>
-          <EventCard
-            event={event}
-            {...display}
+    <>
+      <Dialog
+        open={open}
+        onClose={handleClose}
+        size={DIALOG_SIZES.sm}
+        title={peekTitle(t, { events, isGroup })}
+        closeLabel={t('peek.close')}
+        actions={actions}
+      >
+        {isGroup && events.length > 0 && (
+          <AgendaEventList
+            events={events}
+            {...context}
             isToggleLocked={isToggleLocked}
-            plain
+            taskFailure={taskFailure}
+            onOpenEvent={onOpenEvent}
             onToggleDone={onToggleDone}
             onPrepareToggle={onPrepareToggle}
           />
-          {errorKey && <InlineError>{t('agenda.taskError', { reason: t(errorKey) })}</InlineError>}
-          {actionErrorKey && (
-            <InlineError>{t('peek.openError', { title: isolate(event.title), reason: t(actionErrorKey) })}</InlineError>
-          )}
+        )}
+        <div role="status" className={hidden.visuallyHidden}>
+          {sentTo && <span key={invite.session}>{t('eventInvite.sent', { recipient: isolate(sentTo) })}</span>}
         </div>
+        {isSingle && (
+          <div ref={contentRef} className={styles.content}>
+            <EventCard
+              event={event}
+              {...display}
+              isToggleLocked={isToggleLocked}
+              plain
+              onToggleDone={onToggleDone}
+              onPrepareToggle={onPrepareToggle}
+            />
+            {sentTo && <p className={styles.status}>{t('eventInvite.sent', { recipient: isolate(sentTo) })}</p>}
+            {errorKey && <InlineError>{t('agenda.taskError', { reason: t(errorKey) })}</InlineError>}
+            {actionErrorKey && (
+              <InlineError>
+                {t('peek.openError', { title: isolate(event.title), reason: t(actionErrorKey) })}
+              </InlineError>
+            )}
+          </div>
+        )}
+      </Dialog>
+      {canInvite && invite.key !== null && invite.key === inviteScopeKey && (
+        <InviteDialog
+          key={invite.session}
+          open={open && invite.isOpen}
+          calendarId={event.calendarId}
+          eventId={event.id}
+          eventTitle={event.title}
+        isRecurring={display.isRecurring}
+          onClose={closeInvite}
+          onInvited={(recipient) => setInvite((current) => ({ ...current, sentTo: recipient }))}
+        />
       )}
-    </Dialog>
+    </>
   )
 }
 

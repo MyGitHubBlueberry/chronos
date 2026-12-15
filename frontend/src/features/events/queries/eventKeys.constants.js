@@ -2,6 +2,7 @@ export const eventKeys = Object.freeze({
   all: ['events'],
   calendar: (calendarId) => ['events', 'calendar', calendarId],
   categories: (calendarId) => ['events', 'categories', calendarId],
+  rangesRoot: ['events', 'ranges'],
   ranges: (calendarId) => ['events', 'ranges', calendarId],
   range: (calendarId, params) => ['events', 'ranges', calendarId, params],
   details: (calendarId) => ['events', 'details', calendarId],

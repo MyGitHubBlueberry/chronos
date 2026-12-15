@@ -17,7 +17,11 @@ const inviteMetaParts = (invite, t) => {
 
   const sent = formatSettingsDate(invite.createdAt)
 
-  return [t('invites.pending'), sent && t('invites.pendingSent', { date: sent })]
+  return [
+    t('invites.pending'),
+    sent && t('invites.pendingSent', { date: sent }),
+    invite.eventId && t('eventInvite.forEvent'),
+  ]
 }
 
 const revokeLabel = (invite, title, t) => {

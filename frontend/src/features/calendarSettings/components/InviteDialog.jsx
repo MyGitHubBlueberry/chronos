@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { toFieldErrors } from '../../../shared/forms/toFieldErrors.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
@@ -24,7 +25,7 @@ import { toCalendarSettingsErrorKey } from '../toCalendarSettingsErrorKey.js'
 import JoinLinkResult from './JoinLinkResult.jsx'
 import styles from './InviteDialog.module.css'
 
-const InviteDialog = ({ open, calendarId, onClose, onInvited }) => {
+const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onClose, onInvited }) => {
   const { t } = useTranslation('calendarSettings')
   const formId = useId()
   const recipientHintId = useId()
@@ -36,6 +37,7 @@ const InviteDialog = ({ open, calendarId, onClose, onInvited }) => {
   const [fieldErrors, setFieldErrors] = useState({})
   const [formErrorKey, setFormErrorKey] = useState(null)
   const [joinUrl, setJoinUrl] = useState(null)
+  const isEventInvite = Boolean(eventId)
   const isDirect = mode === INVITE_TYPES.direct
 
   const handleModeChange = (nextMode) => {
@@ -63,7 +65,7 @@ const InviteDialog = ({ open, calendarId, onClose, onInvited }) => {
 
     const recipient = parsed.data[INVITE_FORM_FIELDS.recipient]
 
-    await mutateAsync({ calendarId, values: { type: INVITE_TYPES.direct, recipient } })
+    await mutateAsync({ calendarId, values: { type: INVITE_TYPES.direct, recipient, eventId } })
     onInvited(recipient)
     onClose()
   }
@@ -117,6 +119,7 @@ const InviteDialog = ({ open, calendarId, onClose, onInvited }) => {
 
   const fieldError = (field) =>
     fieldErrors[field] && t(fieldErrors[field], { min: INVITE_LOGIN_MIN_LENGTH, max: INVITE_LOGIN_MAX_LENGTH })
+  const dialogTitle = isEventInvite ? t('eventInvite.title', { title: isolate(eventTitle) }) : t('inviteDialog.title')
   const modeOptions = INVITE_MODES.map((value) => ({ value, label: t(INVITE_MODE_LABEL_KEYS[value]) }))
 
   const formActions = (
@@ -136,7 +139,7 @@ const InviteDialog = ({ open, calendarId, onClose, onInvited }) => {
     <Dialog
       open={open}
       onClose={onClose}
-      title={joinUrl ? t('inviteDialog.linkCreatedTitle') : t('inviteDialog.title')}
+      title={joinUrl ? t('inviteDialog.linkCreatedTitle') : dialogTitle}
       closeLabel={t('common.close')}
       dismissible={!joinUrl && !isPending}
       initialFocusRef={recipientRef}
@@ -146,13 +149,15 @@ const InviteDialog = ({ open, calendarId, onClose, onInvited }) => {
         <JoinLinkResult url={joinUrl} />
       ) : (
         <form id={formId} noValidate className={styles.form} onSubmit={handleSubmit}>
-          <SegmentedControl
-            legend={t('inviteDialog.modeLegend')}
-            options={modeOptions}
-            value={mode}
-            onChange={handleModeChange}
-            hideLegend
-          />
+          {!isEventInvite && (
+            <SegmentedControl
+              legend={t('inviteDialog.modeLegend')}
+              options={modeOptions}
+              value={mode}
+              onChange={handleModeChange}
+              hideLegend
+            />
+          )}
           {isDirect ? (
             <div className={styles.field}>
               <Input
@@ -172,6 +177,7 @@ const InviteDialog = ({ open, calendarId, onClose, onInvited }) => {
               <p id={recipientHintId} className={styles.hint}>
                 {t('inviteDialog.recipientHint')}
               </p>
+              {isEventInvite && isRecurring && <p className={styles.hint}>{t('eventInvite.recurringHint')}</p>}
             </div>
           ) : (
             <div className={styles.field}>

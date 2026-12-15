@@ -233,5 +233,10 @@
     "confirmLabel": "Type “{{title}}” to confirm",
     "confirm": "Delete calendar",
     "pending": "Deleting…"
+  },
+  "eventInvite": {
+    "title": "Invite to {{title}}",
+    "forEvent": "For an event",
+    "recurringHint": "This event repeats. The invitation covers every occurrence."
   }
 }
