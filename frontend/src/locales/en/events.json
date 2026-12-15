@@ -74,20 +74,32 @@
     "retrying": "Trying again…",
     "back": "Back to Calendars"
   },
-  "dayView": {
-    "legend": "Show day as",
+  "viewMode": {
+    "legend": "Calendar view",
     "agenda": "Agenda",
-    "timeline": "Timeline"
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year",
+    "previousDay": "Previous day",
+    "nextDay": "Next day",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year"
+  },
+  "calendarGrid": {
+    "weekNumber": "Week {{number}}",
+    "viewHeading": "{{period}} calendar"
+  },
+  "weekView": {
+    "label": "Week {{number}}, {{range}}"
   },
   "monthView": {
     "weekColumn": "Week",
     "cellLabel": "{{date}}, {{events}}",
     "moreLabel_one": "+{{count}} more, {{date}}",
     "moreLabel_other": "+{{count}} more, {{date}}"
-  },
-  "calendarGrid": {
-    "weekNumber": "Week {{number}}",
-    "viewHeading": "{{period}} calendar"
   },
   "timeline": {
     "label": "Timeline, {{date}}",

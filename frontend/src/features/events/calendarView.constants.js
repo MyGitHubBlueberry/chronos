@@ -1,5 +1,6 @@
 import { StatusCodes } from 'http-status-codes'
 import { KEYS } from '../../shared/keyboard/keys.constants.js'
+import { DATE_UNITS } from './dates/dates.constants.js'
 
 export const EVENT_FALLBACK_COLOR = 'var(--color-border-strong)'
 
@@ -56,15 +57,33 @@ export const TODAY_REFRESH_INTERVAL_MS = 60_000
 export const CALENDAR_VIEW_MODES = Object.freeze({
   agenda: 'agenda',
   timeline: 'timeline',
+  week: 'week',
+  month: 'month',
+  year: 'year',
 })
 
 export const CALENDAR_VIEW_MODE_VALUES = Object.freeze(Object.values(CALENDAR_VIEW_MODES))
 
 export const DEFAULT_CALENDAR_VIEW_MODE = CALENDAR_VIEW_MODES.agenda
 
-export const CALENDAR_VIEW_MODE_LABEL_KEYS = Object.freeze({
-  [CALENDAR_VIEW_MODES.agenda]: 'dayView.agenda',
-  [CALENDAR_VIEW_MODES.timeline]: 'dayView.timeline',
+export const CALENDAR_VIEW_LAYOUTS = Object.freeze({
+  column: 'column',
+  grid: 'grid',
+})
+
+export const CALENDAR_VIEW_MODE_CONFIG = Object.freeze({
+  [CALENDAR_VIEW_MODES.agenda]: { unit: DATE_UNITS.day, layout: CALENDAR_VIEW_LAYOUTS.column, labelKey: 'viewMode.agenda' },
+  [CALENDAR_VIEW_MODES.timeline]: { unit: DATE_UNITS.day, layout: CALENDAR_VIEW_LAYOUTS.column, labelKey: 'viewMode.day' },
+  [CALENDAR_VIEW_MODES.week]: { unit: DATE_UNITS.week, layout: CALENDAR_VIEW_LAYOUTS.grid, labelKey: 'viewMode.week' },
+  [CALENDAR_VIEW_MODES.month]: { unit: DATE_UNITS.month, layout: CALENDAR_VIEW_LAYOUTS.grid, labelKey: 'viewMode.month' },
+  [CALENDAR_VIEW_MODES.year]: { unit: DATE_UNITS.year, layout: CALENDAR_VIEW_LAYOUTS.grid, labelKey: 'viewMode.year' },
+})
+
+export const CALENDAR_VIEW_UNIT_NAVIGATION_KEYS = Object.freeze({
+  [DATE_UNITS.day]: { previous: 'viewMode.previousDay', next: 'viewMode.nextDay' },
+  [DATE_UNITS.week]: { previous: 'week.previous', next: 'week.next' },
+  [DATE_UNITS.month]: { previous: 'viewMode.previousMonth', next: 'viewMode.nextMonth' },
+  [DATE_UNITS.year]: { previous: 'viewMode.previousYear', next: 'viewMode.nextYear' },
 })
 
 export const TIMELINE_COLUMN_MIN_WIDTH_PX = 140

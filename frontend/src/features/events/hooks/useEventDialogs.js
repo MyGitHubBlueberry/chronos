@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { isolate } from '../../../shared/i18n/isolate.js'
-import { TIMELINE_CLOSED_PEEK } from '../calendarView.constants.js'
+import { EVENT_OPENER_ATTRIBUTE, TIMELINE_CLOSED_PEEK } from '../calendarView.constants.js'
+import { EVENT_KEY_ATTRIBUTE } from '../forms/eventForm.constants.js'
 import { toDayKey } from '../dates/toDayKey.js'
 import { RECURRENCE_SCOPES } from '../events.constants.js'
 import { dateFormatters } from '../format/dateFormatters.js'
@@ -18,7 +19,7 @@ import { toEventFormValues } from '../forms/toEventFormValues.js'
 import { recurrenceLookupOptions } from '../recurrence/recurrenceLookupOptions.js'
 import { warmRecurrenceLookup } from '../recurrence/warmRecurrenceLookup.js'
 import { toEventErrorKey } from '../toEventErrorKey.js'
-import { eventIdSelector, eventKeySelector } from './eventSelectors.js'
+import { eventIdSelector, eventKeySelector, eventOpenerSelector } from './eventSelectors.js'
 import { useEventFocus } from './useEventFocus.js'
 
 const neighbourOf = (events, event) => {
@@ -52,6 +53,7 @@ export const useEventDialogs = ({
   const dayKey = toDayKey(day)
   const requestFocus = useEventFocus({ dayKey, isSettled, trigger })
   const openTokenRef = useRef(0)
+  const openerRef = useRef(null)
   const [peek, setPeek] = useState(TIMELINE_CLOSED_PEEK)
   const [opening, setOpening] = useState(null)
   const [openError, setOpenError] = useState(null)
@@ -59,10 +61,22 @@ export const useEventDialogs = ({
   const [removal, setRemoval] = useState(CLOSED_EVENT_DIALOG)
   const [status, setStatus] = useState({ id: 0, message: '' })
   const [notice, setNotice] = useState(null)
+  const [pendingPeek, setPendingPeek] = useState(null)
   const peekEvents = peek.keys.map((key) => dayEvents.find((event) => event.key === key)).filter(Boolean)
 
   if (peek.keys.length > 0 && peekEvents.length === 0) {
     setPeek(TIMELINE_CLOSED_PEEK)
+  }
+
+  const isUnfiltered = !filter.categoryId && !filter.type
+
+  if (pendingPeek && pendingPeek.calendarId !== calendarId) {
+    setPendingPeek(null)
+  } else if (pendingPeek && pendingPeek.dayKey === dayKey && (isUnfiltered || !pendingPeek.withoutFilters)) {
+    const isShown = dayEvents.some((event) => event.key === pendingPeek.key)
+
+    if (isShown || isSettled) setPendingPeek(null)
+    if (isShown) setPeek({ keys: [pendingPeek.key], isGroup: false, isOpen: true })
   }
 
   const isHiddenByFilter = ({ type, categoryId }) =>
@@ -80,9 +94,19 @@ export const useEventDialogs = ({
   }
 
   const focusEvent = (event, fallback = focusHeading) =>
-    requestFocus({ selectors: [eventKeySelector(event.key), eventIdSelector(event.id)], fallback })
+    requestFocus({
+      selectors: [eventOpenerSelector(event.key), eventKeySelector(event.key), eventIdSelector(event.id)],
+      fallback,
+    })
+
+  const markOpener = (element) => {
+    openerRef.current?.removeAttribute(EVENT_OPENER_ATTRIBUTE)
+    openerRef.current = element?.hasAttribute?.(EVENT_KEY_ATTRIBUTE) ? element : null
+    openerRef.current?.setAttribute(EVENT_OPENER_ATTRIBUTE, '')
+  }
 
   const openPeek = (keys, isGroup) => {
+    markOpener(document.activeElement)
     cancelOpening()
     setOpenError(null)
     setPeek({ keys, isGroup, isOpen: true })
@@ -100,13 +124,18 @@ export const useEventDialogs = ({
     setPeek((current) => ({ ...current, isOpen: false }))
   }
 
-  const openCreate = () => {
+  const openCreate = (targetDay, time = null) => {
     setNotice(null)
     setForm((current) => ({
       session: current.session + 1,
       open: true,
       kind: EVENT_DIALOG_KINDS.create,
-      initialValues: createEventFormValues({ day, now: today, categoryId: filter.categoryId }),
+      initialValues: createEventFormValues({
+        day: targetDay,
+        now: today,
+        categoryId: filter.categoryId,
+        time,
+      }),
       event: null,
       isRecurring: false,
       recurrence: null,
@@ -168,6 +197,21 @@ export const useEventDialogs = ({
     if (removal.event) focusEvent(removal.event)
   }
 
+  const showEvent = (event) => {
+    const targetDayKey = toDayKey(event.start)
+    const isHidden = isHiddenByFilter(event)
+
+    cancelOpening()
+    setOpenError(null)
+    setNotice(null)
+    setPendingPeek({ calendarId, key: event.key, dayKey: targetDayKey, withoutFilters: isHidden })
+    warmRecurrenceLookup(queryClient, calendarId, event)
+
+    if (targetDayKey !== dayKey || isHidden) selectDay(event.start, { withoutFilters: isHidden })
+  }
+
+  const focusArrival = ({ eventId, dayKey: targetDayKey }) =>
+    requestFocus({ selectors: [eventIdSelector(eventId)], fallback: focusHeading, dayKey: targetDayKey })
 
   const handleSaved = ({ kind, title, eventId, eventKey, start, type, categoryId }) => {
     const targetDayKey = toDayKey(start)
@@ -193,7 +237,7 @@ export const useEventDialogs = ({
 
     announce(t(EVENT_STATUS_KEYS[kind], { title: isolate(title) }))
     requestFocus({
-      selectors: [eventKeySelector(eventKey), eventIdSelector(eventId)],
+      selectors: [eventOpenerSelector(eventKey), eventKeySelector(eventKey), eventIdSelector(eventId)],
       fallback: kind === EVENT_DIALOG_KINDS.create ? focusEntry : focusHeading,
       dayKey: targetDayKey,
     })
@@ -231,6 +275,9 @@ export const useEventDialogs = ({
     notice,
     openPeek,
     closePeek,
+    showEvent,
+    cancelPendingPeek: () => setPendingPeek(null),
+    focusArrival,
     openCreate,
     requestEdit: (event) => openForEvent(EVENT_DIALOG_KINDS.edit, event),
     requestDelete: (event) => openForEvent(EVENT_DIALOG_KINDS.remove, event),

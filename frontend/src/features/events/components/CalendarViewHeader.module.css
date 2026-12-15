@@ -44,9 +44,10 @@
 
 .titleRow {
   display: flex;
+  flex-wrap: wrap;
   align-self: stretch;
   align-items: center;
-  gap: var(--spacing-md);
+  gap: var(--spacing-sm) var(--spacing-md);
   min-inline-size: 0;
   max-inline-size: 100%;
 }
@@ -54,6 +55,7 @@
 .actions {
   display: flex;
   flex-shrink: 0;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--spacing-md);
   margin-inline-start: auto;
@@ -72,6 +74,7 @@
 }
 
 .title {
+  flex: 1 1 12rem;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }

@@ -27,16 +27,26 @@ export const useCalendarViewParams = (today) => {
   const setParams = (values, { replace }) =>
     setSearchParams((current) => withParams(current, values), { replace, preventScrollReset: true })
 
-  const selectDay = (day) =>
-    setParams({ [CALENDAR_VIEW_PARAMS.date]: toDayKey(day) }, { replace: isSameDay(startOfWeek(day), startOfWeek(date)) })
+  const selectDay = (day, { replace = isSameDay(startOfWeek(day), startOfWeek(date)), withoutFilters = false } = {}) =>
+    setParams(
+      {
+        [CALENDAR_VIEW_PARAMS.date]: toDayKey(day),
+        ...(withoutFilters && { [CALENDAR_VIEW_PARAMS.category]: null, [CALENDAR_VIEW_PARAMS.type]: null }),
+      },
+      { replace },
+    )
 
   const selectCategory = (categoryId) => setParams({ [CALENDAR_VIEW_PARAMS.category]: categoryId }, { replace: true })
 
   const clearFilters = () =>
     setParams({ [CALENDAR_VIEW_PARAMS.category]: null, [CALENDAR_VIEW_PARAMS.type]: null }, { replace: true })
 
-  const selectView = (mode) =>
-    setParams({ [CALENDAR_VIEW_PARAMS.view]: mode === DEFAULT_CALENDAR_VIEW_MODE ? null : mode }, { replace: true })
+  const toViewParam = (mode) => (mode === DEFAULT_CALENDAR_VIEW_MODE ? null : mode)
 
-  return { date, category, type, view, selectDay, selectCategory, clearFilters, selectView }
+  const selectView = (mode) => setParams({ [CALENDAR_VIEW_PARAMS.view]: toViewParam(mode) }, { replace: true })
+
+  const showDate = (day, mode) =>
+    setParams({ [CALENDAR_VIEW_PARAMS.date]: toDayKey(day), [CALENDAR_VIEW_PARAMS.view]: toViewParam(mode) }, { replace: false })
+
+  return { date, category, type, view, selectDay, selectCategory, clearFilters, selectView, showDate }
 }
