@@ -46,7 +46,7 @@
   --icon-button-bg: var(--color-surface);
 }
 
-.iconButton[aria-pressed='true'] {
+.iconButton:is([aria-pressed='true'], [aria-current='page']) {
   --icon-button-bg: color-mix(in oklab, var(--color-accent) 16%, var(--color-surface));
   --icon-button-fg: var(--color-accent);
 }
@@ -67,30 +67,30 @@
 }
 
 @media (hover: hover) {
-  .plain:hover:not(:disabled, [aria-pressed='true']) {
+  .plain:hover:not(:disabled, [aria-pressed='true'], [aria-current='page']) {
     --icon-button-bg: color-mix(in oklab, var(--color-text-primary) 7%, transparent);
     --icon-button-fg: var(--color-text-primary);
   }
 
-  .filled:hover:not(:disabled, [aria-pressed='true']) {
+  .filled:hover:not(:disabled, [aria-pressed='true'], [aria-current='page']) {
     --icon-button-bg: color-mix(in oklab, var(--color-surface) 92%, var(--color-text-primary));
     --icon-button-fg: var(--color-text-primary);
   }
 
-  .iconButton[aria-pressed='true']:hover:not(:disabled) {
+  .iconButton:is([aria-pressed='true'], [aria-current='page']):hover:not(:disabled) {
     --icon-button-bg: color-mix(in oklab, var(--color-accent) 22%, var(--color-surface));
   }
 }
 
-.plain:active:not(:disabled, [aria-pressed='true']) {
+.plain:active:not(:disabled, [aria-pressed='true'], [aria-current='page']) {
   --icon-button-bg: color-mix(in oklab, var(--color-text-primary) 12%, transparent);
 }
 
-.filled:active:not(:disabled, [aria-pressed='true']) {
+.filled:active:not(:disabled, [aria-pressed='true'], [aria-current='page']) {
   --icon-button-bg: color-mix(in oklab, var(--color-surface) 84%, var(--color-text-primary));
 }
 
-.iconButton[aria-pressed='true']:active:not(:disabled) {
+.iconButton:is([aria-pressed='true'], [aria-current='page']):active:not(:disabled) {
   --icon-button-bg: color-mix(in oklab, var(--color-accent) 28%, var(--color-surface));
 }
 
