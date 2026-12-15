@@ -4,7 +4,7 @@
   border: 1px solid color-mix(in oklab, var(--color-error) 40%, transparent);
   border-radius: var(--radius-sm);
   background-color: color-mix(in oklab, var(--color-error) 8%, var(--color-surface));
-  color: var(--color-error);
+  color: color-mix(in oklab, var(--color-error) 70%, var(--color-text-primary));
   font-size: var(--font-size-footnote);
   line-height: var(--line-height-base);
 }
