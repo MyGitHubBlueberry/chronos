@@ -128,6 +128,8 @@ export const EVENT_STATUS_KEYS = Object.freeze({
   remove: 'status.deleted',
 })
 
+export const EVENT_STATUS_CLEAR_DELAY_MS = 8_000
+
 export const EVENT_KEY_ATTRIBUTE = 'data-event-key'
 
 export const EVENT_ID_ATTRIBUTE = 'data-event-id'
