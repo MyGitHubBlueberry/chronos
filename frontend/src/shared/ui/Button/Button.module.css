@@ -49,6 +49,11 @@
   --button-fg: var(--color-text-primary);
 }
 
+.destructive {
+  --button-bg: var(--color-surface);
+  --button-fg: var(--color-error);
+}
+
 @media (hover: hover) {
   .primary:hover:not(:disabled) {
     --button-bg: var(--color-accent-fill-hover);
@@ -56,6 +61,13 @@
 
   .default:hover:not(:disabled) {
     --button-bg: color-mix(in oklab, var(--color-surface) 92%, var(--color-text-primary));
+  }
+
+  .destructive:hover:not(:disabled) {
+    --button-bg: light-dark(
+      color-mix(in oklab, var(--color-background) 94%, var(--color-error)),
+      color-mix(in oklab, var(--color-surface) 94%, var(--color-error))
+    );
   }
 }
 
@@ -65,6 +77,13 @@
 
 .default:active:not(:disabled) {
   --button-bg: color-mix(in oklab, var(--color-surface) 84%, var(--color-text-primary));
+}
+
+.destructive:active:not(:disabled) {
+  --button-bg: light-dark(
+    color-mix(in oklab, var(--color-background) 90%, var(--color-error)),
+    color-mix(in oklab, var(--color-background) 82%, var(--color-error))
+  );
 }
 
 .button:disabled {
