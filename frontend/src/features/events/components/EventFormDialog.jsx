@@ -312,7 +312,7 @@ const EventFormDialog = ({
           error={fieldError(EVENT_FORM_FIELDS.description)}
           onChange={(changeEvent) => setField(EVENT_FORM_FIELDS.description, changeEvent.target.value)}
         />
-        <div ref={formErrorRef}>
+        <div ref={formErrorRef} className={styles.formError}>
           <FormError>{formErrorKey && t(formErrorKey)}</FormError>
         </div>
       </form>

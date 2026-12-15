@@ -4,3 +4,7 @@
   gap: var(--spacing-lg);
   min-inline-size: 0;
 }
+
+.formError:empty {
+  display: none;
+}
