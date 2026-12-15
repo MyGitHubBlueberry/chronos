@@ -1,0 +1,33 @@
+.column {
+  position: relative;
+  min-inline-size: 0;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+.today {
+  background-color: color-mix(in oklab, var(--color-accent) 6%, transparent);
+}
+
+.events {
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 2px 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.now {
+  inset-inline: 0;
+}
+
+@media (forced-colors: active) {
+  .column {
+    border-inline-start-color: CanvasText;
+  }
+
+  .today {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

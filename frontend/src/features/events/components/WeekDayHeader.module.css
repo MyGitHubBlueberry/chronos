@@ -1,0 +1,36 @@
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-inline-size: 0;
+  padding-block: var(--spacing-xs);
+}
+
+.weekday {
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-base);
+  text-overflow: clip;
+  white-space: nowrap;
+}
+
+.number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 50%;
+  font-size: max(var(--font-size-body), 1rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.today .weekday {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+

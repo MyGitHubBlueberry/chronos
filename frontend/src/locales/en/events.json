@@ -79,6 +79,10 @@
     "agenda": "Agenda",
     "timeline": "Timeline"
   },
+  "calendarGrid": {
+    "weekNumber": "Week {{number}}",
+    "viewHeading": "{{period}} calendar"
+  },
   "timeline": {
     "label": "Timeline, {{date}}",
     "done": "Done",

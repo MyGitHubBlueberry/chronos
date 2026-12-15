@@ -1,0 +1,11 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-sm);
+}
+
+.range {
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-regular);
+}
