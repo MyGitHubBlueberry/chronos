@@ -5,7 +5,7 @@ import { CALENDAR_COLORS } from '../calendar.constants.js'
 import { CALENDAR_COLOR_CHECK_ICON } from './CalendarColorField.constants.js'
 import styles from './CalendarColorField.module.css'
 
-const CalendarColorField = ({ name, label, defaultValue, error }) => {
+const CalendarColorField = ({ name, label, defaultValue, error, onChange }) => {
   const { t } = useTranslation('calendar')
   const labelId = useId()
   const errorId = useId()
@@ -29,6 +29,7 @@ const CalendarColorField = ({ name, label, defaultValue, error }) => {
               value={value}
               defaultChecked={value === defaultValue}
               aria-label={t(nameKey)}
+              onChange={onChange}
               className={styles.input}
             />
             <span className={styles.dot} aria-hidden="true">

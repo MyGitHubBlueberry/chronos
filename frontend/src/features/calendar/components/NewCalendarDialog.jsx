@@ -74,6 +74,9 @@ const NewCalendarDialog = ({ open, onClose, onCreated }) => {
     }
   }
 
+  const clearFieldError = (name) =>
+    setFieldErrors((current) => (current[name] ? { ...current, [name]: undefined } : current))
+
   const fieldError = (name) => fieldErrors[name] && t(fieldErrors[name])
 
   return (
@@ -104,6 +107,7 @@ const NewCalendarDialog = ({ open, onClose, onCreated }) => {
             required
             maxLength={CALENDAR_TITLE_MAX_LENGTH}
             autoComplete="off"
+            onChange={() => clearFieldError(NEW_CALENDAR_FIELDS.title)}
             aria-describedby={titleHintId}
             error={fieldError(NEW_CALENDAR_FIELDS.title)}
           />
@@ -114,12 +118,14 @@ const NewCalendarDialog = ({ open, onClose, onCreated }) => {
         <Textarea
           label={t('newCalendarDialog.descriptionLabel')}
           name={NEW_CALENDAR_FIELDS.description}
+          onChange={() => clearFieldError(NEW_CALENDAR_FIELDS.description)}
           error={fieldError(NEW_CALENDAR_FIELDS.description)}
         />
         <CalendarColorField
           name={NEW_CALENDAR_FIELDS.color}
           label={t('newCalendarDialog.colorLabel')}
           defaultValue={CALENDAR_DEFAULT_COLOR}
+          onChange={() => clearFieldError(NEW_CALENDAR_FIELDS.color)}
           error={fieldError(NEW_CALENDAR_FIELDS.color)}
         />
         <FormError>{formErrorKey && t(formErrorKey)}</FormError>
