@@ -6,6 +6,7 @@ import Textarea from '../../../shared/ui/Textarea/Textarea.jsx'
 import {
   EVENT_TYPE_LABEL_KEYS,
   EVENT_TYPE_VALUES,
+  EVENT_TYPES,
   RECURRENCE_SCOPE_LABEL_KEYS,
 } from '../events.constants.js'
 import {
@@ -14,6 +15,7 @@ import {
   EVENT_FORM_FIELDS,
   EVENT_SCOPE_OPTIONS,
   EVENT_TITLE_MAX_LENGTH,
+  REPEAT_NONE,
 } from '../forms/eventForm.constants.js'
 import { toRepeatHints } from '../forms/toRepeatHints.js'
 import InvitesSection from '../../calendarSettings/components/InvitesSection.jsx'
@@ -24,11 +26,13 @@ import EventDateFields from './EventDateFields.jsx'
 import EventRepeatField from './EventRepeatField.jsx'
 import EventRepeatSummary from './EventRepeatSummary.jsx'
 import EventScopeField from './EventScopeField.jsx'
+import RemindersSection from './RemindersSection.jsx'
+import StagedRemindersSection from './StagedRemindersSection.jsx'
 import styles from './EventForm.module.css'
 
 const EventForm = ({ form, formRef, titleRef, formErrorRef, categories }) => {
   const { t } = useTranslation('events')
-  const { values, locks, isEdit, event, calendarId, canManageInvitees, fieldError, setField } = form
+  const { values, locks, isEdit, event, calendarId, canManageInvitees, canManageReminders, fieldError, setField } = form
 
   const formElement = (
     <form id={form.formId} ref={formRef} noValidate className={styles.form} onSubmit={form.handleSubmit}>
@@ -111,20 +115,46 @@ const EventForm = ({ form, formRef, titleRef, formErrorRef, categories }) => {
     </form>
   )
 
-  return isEdit && event && canManageInvitees ? (
+  const showInvites = isEdit && event && canManageInvitees
+  const showReminders = isEdit && event && canManageReminders && event.type !== EVENT_TYPES.reminder
+  const showStagedReminders = !isEdit && values.type !== EVENT_TYPES.reminder
+
+  if (!showInvites && !showReminders && !showStagedReminders) return formElement
+
+  return (
     <>
       {formElement}
-      <EventAttendeesSection calendarId={calendarId} eventId={event.id} />
-      <InvitesSection
-        calendarId={calendarId}
-        canInvite={canManageInvitees}
-        eventId={event.id}
-        eventTitle={event.title}
-        isRecurring={form.isRecurring}
-      />
+      {showInvites && (
+        <>
+          <EventAttendeesSection calendarId={calendarId} eventId={event.id} />
+          <InvitesSection
+            calendarId={calendarId}
+            canInvite={canManageInvitees}
+            eventId={event.id}
+            eventTitle={event.title}
+            isRecurring={form.isRecurring}
+          />
+        </>
+      )}
+      {showReminders && (
+        <RemindersSection
+          calendarId={calendarId}
+          eventId={event.id}
+          eventTitle={event.title}
+          isRecurring={form.isRecurring}
+          occurrenceStart={event.occurrenceStart}
+        />
+      )}
+      {showStagedReminders && (
+        <StagedRemindersSection
+          reminders={form.stagedReminders}
+          isRecurring={values.repeat !== REPEAT_NONE}
+          eventTitle={values.title}
+          onAdd={form.addStagedReminder}
+          onRemove={form.removeStagedReminder}
+        />
+      )}
     </>
-  ) : (
-    formElement
   )
 }
 

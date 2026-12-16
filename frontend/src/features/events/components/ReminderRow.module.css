@@ -1,0 +1,43 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-block-size: 44px;
+  padding-block: var(--spacing-md);
+  padding-inline: var(--spacing-lg);
+}
+
+.text {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+  overflow-wrap: anywhere;
+}
+
+.remove {
+  --button-fg: var(--color-error-text);
+
+  flex-shrink: 0;
+  min-block-size: 44px;
+  padding-inline: var(--spacing-md);
+}
+
+.row .remove {
+  --button-bg: transparent;
+}
+
+@media (hover: hover) {
+  .row .remove:hover:not(:disabled, [aria-disabled='true']) {
+    --button-bg: transparent;
+
+    text-decoration: underline;
+  }
+}
+
+.row .remove:active:not(:disabled, [aria-disabled='true']) {
+  --button-bg: transparent;
+
+  text-decoration: underline;
+}

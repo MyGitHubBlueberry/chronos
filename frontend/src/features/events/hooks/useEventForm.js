@@ -3,7 +3,7 @@ import { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { toFieldErrors } from '../../../shared/forms/toFieldErrors.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
-import { EVENT_TYPES, RECURRENCE_SCOPES } from '../events.constants.js'
+import { EVENT_TYPES, RECURRENCE_SCOPES, REMINDER_ANCHORS } from '../events.constants.js'
 import { dateFormatters } from '../format/dateFormatters.js'
 import { applyAllDayToggle } from '../forms/applyAllDayToggle.js'
 import {
@@ -16,6 +16,7 @@ import {
   EVENT_MAX_LENGTH_BY_FIELD,
   EVENT_START_FIELDS,
   EVENT_TEXT_FIELDS,
+  EVENT_TITLE_MAX_LENGTH,
   MAX_EVENT_DURATION_DAYS,
 } from '../forms/eventForm.constants.js'
 import { eventFormSchema } from '../forms/eventFormSchema.js'
@@ -31,7 +32,9 @@ import { toServerFieldErrors } from '../forms/toServerFieldErrors.js'
 import { toStartSnapshot } from '../forms/toStartSnapshot.js'
 import { toUpdateValues } from '../forms/toUpdateValues.js'
 import { useCreateEvent } from '../mutations/useCreateEvent.js'
+import { useCreateReminder } from '../mutations/useCreateReminder.js'
 import { useUpdateEvent } from '../mutations/useUpdateEvent.js'
+import { canEditEvent } from '../permissions/canEditEvent.js'
 import { canInviteToEvent } from '../permissions/canInviteToEvent.js'
 import { calendarDetailQueryOptions } from '../queries/calendarDetailQueryOptions.js'
 import { resolveEventColor } from '../viewModels/resolveEventColor.js'
@@ -45,6 +48,7 @@ export const useEventForm = ({
   calendarId,
   categories,
   isLocked = false,
+  sessionUserId,
   onClose,
   onSaved,
 }) => {
@@ -58,10 +62,12 @@ export const useEventForm = ({
   const allDayStashRef = useRef(null)
   const createEvent = useCreateEvent()
   const updateEvent = useUpdateEvent()
+  const createReminder = useCreateReminder()
   const { data: calendar } = useQuery(calendarDetailQueryOptions(calendarId))
   const [values, setValues] = useState(initialValues)
   const [fieldErrors, setFieldErrors] = useState({})
   const [formErrorKey, setFormErrorKey] = useState(null)
+  const [stagedReminders, setStagedReminders] = useState([])
   const isEdit = kind === EVENT_DIALOG_KINDS.edit
   const isPending = createEvent.isPending || updateEvent.isPending || isLocked
   const isDayLocked = isDayLockedSeries(recurrence)
@@ -116,6 +122,12 @@ export const useEventForm = ({
     commit(next, EVENT_DATE_FIELDS)
   }
 
+  const addStagedReminder = (reminder) =>
+    setStagedReminders((current) => [...current, { localId: crypto.randomUUID(), ...reminder }])
+
+  const removeStagedReminder = (localId) =>
+    setStagedReminders((current) => current.filter((reminder) => reminder.localId !== localId))
+
   const setScope = (scope) => {
     const restored = { ...values, ...lockedStashRef.current }
     const { fields } = locksFor(scope)
@@ -141,7 +153,25 @@ export const useEventForm = ({
     if (!isEdit) {
       const created = await createEvent.mutateAsync({ calendarId, values: toCreateValues(data) })
 
-      return { ...saved, eventId: created?._id, eventKey: null }
+      const results = await Promise.allSettled(
+        stagedReminders.map((reminder) =>
+          createReminder.mutateAsync({
+            calendarId,
+            eventId: created._id,
+            body: {
+              type: EVENT_TYPES.reminder,
+              title: `Reminder: ${created.title}`.slice(0, EVENT_TITLE_MAX_LENGTH),
+              anchor: REMINDER_ANCHORS.beforeStart,
+              offset: reminder.offset,
+              offset_unit: reminder.offsetUnit,
+              related_occurrence_start_at: reminder.isSeries ? undefined : created.start_at,
+            },
+          }),
+        ),
+      )
+      const reminderFailureCount = results.filter((result) => result.status === 'rejected').length
+
+      return { ...saved, eventId: created?._id, eventKey: null, reminderFailureCount }
     }
 
     const updateValues = toUpdateValues(data, initialValues, event)
@@ -221,6 +251,7 @@ export const useEventForm = ({
     event,
     calendarId,
     canManageInvitees: Boolean(calendar && event && canInviteToEvent(calendar, event)),
+    canManageReminders: Boolean(calendar && event && canEditEvent(calendar, event, sessionUserId)),
     isRecurring,
     isPending,
     isDirty,
@@ -231,10 +262,13 @@ export const useEventForm = ({
     formErrorKey,
     heading: t(titleKey),
     submitLabel,
+    stagedReminders,
     fieldError,
     setField,
     setType,
     setScope,
+    addStagedReminder,
+    removeStagedReminder,
     handleSubmit,
   }
 

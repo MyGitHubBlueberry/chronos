@@ -264,6 +264,46 @@
     "removing": "Removing…",
     "removeLabel": "Remove {{name}} from this event"
   },
+  "reminders": {
+    "title": "Reminders",
+    "add": "Add reminder",
+    "empty": "No reminders yet.",
+    "loading": "Loading reminders…",
+    "loadError": "Couldn't load reminders.",
+    "retry": "Try again",
+    "actionError": "Something went wrong. Try again.",
+    "amountLabel": "Amount",
+    "unitLabel": "Unit",
+    "unit": {
+      "minutes_one": "minute",
+      "minutes_other": "minutes",
+      "hours_one": "hour",
+      "hours_other": "hours",
+      "days_one": "day",
+      "days_other": "days"
+    },
+    "before_one": "{{count}} {{unit}} before",
+    "before_other": "{{count}} {{unit}} before",
+    "remove": "Remove",
+    "removeLabel": "Remove this reminder",
+    "removing": "Removing…",
+    "dialogTitle": "Add reminder",
+    "cancel": "Cancel",
+    "sending": "Adding…",
+    "send": "Add",
+    "scopeLegend": "Repeat reminder for",
+    "scopeHints": {
+      "this": "Only fires before this occurrence.",
+      "all": "Fires before every occurrence."
+    },
+    "scope": {
+      "series": " · every occurrence"
+    },
+    "staged": {
+      "someFailed_one": "Event created, but a reminder could not be added.",
+      "someFailed_other": "Event created, but {{count}} reminders could not be added."
+    }
+  },
   "newEventPage": {
     "back": "Back to {{title}}"
   },

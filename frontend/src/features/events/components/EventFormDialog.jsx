@@ -13,11 +13,23 @@ const EventFormDialog = ({
   recurrence,
   calendarId,
   categories,
+  sessionUserId,
   onClose,
   onSaved,
 }) => {
   const { t } = useTranslation('events')
-  const { form, formRef, titleRef, formErrorRef } = useEventForm({ kind, initialValues, event, isRecurring, recurrence, calendarId, categories, onClose, onSaved })
+  const { form, formRef, titleRef, formErrorRef } = useEventForm({
+    kind,
+    initialValues,
+    event,
+    isRecurring,
+    recurrence,
+    calendarId,
+    categories,
+    sessionUserId,
+    onClose,
+    onSaved,
+  })
 
   return (
     <Dialog

@@ -88,6 +88,8 @@ export const useEventDialogs = ({
 
   const announce = (message) => setStatus((current) => ({ id: current.id + 1, message }))
 
+  const notifyReminderFailure = (count) => announce(t('reminders.staged.someFailed', { count }))
+
   const cancelOpening = () => {
     openTokenRef.current += 1
     setOpening(null)
@@ -213,7 +215,7 @@ export const useEventDialogs = ({
   const focusArrival = ({ eventId, dayKey: targetDayKey }) =>
     requestFocus({ selectors: [eventIdSelector(eventId)], fallback: focusHeading, dayKey: targetDayKey })
 
-  const handleSaved = ({ kind, title, eventId, eventKey, start, type, categoryId }) => {
+  const handleSaved = ({ kind, title, eventId, eventKey, start, type, categoryId, reminderFailureCount }) => {
     const targetDayKey = toDayKey(start)
     const isHidden = isHiddenByFilter({ type, categoryId })
 
@@ -235,7 +237,11 @@ export const useEventDialogs = ({
       return
     }
 
-    announce(t(EVENT_STATUS_KEYS[kind], { title: isolate(title) }))
+    if (reminderFailureCount) {
+      notifyReminderFailure(reminderFailureCount)
+    } else {
+      announce(t(EVENT_STATUS_KEYS[kind], { title: isolate(title) }))
+    }
     requestFocus({
       selectors: [eventOpenerSelector(eventKey), eventKeySelector(eventKey), eventIdSelector(eventId)],
       fallback: kind === EVENT_DIALOG_KINDS.create ? focusEntry : focusHeading,
@@ -287,5 +293,6 @@ export const useEventDialogs = ({
     handleDeleted,
     showAllFromNotice,
     dismissNotice,
+    notifyReminderFailure,
   }
 }

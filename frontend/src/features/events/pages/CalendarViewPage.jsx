@@ -157,7 +157,10 @@ const CalendarViewPage = () => {
   useCreateShortcut({ enabled: canCreate, onCreate: () => dialogs.openCreate(date) })
   const newEventTo = toNewEventPath(calendarId, { date, view, category: activeCategory, type })
 
-  const focusArrival = useEffectEvent((value) => dialogs.focusArrival(value))
+  const focusArrival = useEffectEvent((value) => {
+    dialogs.focusArrival(value)
+    if (value.reminderFailureCount) dialogs.notifyReminderFailure(value.reminderFailureCount)
+  })
 
   useEffect(() => {
     if (arrival) focusArrival(arrival)
@@ -364,6 +367,7 @@ const CalendarViewPage = () => {
             recurrence={dialogs.form.recurrence}
             calendarId={calendarId}
             categories={categories}
+            sessionUserId={sessionUserId}
             onClose={dialogs.closeForm}
             onSaved={dialogs.handleSaved}
           />

@@ -15,6 +15,7 @@ export const toCreatedEventLocation = (calendarId, { view, category, type }, sav
       title: saved.title,
       eventId: saved.eventId ?? null,
       dayKey: toDayKey(saved.start),
+      reminderFailureCount: saved.reminderFailureCount ?? 0,
     },
   },
 })

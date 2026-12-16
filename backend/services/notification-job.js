@@ -129,11 +129,14 @@ async function runRelativePass(calendarIds, timezoneByCalendar) {
     { notification_claimed_at: null },
     { notification_claimed_at: { $lte: claimCutoff } },
   ] };
+  // notified_at is a terminal "fired once" flag for pinned/non-recurring reminders, but a reminder
+  // tracking "all occurrences" of a recurring series (related_occurrence_start_at left null) never
+  // sets it, so it must stay in this query forever to keep being reconsidered for future occurrences.
   const reminders = await DbEvent.find({
     calendar: { $in: calendarIds },
     type: EventTypes.Reminder,
     anchor: { $in: Object.values(ReminderAnchors).filter(anchor => anchor !== ReminderAnchors.Absolute) },
-    notified_at: null,
+    $or: [{ notified_at: null }, { related_occurrence_start_at: null }],
     ...availableClaim,
   });
 
@@ -141,7 +144,7 @@ async function runRelativePass(calendarIds, timezoneByCalendar) {
     let schedule;
     try {
       const timezone = timezoneByCalendar.get(String(reminder.calendar)) ?? 'UTC';
-      schedule = await resolveReminder(reminder, reminder.calendar, timezone);
+      schedule = await resolveReminder(reminder, reminder.calendar, timezone, { from: now });
     } catch (err) {
       if (err instanceof BadRequestError) {
         logger.warn({ err, reminderId: reminder._id }, 'Relative reminder could not be resolved; suppressing further retries');
@@ -167,9 +170,9 @@ async function runRelativePass(calendarIds, timezoneByCalendar) {
       key: `${NotificationTypes.ReminderDue}:${reminder._id}:${reminder.related_event}:${schedule.occurrence.occurrence_start_at.toISOString()}`,
       payload: { start_at: schedule.start_at, related_event: reminder.related_event, occurrence_start_at: schedule.occurrence.occurrence_start_at },
     });
-    await DbEvent.updateOne({ _id: reminder._id, start_at: reminder.start_at, notification_claimed_at: now }, {
-      $set: { start_at: schedule.start_at, notified_at: now, notification_claimed_at: null },
-    });
+    const update = { start_at: schedule.start_at, notification_claimed_at: null };
+    if (!schedule.isSeries) update.notified_at = now;
+    await DbEvent.updateOne({ _id: reminder._id, start_at: reminder.start_at, notification_claimed_at: now }, { $set: update });
   }
 }
 

@@ -7,6 +7,7 @@ export const eventKeys = Object.freeze({
   range: (calendarId, params) => ['events', 'ranges', calendarId, params],
   details: (calendarId) => ['events', 'details', calendarId],
   detail: (calendarId, eventId) => ['events', 'details', calendarId, eventId],
+  reminders: (calendarId, eventId) => ['events', 'reminders', calendarId, eventId],
 })
 
 export const eventMutationKeys = Object.freeze({
@@ -18,6 +19,8 @@ export const eventMutationKeys = Object.freeze({
   createCategory: ['events', 'createCategory'],
   updateCategory: ['events', 'updateCategory'],
   deleteCategory: ['events', 'deleteCategory'],
+  createReminder: ['events', 'createReminder'],
+  deleteReminder: ['events', 'deleteReminder'],
 })
 
 export const RANGE_KEY_CALENDAR_INDEX = 2

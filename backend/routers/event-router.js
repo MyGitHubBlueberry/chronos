@@ -29,6 +29,10 @@ router.get('/:event_id',
   validate(occurrenceQuerySchema, 'query'),
   authorizeEventRead,
   event.get);
+router.get('/:event_id/reminders',
+  validate(eventParamsSchema, 'params'),
+  authorizeEventRead,
+  event.listReminders);
 router.patch('/:event_id',
   validate(eventParamsSchema, 'params'),
   validate(occurrenceScopeQuerySchema, 'query'),

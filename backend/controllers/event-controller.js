@@ -135,6 +135,15 @@ export default class EventController {
     res.json({ ...data, is_recurring: true, ...applyModification(occurrence, modification) });
   }
 
+  static async listReminders(req, res) {
+    const reminders = await DbEvent.find({
+      calendar: req.calendar._id,
+      type: EventTypes.Reminder,
+      related_event: req.event._id,
+    }).sort({ start_at: 1 });
+    res.json(reminders.map(reminder => reminder.toObject()));
+  }
+
   static async getAll(req, res) {
     const { from, to, page, limit, type, category } = req.validatedQuery;
     const typeFilter = type !== undefined ? { type } : {};

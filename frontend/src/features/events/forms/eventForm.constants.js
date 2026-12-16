@@ -181,6 +181,13 @@ export const EDIT_SCOPE_HINT_KEYS = Object.freeze({
   [RECURRENCE_SCOPES.all]: 'form.scopeHints.all',
 })
 
+export const REMINDER_SCOPE_OPTIONS = Object.freeze([RECURRENCE_SCOPES.this, RECURRENCE_SCOPES.all])
+
+export const REMINDER_SCOPE_HINT_KEYS = Object.freeze({
+  [RECURRENCE_SCOPES.this]: 'reminders.scopeHints.this',
+  [RECURRENCE_SCOPES.all]: 'reminders.scopeHints.all',
+})
+
 export const DELETED_STATUS_KEYS = Object.freeze({
   [RECURRENCE_SCOPES.this]: 'status.deletedThis',
   [RECURRENCE_SCOPES.thisAndFuture]: 'status.deletedThisAndFuture',

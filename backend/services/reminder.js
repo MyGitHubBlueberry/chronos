@@ -4,7 +4,7 @@ import EventTypes from '../models/eventTypes.js';
 import ReminderAnchors from '../models/reminderAnchors.js';
 import ReminderOffsetUnits from '../models/reminderOffsetUnits.js';
 import { BadRequestError } from '../utils/error.js';
-import { resolveOccurrence, applyModification } from './recurrence.js';
+import { resolveOccurrence, applyModification, expandOccurrences } from './recurrence.js';
 
 const offsetUnits = {
   [ReminderOffsetUnits.Minutes]: 60000,
@@ -12,7 +12,7 @@ const offsetUnits = {
   [ReminderOffsetUnits.Days]: 86400000,
 };
 
-export async function resolveReminder(reminder, calendar, timezone = 'UTC') {
+export async function resolveReminder(reminder, calendar, timezone = 'UTC', { from } = {}) {
   if (!Number.isInteger(reminder.offset) || reminder.offset < 0 || !offsetUnits[reminder.offset_unit]) {
     throw new BadRequestError('A relative reminder requires an offset and offset_unit.');
   }
@@ -21,7 +21,18 @@ export async function resolveReminder(reminder, calendar, timezone = 'UTC') {
     throw new BadRequestError('Related event must be an arrangement or task in the same calendar.');
   }
 
-  const original = reminder.related_occurrence_start_at ?? (!event.recurrence ? event.start_at : null);
+  const isSeries = !reminder.related_occurrence_start_at && Boolean(event.recurrence);
+  let original = reminder.related_occurrence_start_at ?? (!event.recurrence ? event.start_at : null);
+
+  if (isSeries) {
+    const searchFrom = from ?? new Date();
+    const horizon = new Date(searchFrom.getTime() + 366 * 86400000);
+    const modifications = await DbEventModification.find({ event: event._id });
+    const [next] = expandOccurrences(event, searchFrom, horizon, modifications, timezone);
+    if (!next) throw new BadRequestError('No upcoming occurrence found for this series.');
+    original = next.occurrence_start_at;
+  }
+
   if (!original) throw new BadRequestError('related_occurrence_start_at is required for recurring events.');
   const occurrence = event.recurrence ? resolveOccurrence(event, original, timezone)
     : original.getTime() === event.start_at.getTime() ? { occurrence_start_at: original, start_at: event.start_at, end_at: event.end_at } : null;
@@ -37,5 +48,5 @@ export async function resolveReminder(reminder, calendar, timezone = 'UTC') {
   const offset = reminder.offset * offsetUnits[reminder.offset_unit];
   const start_at = new Date(date.getTime() + (before ? -offset : offset));
   if (!Number.isFinite(start_at.getTime())) throw new BadRequestError('Invalid reminder offset.');
-  return { start_at, occurrence: updated };
+  return { start_at, occurrence: updated, isSeries };
 }
