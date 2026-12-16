@@ -4,11 +4,13 @@ import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Card from '../../../shared/ui/Card/Card.jsx'
 import Checkbox from '../../../shared/ui/Checkbox/Checkbox.jsx'
 import { BellIcon, ICON_SIZES, RepeatIcon } from '../../../shared/ui/icons/index.js'
+import { TIMELINE_STYLE_PROPERTIES } from '../calendarView.constants.js'
 import { EVENT_TYPE_LABEL_KEYS, EVENT_TYPES } from '../events.constants.js'
 import { EVENT_ID_ATTRIBUTE, EVENT_KEY_ATTRIBUTE } from '../forms/eventForm.constants.js'
 import { formatEventTimeParts } from '../format/formatEventTimeParts.js'
 import EventMetaSeparator from './EventMetaSeparator.jsx'
 import hidden from './visuallyHidden.module.css'
+import tone from './eventTone.module.css'
 import styles from './EventCard.module.css'
 
 const EventCard = ({
@@ -38,7 +40,13 @@ const EventCard = ({
   const Container = plain ? 'div' : Card
   const containerProps = plain
     ? { className: styles.plain }
-    : { as: 'article', accent: color, 'aria-labelledby': titleId, className: clsx(styles.card, onOpen && styles.openable) }
+    : {
+        as: 'article',
+        accent: color,
+        style: { [TIMELINE_STYLE_PROPERTIES.eventColor]: color },
+        'aria-labelledby': titleId,
+        className: clsx(styles.card, tone.tone, onOpen && styles.openable),
+      }
 
   return (
     <Container {...containerProps} onPointerDown={prepareToggle} onFocus={prepareToggle}>

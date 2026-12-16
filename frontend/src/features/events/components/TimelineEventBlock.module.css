@@ -1,5 +1,5 @@
 .block {
-  --block-bg: var(--color-surface);
+  --block-bg: var(--event-tone-fill);
 
   display: flex;
   min-inline-size: 0;
@@ -13,7 +13,7 @@
   block-size: calc(var(--block-height) * var(--timeline-hour-size) / 60);
   padding-block-end: 2px;
   padding-inline-end: 2px;
-  container-type: inline-size;
+  container-type: size;
 }
 
 .allDay {
@@ -39,7 +39,7 @@
   align-items: flex-start;
   min-inline-size: 0;
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--event-tone-edge);
   border-inline-start: 4px solid var(--event-color);
   border-radius: var(--radius-sm);
   background-color: var(--block-bg);
@@ -53,12 +53,12 @@
 
 @media (hover: hover) {
   .surface:has(.open:hover) {
-    --block-bg: color-mix(in oklab, var(--color-surface) 50%, var(--color-background));
+    --block-bg: var(--event-tone-fill-hover);
   }
 }
 
 .surface:has(.open:active) {
-  --block-bg: var(--color-background);
+  --block-bg: var(--event-tone-fill-active);
 }
 
 .checkbox {
@@ -80,7 +80,7 @@
   padding-inline: var(--spacing-sm);
   border: 0;
   background-color: transparent;
-  color: var(--color-text-primary);
+  color: var(--event-tone-text);
   font: inherit;
   text-align: start;
   cursor: pointer;
@@ -139,12 +139,16 @@
   line-clamp: 1;
 }
 
+.done .title {
+  color: var(--event-tone-text-secondary);
+}
+
 .time {
   display: flex;
   align-items: center;
   min-inline-size: 0;
   overflow: hidden;
-  color: var(--color-text-secondary);
+  color: var(--event-tone-text-secondary);
   font-size: var(--font-size-footnote);
   font-variant-numeric: tabular-nums;
   line-height: var(--line-height-base);
@@ -245,13 +249,50 @@
     -webkit-line-clamp: none;
     line-clamp: none;
   }
+
+  .timed .title {
+    display: -webkit-box;
+    max-block-size: round(down, calc(100cqb - 6px), 1lh);
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: auto;
+    -webkit-line-clamp: var(--title-lines, 1);
+    line-clamp: var(--title-lines, 1);
+  }
+}
+
+@container (width < 64px) and (height >= calc(8px + 1.8rem)) {
+  .surface {
+    --title-lines: 2;
+  }
+}
+
+@container (width < 64px) and (height >= calc(8px + 2.7rem)) {
+  .surface {
+    --title-lines: 3;
+  }
+}
+
+@container (width < 64px) and (height >= calc(8px + 3.6rem)) {
+  .surface {
+    --title-lines: 4;
+  }
+}
+
+@container (width < 64px) and (height >= calc(8px + 4.5rem)) {
+  .surface {
+    --title-lines: 5;
+  }
+}
+
+@container (width < 64px) and (height >= calc(8px + 5.4rem)) {
+  .surface {
+    --title-lines: 6;
+  }
 }
 
 @container (width < 32px) {
-  .surface {
-    --block-bg: color-mix(in oklab, var(--event-color) 22%, var(--color-surface));
-  }
-
   .text {
     display: none;
   }

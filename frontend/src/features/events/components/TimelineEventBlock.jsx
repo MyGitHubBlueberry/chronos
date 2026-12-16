@@ -14,6 +14,7 @@ import { allDayLaneStyle } from './allDayLaneStyle.js'
 import { timelineBlockStyle } from './timelineBlockStyle.js'
 import hidden from './visuallyHidden.module.css'
 import doneText from './doneText.module.css'
+import tone from './eventTone.module.css'
 import styles from './TimelineEventBlock.module.css'
 
 const TimelineEventBlock = ({
@@ -44,6 +45,8 @@ const TimelineEventBlock = ({
   }
   const blockClassName = clsx(
     styles.block,
+    tone.tone,
+    event.isDone && styles.done,
     segment ? styles.timed : styles.allDay,
     lane && styles.lane,
     segment && segment.height < TIMELINE_SHORT_EVENT_MINUTES && styles.short,

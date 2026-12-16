@@ -1,0 +1,28 @@
+.tone {
+  --event-color: var(--color-border-strong);
+  --event-tone-fill: light-dark(
+    color-mix(in srgb, var(--event-color) 18%, var(--color-background)),
+    color-mix(in srgb, var(--event-color) 30%, var(--color-background))
+  );
+  --event-tone-fill-hover: light-dark(
+    color-mix(in srgb, var(--event-color) 26%, var(--color-background)),
+    color-mix(in srgb, var(--event-color) 38%, var(--color-background))
+  );
+  --event-tone-fill-active: light-dark(
+    color-mix(in srgb, var(--event-color) 32%, var(--color-background)),
+    color-mix(in srgb, var(--event-color) 44%, var(--color-background))
+  );
+  --event-tone-edge: light-dark(
+    color-mix(in srgb, var(--event-color) 36%, var(--color-background)),
+    color-mix(in srgb, var(--event-color) 48%, var(--color-background))
+  );
+  --event-tone-text: light-dark(
+    color-mix(in oklab, var(--event-color) 38%, var(--color-text-primary)),
+    color-mix(in oklab, var(--event-color) 30%, var(--color-text-primary))
+  );
+  --event-tone-text-secondary: light-dark(
+    color-mix(in oklab, var(--event-tone-text) 86%, var(--event-tone-fill)),
+    color-mix(in oklab, var(--event-tone-text) 85%, var(--event-tone-fill))
+  );
+  --checkbox-rest-border: var(--event-tone-text-secondary);
+}

@@ -1,8 +1,13 @@
 .card {
+  --card-rest-bg: var(--event-tone-fill);
+  --card-meta-color: var(--event-tone-text-secondary);
+
   display: flex;
   align-items: flex-start;
   gap: var(--spacing-md);
   padding-block: var(--spacing-md);
+  border-color: var(--event-tone-edge);
+  color: var(--event-tone-text);
 }
 
 .plain {
@@ -146,13 +151,13 @@
 @media (hover: hover) {
   .openable:has(.open:hover) {
     --card-bg: color-mix(in oklab, var(--card-rest-bg) 96%, var(--color-text-primary));
-    --card-meta-color: color-mix(in oklab, var(--color-text-secondary) 85%, var(--color-text-primary));
+    --card-meta-color: color-mix(in oklab, var(--event-tone-text-secondary) 85%, var(--event-tone-text));
   }
 }
 
 .openable:has(.open:active) {
   --card-bg: color-mix(in oklab, var(--card-rest-bg) 93%, var(--color-text-primary));
-  --card-meta-color: color-mix(in oklab, var(--color-text-secondary) 85%, var(--color-text-primary));
+  --card-meta-color: color-mix(in oklab, var(--event-tone-text-secondary) 85%, var(--event-tone-text));
 }
 
 @media (forced-colors: active) {
