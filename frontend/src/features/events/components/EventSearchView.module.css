@@ -103,7 +103,7 @@
 
 @media (min-width: 1024px) {
   .field {
-    inline-size: clamp(200px, 22vw, 280px);
+    inline-size: min(420px, calc(100vw - 2 * var(--spacing-xl)));
   }
 }
 
