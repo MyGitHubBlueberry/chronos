@@ -31,8 +31,6 @@ removes its events and related data too.
 3. The backend checks the recipient, expiry date, and sender's rights.
 4. Acceptance adds a calendar member or event attendee. Declining adds nobody.
 
-Frontend invitation pages are not ready yet.
-
 ## Password recovery and sessions
 
 1. The user requests a reset with an email address.
@@ -41,6 +39,7 @@ Frontend invitation pages are not ready yet.
 3. A valid token allows a new password. The backend hashes it and clears the token.
 
 Refresh tokens renew access tokens. Logout revokes the refresh token.
+There is also an alternative way to reset a password. It requires password confirmation from already authenticated user.
 
 ## Holidays
 
@@ -90,8 +89,3 @@ before saving. Errors return JSON: 400 for invalid input, 401 for authentication
 
 The handler logs failures. Unexpected errors return a general 500 message.
 Account forms show field or request errors so the user can correct them.
-
-## Current limits
-
-The calendar interface is unfinished. See [Next steps](development-process.md#next-steps)
-for known issues. The full flow and production setup still need a check.

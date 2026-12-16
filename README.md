@@ -88,5 +88,4 @@ docker compose -f compose.yaml -f compose.prod.yaml up --build
 
 - [Development process and next steps](docs/development-process.md)
 - [How the application works](docs/how-it-works.md)
-- [LinkedIn post draft](docs/share-draft.md)
 - [Database plan](docs/db-schema.dbml)
