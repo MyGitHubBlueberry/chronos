@@ -7,6 +7,7 @@ import { DIALOG_SIZES } from '../../../shared/ui/Dialog/Dialog.constants.js'
 import { EVENT_DIALOG_KINDS, PEEK_SELECTORS } from '../forms/eventForm.constants.js'
 import { formatGroupTimeRange } from '../format/formatGroupTimeRange.js'
 import { EVENT_INVITE_CLOSED } from '../eventInvite.constants.js'
+import { useTransientStatus } from '../hooks/useTransientStatus.js'
 import { canInviteToEvent } from '../permissions/canInviteToEvent.js'
 import { resolveEventDisplay } from '../viewModels/resolveEventDisplay.js'
 import InviteDialog from '../../calendarSettings/components/InviteDialog.jsx'
@@ -50,11 +51,16 @@ const EventPeekDialog = ({
   const canInvite = isSingle && canInviteToEvent(context.calendar, event)
   const hasActions = Boolean(display?.canEdit || display?.canDelete || canInvite)
   const [invite, setInvite] = useState(EVENT_INVITE_CLOSED)
+  const closeInviteState = (current) => ({ ...EVENT_INVITE_CLOSED, sentId: current.sentId })
   const inviteScopeKey = open && isSingle ? event.key : null
 
-  if (invite.key !== null && invite.key !== inviteScopeKey) setInvite(EVENT_INVITE_CLOSED)
+  if (invite.key !== null && invite.key !== inviteScopeKey) setInvite(closeInviteState)
 
   const sentTo = invite.key === inviteScopeKey ? invite.sentTo : null
+  const sentMessage = useTransientStatus({
+    id: invite.sentId,
+    message: sentTo ? t('eventInvite.sent', { recipient: isolate(sentTo) }) : '',
+  })
   const contentRef = useRef(null)
   const singleKey = isSingle ? event.key : null
 
@@ -76,12 +82,12 @@ const EventPeekDialog = ({
   }
 
   const openInvite = () =>
-    setInvite((current) => ({ key: event.key, session: current.session + 1, isOpen: true, sentTo: null }))
+    setInvite((current) => ({ ...current, key: event.key, session: current.session + 1, isOpen: true, sentTo: null }))
 
   const closeInvite = () => setInvite((current) => ({ ...current, isOpen: false }))
 
   const handleClose = () => {
-    setInvite(EVENT_INVITE_CLOSED)
+    setInvite(closeInviteState)
     onClose()
   }
 
@@ -141,7 +147,7 @@ const EventPeekDialog = ({
           />
         )}
         <div role="status" className={hidden.visuallyHidden}>
-          {sentTo && <span key={invite.session}>{t('eventInvite.sent', { recipient: isolate(sentTo) })}</span>}
+          {sentMessage && <span key={invite.sentId}>{sentMessage}</span>}
         </div>
         {isSingle && (
           <div ref={contentRef} className={styles.content}>
@@ -172,7 +178,9 @@ const EventPeekDialog = ({
           eventTitle={event.title}
         isRecurring={display.isRecurring}
           onClose={closeInvite}
-          onInvited={(recipient) => setInvite((current) => ({ ...current, sentTo: recipient }))}
+          onInvited={(recipient) =>
+            setInvite((current) => ({ ...current, sentTo: recipient, sentId: current.sentId + 1 }))
+          }
         />
       )}
     </>
