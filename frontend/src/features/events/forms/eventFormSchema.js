@@ -11,9 +11,9 @@ import {
   EVENT_SCOPE_OPTIONS,
   EVENT_TITLE_MAX_LENGTH,
   MAX_EVENT_DURATION_DAYS,
-  REPEAT_CUSTOM,
   REPEAT_OPTIONS,
 } from './eventForm.constants.js'
+import { REPEAT_END_OPTIONS, REPEAT_FREQUENCY_OPTIONS } from './repeat.constants.js'
 import { readFormDates } from './readFormDates.js'
 
 const addIssue = (context, field, message) => context.addIssue({ code: 'custom', path: [field], message })
@@ -66,7 +66,15 @@ export const eventFormSchema = z
     [EVENT_FORM_FIELDS.startTime]: z.string(),
     [EVENT_FORM_FIELDS.endDate]: z.string(),
     [EVENT_FORM_FIELDS.endTime]: z.string(),
-    [EVENT_FORM_FIELDS.repeat]: z.enum([...REPEAT_OPTIONS, REPEAT_CUSTOM]),
+    [EVENT_FORM_FIELDS.repeat]: z.enum(REPEAT_OPTIONS),
+    [EVENT_FORM_FIELDS.repeatFrequency]: z.enum(REPEAT_FREQUENCY_OPTIONS),
+    [EVENT_FORM_FIELDS.repeatInterval]: z.string(),
+    [EVENT_FORM_FIELDS.repeatWeekdays]: z.array(z.int().min(0).max(6)),
+    [EVENT_FORM_FIELDS.repeatMonthlyMode]: z.string(),
+    [EVENT_FORM_FIELDS.repeatYearlyMode]: z.string(),
+    [EVENT_FORM_FIELDS.repeatEnd]: z.enum(REPEAT_END_OPTIONS),
+    [EVENT_FORM_FIELDS.repeatUntil]: z.string(),
+    [EVENT_FORM_FIELDS.repeatCount]: z.string(),
     [EVENT_FORM_FIELDS.categoryId]: z.string().nullable(),
     [EVENT_FORM_FIELDS.color]: z.string().regex(EVENT_COLOR_PATTERN, EVENT_FORM_ERROR_KEYS.colorInvalid).nullable(),
     [EVENT_FORM_FIELDS.description]: z.string().max(EVENT_DESCRIPTION_MAX_LENGTH, EVENT_FORM_ERROR_KEYS.descriptionTooLong),

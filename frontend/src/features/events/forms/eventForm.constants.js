@@ -3,6 +3,7 @@ import {
   END_BEFORE_START_MESSAGE,
   RECURRENCE_FREQUENCIES,
   RECURRENCE_SCOPES,
+  RECURRENCE_START_MISMATCH_MESSAGE,
 } from '../events.constants.js'
 
 export const EVENT_FORM_FIELDS = Object.freeze({
@@ -15,6 +16,14 @@ export const EVENT_FORM_FIELDS = Object.freeze({
   endDate: 'endDate',
   endTime: 'endTime',
   repeat: 'repeat',
+  repeatFrequency: 'repeatFrequency',
+  repeatInterval: 'repeatInterval',
+  repeatWeekdays: 'repeatWeekdays',
+  repeatMonthlyMode: 'repeatMonthlyMode',
+  repeatYearlyMode: 'repeatYearlyMode',
+  repeatEnd: 'repeatEnd',
+  repeatUntil: 'repeatUntil',
+  repeatCount: 'repeatCount',
   categoryId: 'categoryId',
   color: 'color',
   description: 'description',
@@ -26,6 +35,12 @@ export const EVENT_FORM_FIELD_ORDER = Object.freeze([
   EVENT_FORM_FIELDS.startTime,
   EVENT_FORM_FIELDS.endDate,
   EVENT_FORM_FIELDS.endTime,
+  EVENT_FORM_FIELDS.repeat,
+  EVENT_FORM_FIELDS.repeatFrequency,
+  EVENT_FORM_FIELDS.repeatInterval,
+  EVENT_FORM_FIELDS.repeatEnd,
+  EVENT_FORM_FIELDS.repeatCount,
+  EVENT_FORM_FIELDS.repeatUntil,
   EVENT_FORM_FIELDS.categoryId,
   EVENT_FORM_FIELDS.color,
   EVENT_FORM_FIELDS.description,
@@ -66,6 +81,7 @@ export const REPEAT_OPTIONS = Object.freeze([
   RECURRENCE_FREQUENCIES.weekly,
   RECURRENCE_FREQUENCIES.monthly,
   RECURRENCE_FREQUENCIES.yearly,
+  REPEAT_CUSTOM,
 ])
 
 export const REPEAT_LABEL_KEYS = Object.freeze({
@@ -114,6 +130,8 @@ export const EVENT_FORM_ERROR_KEYS = Object.freeze({
   timeSkipped: 'form.errors.timeSkipped',
   tooLong: 'form.errors.tooLong',
   seriesDayChanged: 'form.errors.seriesDayChanged',
+  repeatStartMismatch: 'form.repeat.errors.startMismatch',
+  repeatInvalid: 'form.repeat.errors.invalid',
 })
 
 export const EVENT_DIALOG_KINDS = Object.freeze({
@@ -157,6 +175,7 @@ export const EVENT_MAX_LENGTH_BY_FIELD = Object.freeze({
 export const SERVER_FIELD_BY_MESSAGE = Object.freeze({
   [END_BEFORE_START_MESSAGE]: 'end_at',
   [CATEGORY_NOT_IN_CALENDAR_MESSAGE]: 'category',
+  [RECURRENCE_START_MISMATCH_MESSAGE]: 'recurrence_start',
 })
 
 export const CLOSED_EVENT_DIALOG = Object.freeze({ session: 0, open: false })

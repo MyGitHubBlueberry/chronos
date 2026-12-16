@@ -15,6 +15,11 @@ const API_FIELDS = Object.freeze({
     values.isAllDay ? EVENT_FORM_FIELDS.endDate : EVENT_FORM_FIELDS.endTime,
     EVENT_FORM_ERROR_KEYS.tooLong,
   ],
+  recurrence_start: (values) =>
+    values.scope
+      ? [values.isAllDay ? EVENT_FORM_FIELDS.startDate : EVENT_FORM_FIELDS.startTime, EVENT_FORM_ERROR_KEYS.seriesDayChanged]
+      : [EVENT_FORM_FIELDS.repeat, EVENT_FORM_ERROR_KEYS.repeatStartMismatch],
+  recurrence: () => [EVENT_FORM_FIELDS.repeat, EVENT_FORM_ERROR_KEYS.repeatInvalid],
   end_at: (values) => [
     values.isAllDay ? EVENT_FORM_FIELDS.endDate : EVENT_FORM_FIELDS.endTime,
     EVENT_FORM_ERROR_KEYS.endBeforeStart,

@@ -16,6 +16,7 @@ import {
   FILTER_NOTICE_KEYS,
 } from '../forms/eventForm.constants.js'
 import { toEventFormValues } from '../forms/toEventFormValues.js'
+import { calendarDetailQueryOptions } from '../queries/calendarDetailQueryOptions.js'
 import { recurrenceLookupOptions } from '../recurrence/recurrenceLookupOptions.js'
 import { warmRecurrenceLookup } from '../recurrence/warmRecurrenceLookup.js'
 import { toEventErrorKey } from '../toEventErrorKey.js'
@@ -157,6 +158,10 @@ export const useEventDialogs = ({
 
     try {
       const detail = await queryClient.fetchQuery(recurrenceLookupOptions(calendarId, event.id))
+      const calendarTimeZone =
+        kind === EVENT_DIALOG_KINDS.edit && detail.recurrence
+          ? (await queryClient.ensureQueryData(calendarDetailQueryOptions(calendarId)).catch(() => null))?.timeZone
+          : undefined
 
       if (token !== openTokenRef.current) return
 
@@ -171,7 +176,7 @@ export const useEventDialogs = ({
           session: current.session + 1,
           open: true,
           kind,
-          initialValues: toEventFormValues(event, { recurrence: detail.recurrence, ...scopeDefaults }),
+          initialValues: toEventFormValues(event, { recurrence: detail.recurrence, calendarTimeZone, ...scopeDefaults }),
           event,
           isRecurring: detail.isRecurring,
           recurrence: detail.recurrence,

@@ -3,7 +3,7 @@ import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { REPEAT_LABEL_KEYS } from '../forms/eventForm.constants.js'
 import styles from './EventRepeatSummary.module.css'
 
-const EventRepeatSummary = ({ value }) => {
+const EventRepeatSummary = ({ value, summary }) => {
   const { t } = useTranslation('events')
   const labelId = useId()
 
@@ -13,7 +13,7 @@ const EventRepeatSummary = ({ value }) => {
         <span id={labelId} className={styles.label}>
           {t('form.repeatLabel')}
         </span>
-        <span className={styles.value}>{t(REPEAT_LABEL_KEYS[value])}</span>
+        <span className={styles.value}>{summary ?? t(REPEAT_LABEL_KEYS[value])}</span>
       </p>
       <p className={styles.hint}>{t('form.repeatLockedHint')}</p>
     </div>

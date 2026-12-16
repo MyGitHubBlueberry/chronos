@@ -1,0 +1,40 @@
+.mode {
+  flex: 1 1 112px;
+  min-inline-size: 0;
+}
+
+.until {
+  flex: 1 1 152px;
+}
+
+.until input,
+.countInput input {
+  font-variant-numeric: tabular-nums;
+}
+
+.until input::-webkit-date-and-time-value {
+  text-align: start;
+}
+
+.until input::-webkit-calendar-picker-indicator {
+  margin-inline-start: var(--spacing-xs);
+  cursor: pointer;
+}
+
+.count {
+  display: flex;
+  flex: 1 1 176px;
+  align-items: center;
+  gap: var(--spacing-sm);
+  min-inline-size: 0;
+}
+
+.countInput {
+  flex: 0 0 80px;
+}
+
+.countUnit {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+}

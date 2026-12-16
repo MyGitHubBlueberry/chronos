@@ -1,0 +1,60 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-inline-size: 0;
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-base);
+}
+
+.days {
+  --day-gap: 4px;
+
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--day-gap);
+  margin-inline: calc(var(--day-gap) / 2 - var(--repeat-options-padding, 0px));
+  padding-block: var(--spacing-xs);
+  container-type: inline-size;
+}
+
+.days .day {
+  min-inline-size: 0;
+  min-block-size: 36px;
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.days .day::before {
+  inline-size: calc(100% + 2px + var(--day-gap));
+}
+
+@media (min-width: 768px) {
+  .days {
+    margin-inline: 0;
+  }
+}
+
+@container (width < 420px) {
+  .days .day {
+    font-size: var(--font-size-footnote);
+  }
+}
+
+.days .day[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.days .day[aria-disabled='true'][aria-pressed='true'] {
+  --chip-bg: var(--color-accent-fill);
+}
+
+.hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-body);
+}

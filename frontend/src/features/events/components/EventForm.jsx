@@ -17,7 +17,6 @@ import {
   EVENT_TITLE_MAX_LENGTH,
   REPEAT_NONE,
 } from '../forms/eventForm.constants.js'
-import { toRepeatHints } from '../forms/toRepeatHints.js'
 import InvitesSection from '../../calendarSettings/components/InvitesSection.jsx'
 import EventAttendeesSection from './EventAttendeesSection.jsx'
 import EventCategoryField from './EventCategoryField.jsx'
@@ -78,13 +77,9 @@ const EventForm = ({ form, formRef, titleRef, formErrorRef, categories }) => {
         onChange={setField}
       />
       {isEdit ? (
-        <EventRepeatSummary value={values.repeat} />
+        <EventRepeatSummary value={values.repeat} summary={form.repeat.summary} />
       ) : (
-        <EventRepeatField
-          value={values.repeat}
-          hints={toRepeatHints(values, t)}
-          onChange={(repeat) => setField(EVENT_FORM_FIELDS.repeat, repeat)}
-        />
+        <EventRepeatField repeat={form.repeat} values={values} fieldError={fieldError} onChange={setField} />
       )}
       {categories.length > 0 && (
         <EventCategoryField

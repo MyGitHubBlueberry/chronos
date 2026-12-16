@@ -10,6 +10,7 @@
   justify-content: space-between;
   gap: var(--spacing-lg);
   min-block-size: 44px;
+  padding-block: var(--spacing-sm);
   padding-inline: var(--spacing-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
@@ -25,6 +26,7 @@
   color: var(--color-text-secondary);
   font-size: var(--font-size-body);
   text-align: end;
+  text-wrap: balance;
 }
 
 .hint {

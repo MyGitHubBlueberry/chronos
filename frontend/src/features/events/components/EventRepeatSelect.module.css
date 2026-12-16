@@ -1,0 +1,65 @@
+.control {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+}
+
+.select {
+  --select-border: var(--color-border-strong);
+
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding-block: var(--spacing-sm);
+  padding-inline: var(--spacing-md) calc(var(--spacing-md) + 20px);
+  border: 1px solid var(--select-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  font-size: max(1rem, var(--font-size-body));
+  line-height: var(--line-height-base);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.select[aria-invalid="true"] {
+  --select-border: var(--color-error);
+}
+
+.select:focus {
+  --select-border: var(--color-accent);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .select:hover:not(:focus, [aria-invalid="true"]) {
+    --select-border: color-mix(in oklab, var(--color-border-strong) 60%, var(--color-text-primary));
+  }
+}
+
+.chevron {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--spacing-md);
+  color: var(--color-text-secondary);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .select {
+    appearance: auto;
+    padding-inline-end: var(--spacing-md);
+  }
+
+  .chevron {
+    display: none;
+  }
+}

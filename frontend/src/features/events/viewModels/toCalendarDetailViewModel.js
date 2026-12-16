@@ -1,3 +1,4 @@
+import { CALENDAR_FALLBACK_TIME_ZONE } from '../events.constants.js'
 import { resolveCalendarPermissions } from '../permissions/resolveCalendarPermissions.js'
 
 export const toCalendarDetailViewModel = (calendar, preferences, sessionUserId) => {
@@ -15,6 +16,7 @@ export const toCalendarDetailViewModel = (calendar, preferences, sessionUserId) 
     preferenceColor,
     displayColor: preferenceColor ?? (calendar.color || null),
     ownerId: calendar.owner,
+    timeZone: calendar.timezone || CALENDAR_FALLBACK_TIME_ZONE,
     isOwner,
     isMember,
     isDefault: calendar.is_default === true,
