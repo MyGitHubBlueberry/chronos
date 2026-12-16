@@ -27,8 +27,8 @@ class ForbiddenError extends AppError {
 }
 
 class NotFoundError extends AppError {
-  constructor(message = 'Not Found') {
-    super(message, 404);
+  constructor(message = 'Not Found', code) {
+    super(message, 404, code);
   }
 }
 

@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { toFieldErrors } from '../../../shared/forms/toFieldErrors.js'
@@ -6,6 +6,8 @@ import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { EVENT_TYPES, RECURRENCE_SCOPES, REMINDER_ANCHORS } from '../events.constants.js'
 import { dateFormatters } from '../format/dateFormatters.js'
 import { applyAllDayToggle } from '../forms/applyAllDayToggle.js'
+import { applyRepeatChange } from '../forms/applyRepeatChange.js'
+import { buildRepeatState } from '../forms/buildRepeatState.js'
 import {
   EVENT_DATE_FIELDS,
   EVENT_COLOR_FIELD_FALLBACK,
@@ -18,15 +20,19 @@ import {
   EVENT_TEXT_FIELDS,
   EVENT_TITLE_MAX_LENGTH,
   MAX_EVENT_DURATION_DAYS,
+  REPEAT_NONE,
 } from '../forms/eventForm.constants.js'
 import { eventFormSchema } from '../forms/eventFormSchema.js'
+import { findRepeatErrors } from '../forms/findRepeatErrors.js'
 import { findSeriesDayError } from '../forms/findSeriesDayError.js'
 import { focusFormField } from '../forms/focusFormField.js'
 import { isDayLockedSeries } from '../forms/isDayLockedSeries.js'
 import { pickFields } from '../forms/pickFields.js'
 import { readFormDates } from '../forms/readFormDates.js'
+import { REPEAT_LIMITS_BY_FIELD } from '../forms/repeat.constants.js'
 import { resolveDateLocks } from '../forms/resolveDateLocks.js'
 import { shiftEndWithStart } from '../forms/shiftEndWithStart.js'
+import { toClearedFields } from '../forms/toClearedFields.js'
 import { toCreateValues } from '../forms/toCreateValues.js'
 import { toServerFieldErrors } from '../forms/toServerFieldErrors.js'
 import { toStartSnapshot } from '../forms/toStartSnapshot.js'
@@ -53,6 +59,7 @@ export const useEventForm = ({
   onSaved,
 }) => {
   const { t } = useTranslation('events')
+  const queryClient = useQueryClient()
   const formId = useId()
   const formRef = useRef(null)
   const titleRef = useRef(null)
@@ -82,6 +89,8 @@ export const useEventForm = ({
     resolveEventColor({ categoryId: values.categoryId }, { categories, calendarColor: calendar?.displayColor }) ??
     EVENT_COLOR_FIELD_FALLBACK
   const canUseAutomaticColor = !isEdit || !initialValues.color
+  const calendarTimeZone = calendar?.timeZone
+  const isRepeatZoneReady = values.isAllDay || Boolean(calendar)
 
   const isFieldShown = (field) => {
     if (field === EVENT_FORM_FIELDS.endDate) return values.type === EVENT_TYPES.arrangement
@@ -96,7 +105,7 @@ export const useEventForm = ({
     lastStartRef.current = toStartSnapshot(next, lastStartRef.current)
     setValues(next)
     setFieldErrors((current) => {
-      const cleared = changedFields.some((field) => EVENT_DATE_FIELDS.includes(field)) ? EVENT_DATE_FIELDS : changedFields
+      const cleared = toClearedFields(changedFields)
       const hasStale = cleared.some((field) => current[field])
 
       return hasStale ? { ...current, ...Object.fromEntries(cleared.map((field) => [field, undefined])) } : current
@@ -104,7 +113,7 @@ export const useEventForm = ({
   }
 
   const setField = (field, value) => {
-    const changed = field === EVENT_FORM_FIELDS.isAllDay ? applyAllDayToggle(values, value) : { ...values, [field]: value }
+    const changed = field === EVENT_FORM_FIELDS.isAllDay ? applyAllDayToggle(values, value) : applyRepeatChange(values, field, value)
     const next = EVENT_START_FIELDS.includes(field) ? shiftEndWithStart(lastStartRef.current, changed) : changed
 
     commit(next, [field])
@@ -121,6 +130,14 @@ export const useEventForm = ({
 
     commit(next, EVENT_DATE_FIELDS)
   }
+
+  const toggleRepeatWeekday = (weekday) =>
+    setField(
+      EVENT_FORM_FIELDS.repeatWeekdays,
+      values.repeatWeekdays.includes(weekday)
+        ? values.repeatWeekdays.filter((item) => item !== weekday)
+        : [...values.repeatWeekdays, weekday],
+    )
 
   const addStagedReminder = (reminder) =>
     setStagedReminders((current) => [...current, { localId: crypto.randomUUID(), ...reminder }])
@@ -151,7 +168,11 @@ export const useEventForm = ({
     const saved = { type: data.type, categoryId: data.categoryId, start }
 
     if (!isEdit) {
-      const created = await createEvent.mutateAsync({ calendarId, values: toCreateValues(data) })
+      const needsZone = data.repeat !== REPEAT_NONE && !data.isAllDay
+      const zone = needsZone
+        ? (calendar ?? (await queryClient.ensureQueryData(calendarDetailQueryOptions(calendarId)))).timeZone
+        : undefined
+      const created = await createEvent.mutateAsync({ calendarId, values: toCreateValues(data, zone) })
 
       const results = await Promise.allSettled(
         stagedReminders.map((reminder) =>
@@ -203,15 +224,21 @@ export const useEventForm = ({
     if (isPending || !isDirty) return
 
     const parsed = eventFormSchema.safeParse(values)
+    const validationErrors = {
+      ...(isEdit ? {} : findRepeatErrors(values)),
+      ...(parsed.success ? {} : toFieldErrors(parsed.error)),
+    }
 
     setFormErrorKey(null)
 
-    if (!parsed.success) {
-      showFieldErrors(toFieldErrors(parsed.error))
+    if (!parsed.success || Object.keys(validationErrors).length > 0) {
+      showFieldErrors(validationErrors)
       return
     }
 
-    const seriesError = isEdit ? findSeriesDayError(parsed.data, { initial: initialValues, event, recurrence }) : null
+    const seriesError = isEdit
+      ? findSeriesDayError(parsed.data, { initial: initialValues, event, recurrence, calendarTimeZone })
+      : null
 
     if (seriesError) {
       showFieldErrors(seriesError)
@@ -240,14 +267,25 @@ export const useEventForm = ({
   }
 
   const fieldError = (field) =>
-    fieldErrors[field] && t(fieldErrors[field], { max: EVENT_MAX_LENGTH_BY_FIELD[field], days: MAX_EVENT_DURATION_DAYS })
+    fieldErrors[field] &&
+    t(fieldErrors[field], {
+      max: EVENT_MAX_LENGTH_BY_FIELD[field] ?? REPEAT_LIMITS_BY_FIELD[field]?.max,
+      min: REPEAT_LIMITS_BY_FIELD[field]?.min,
+      days: MAX_EVENT_DURATION_DAYS,
+    })
   const titleKey = `${isEdit ? EVENT_FORM_TITLE_KEYS.edit : EVENT_FORM_TITLE_KEYS.create}.${values.type}`
   const submitLabel = isEdit ? t(isPending ? 'form.saving' : 'form.save') : t(isPending ? 'form.creating' : 'form.create')
+
+  const repeat = {
+    ...buildRepeatState({ values, calendarTimeZone, isReady: isRepeatZoneReady, isEdit, recurrence, event, t }),
+    toggleWeekday: toggleRepeatWeekday,
+  }
 
   const form = {
     formId,
     values,
     locks,
+    repeat,
     isEdit,
     event,
     calendarId,

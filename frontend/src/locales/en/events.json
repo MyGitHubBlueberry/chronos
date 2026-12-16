@@ -169,9 +169,93 @@
       "weekly": "Every week",
       "monthly": "Every month",
       "yearly": "Every year",
-      "custom": "Custom"
+      "custom": "Custom",
+      "frequencyLabel": "Frequency",
+      "optionsLabel": "Repeat options",
+      "every": "Every",
+      "intervalLabel": "Repeat every",
+      "units": {
+        "daily_one": "day",
+        "daily_other": "days",
+        "weekly_one": "week",
+        "weekly_other": "weeks",
+        "monthly_one": "month",
+        "monthly_other": "months",
+        "yearly_one": "year",
+        "yearly_other": "years"
+      },
+      "onDays": "On days",
+      "lockedDayHint": "{{day}} is the day of the start date, so it always repeats.",
+      "patternLabel": "Repeat on",
+      "ends": "Ends",
+      "endModes": {
+        "never": "Never",
+        "until": "On date",
+        "count": "After"
+      },
+      "untilLabel": "Last day of the repeat",
+      "countLabel": "Number of occurrences",
+      "occurrences_one": "occurrence",
+      "occurrences_other": "occurrences",
+      "ordinals": {
+        "first": "first",
+        "second": "second",
+        "third": "third",
+        "fourth": "fourth",
+        "fifth": "fifth",
+        "last": "last"
+      },
+      "patterns": {
+        "monthly": {
+          "dayOfMonth": "On day {{day}}",
+          "lastDay": "On the last day",
+          "weekdayOrdinal": "On the {{ordinal}} {{weekday}}"
+        },
+        "yearly": {
+          "date": "On {{date}}",
+          "weekdayOrdinal": "On the {{ordinal}} {{weekday}} of {{month}}"
+        }
+      },
+      "hints": {
+        "monthlySkip": "Months without a day {{day}} are skipped.",
+        "yearlyLeapDay": "Years without a February 29 are skipped."
+      },
+      "summary": {
+        "frequency": {
+          "daily_one": "Every day",
+          "daily_other": "Every {{count}} days",
+          "weekly_one": "Every week",
+          "weekly_other": "Every {{count}} weeks",
+          "monthly_one": "Every month",
+          "monthly_other": "Every {{count}} months",
+          "yearly_one": "Every year",
+          "yearly_other": "Every {{count}} years"
+        },
+        "on": {
+          "weekly": "on {{days}}",
+          "monthlyDay": "on day {{day}}",
+          "monthlyLastDay": "on the last day",
+          "monthlyOrdinal": "on the {{ordinal}} {{weekday}}",
+          "yearlyDate": "on {{date}}",
+          "yearlyOrdinal": "on the {{ordinal}} {{weekday}} of {{month}}"
+        },
+        "end": {
+          "until": "until {{date}}",
+          "count_one": "{{count}} time",
+          "count_other": "{{count}} times"
+        },
+        "withDetail": "{{frequency}} {{detail}}",
+        "withEnd": "{{text}}, {{end}}"
+      },
+      "errors": {
+        "intervalInvalid": "Enter a whole number from {{min}} to {{max}}.",
+        "countInvalid": "Enter a whole number from {{min}} to {{max}}.",
+        "untilRequired": "Choose the last day of the repeat.",
+        "untilBeforeStart": "The last day can't be before the start date.",
+        "startMismatch": "The start date doesn't fit this repeat pattern in the calendar's time zone. Change the date or the pattern.",
+        "invalid": "This repeat pattern isn't valid. Check it and try again."
+      }
     },
-    "repeatMonthlyHint": "Months without a day {{day}} are skipped.",
     "repeatLockedHint": "Repeat can't be changed after an item is created.",
     "categoryLabel": "Category",
     "categoryNone": "None",
@@ -208,7 +292,11 @@
     "repeatAnchor": {
       "weekly": "Because of time zones, this repeats every {{day}}.",
       "monthly": "Because of time zones, this repeats on day {{day}} of each month.",
-      "yearly": "Because of time zones, this repeats every year on {{date}}."
+      "monthlyLastDay": "Because of time zones, this repeats on the last day of each month in the calendar's time zone.",
+      "yearly": "Because of time zones, this repeats every year on {{date}}.",
+      "weeklyMany": "Because of time zones, this repeats on {{days}}.",
+      "ordinalMonthly": "Because of time zones, this repeats on the {{ordinal}} {{weekday}} of each month.",
+      "ordinalYearly": "Because of time zones, this repeats on the {{ordinal}} {{weekday}} of {{month}}."
     }
   },
   "delete": {
@@ -249,9 +337,6 @@
     "dayLabel_other": "{{date}}, {{count}} events",
     "dayLabelNoEvents": "{{date}}, no events"
   },
-  "eventInvite": {
-    "sent": "Invitation sent to {{recipient}}."
-  },
   "invitees": {
     "title": "External attendees",
     "empty": "No external attendees yet.",
@@ -259,7 +344,6 @@
     "loadError": "Couldn't load attendees.",
     "retry": "Try again",
     "actionError": "Something went wrong. Try again.",
-    "unknownRecipient": "Invited user",
     "remove": "Remove",
     "removing": "Removing…",
     "removeLabel": "Remove {{name}} from this event"

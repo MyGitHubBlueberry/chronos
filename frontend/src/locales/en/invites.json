@@ -13,6 +13,8 @@
     "calendarBodyFrom": "{{inviter}} invited you to this calendar.",
     "eventBody": "You’ve been invited to this event in “{{calendar}}”.",
     "eventBodyFrom": "{{inviter}} invited you to this event in “{{calendar}}”.",
+    "eventDateBody": "You’ve been invited to one date of this event in “{{calendar}}”: {{date}}.",
+    "eventDateBodyFrom": "{{inviter}} invited you to one date of this event in “{{calendar}}”: {{date}}.",
     "expires": "This invite expires on {{date}}.",
     "validUntil": "This link is valid until {{date}}.",
     "join": "Join",
@@ -69,6 +71,10 @@
     "alreadyMember": {
       "title": "You’re already in “{{calendar}}”",
       "body": "You’re a member of this calendar, so there’s nothing to join."
+    },
+    "dateUnavailable": {
+      "title": "This date is no longer available",
+      "body": "It was cancelled, or the event no longer takes place on that day. Ask the person who invited you about another date."
     },
     "network": {
       "title": "We couldn’t open this invite",

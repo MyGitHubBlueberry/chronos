@@ -2,34 +2,9 @@ import { addMinutes } from '../dates/addMinutes.js'
 import { lastMomentOf } from '../dates/lastMomentOf.js'
 import { toDayKey } from '../dates/toDayKey.js'
 import { toTimeKey } from '../dates/toTimeKey.js'
-import { EVENT_TYPES, RECURRENCE_END_MODES, RECURRENCE_FREQUENCIES, RECURRENCE_MODES } from '../events.constants.js'
-import {
-  ALL_DAY_FALLBACK_HOUR,
-  DEFAULT_RECURRENCE_INTERVAL,
-  EVENT_DEFAULT_DURATION_MINUTES,
-  REPEAT_CUSTOM,
-  REPEAT_NONE,
-} from './eventForm.constants.js'
-
-const SIMPLE_RULES = {
-  [RECURRENCE_FREQUENCIES.daily]: () => true,
-  [RECURRENCE_FREQUENCIES.weekly]: (recurrence) => (recurrence.weekly?.days_of_week?.length ?? 0) <= 1,
-  [RECURRENCE_FREQUENCIES.monthly]: (recurrence) =>
-    !recurrence.monthly ||
-    (recurrence.monthly.mode === RECURRENCE_MODES.dayOfMonth && !recurrence.monthly.is_last_day_of_month),
-  [RECURRENCE_FREQUENCIES.yearly]: (recurrence) => !recurrence.yearly || recurrence.yearly.mode === RECURRENCE_MODES.date,
-}
-
-const toRepeat = (recurrence) => {
-  if (!recurrence) return REPEAT_NONE
-
-  const isSimple =
-    Boolean(SIMPLE_RULES[recurrence.frequency]?.(recurrence)) &&
-    (recurrence.interval ?? DEFAULT_RECURRENCE_INTERVAL) === DEFAULT_RECURRENCE_INTERVAL &&
-    (recurrence.end?.mode ?? RECURRENCE_END_MODES.never) === RECURRENCE_END_MODES.never
-
-  return isSimple ? recurrence.frequency : REPEAT_CUSTOM
-}
+import { EVENT_TYPES } from '../events.constants.js'
+import { ALL_DAY_FALLBACK_HOUR, EVENT_DEFAULT_DURATION_MINUTES } from './eventForm.constants.js'
+import { toRepeatFormValues } from './toRepeatFormValues.js'
 
 const timedStart = (event) =>
   event.isAllDay
@@ -41,7 +16,7 @@ const timedEnd = (event, start) =>
     ? event.end
     : addMinutes(start, EVENT_DEFAULT_DURATION_MINUTES)
 
-export const toEventFormValues = (event, { recurrence = null, scope = null } = {}) => {
+export const toEventFormValues = (event, { recurrence = null, scope = null, calendarTimeZone } = {}) => {
   const start = timedStart(event)
   const end = timedEnd(event, start)
   const endDay = event.isAllDay ? lastMomentOf(event) : end
@@ -55,7 +30,7 @@ export const toEventFormValues = (event, { recurrence = null, scope = null } = {
     startTime: toTimeKey(start),
     endDate: toDayKey(endDay),
     endTime: toTimeKey(end),
-    repeat: toRepeat(recurrence),
+    ...toRepeatFormValues(recurrence, { event, calendarTimeZone }),
     categoryId: event.categoryId,
     color: event.color?.toLowerCase() ?? null,
     description: event.description,

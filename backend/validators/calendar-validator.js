@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import InviteTypes from "../models/inviteTypes.js";
 import CalendarPermissions from "../models/calendarPermissions.js";
+import { dateSchema } from "./event-validator.js";
 
 const calendarQuerySchema = z.object({
   is_archived: z.enum(['true', 'false']).transform(value => value === 'true').optional(),
@@ -48,8 +49,12 @@ const directInviteCreateSchema = z.object({
   invited_email: z.string().trim().email().max(254).optional(),
   invited_login: z.string().trim().min(3).max(32).optional(),
   event: z.string().regex(/^[a-f\d]{24}$/i).optional(),
+  occurrence_start_at: dateSchema.optional(),
 }).refine(data => Boolean(data.invited_email) !== Boolean(data.invited_login), {
   message: "Provide either invited_email or invited_login.",
+}).refine(data => !data.occurrence_start_at || data.event, {
+  path: ['occurrence_start_at'],
+  message: "occurrence_start_at requires event.",
 });
 
 const joinLinkCreateSchema = z.object({

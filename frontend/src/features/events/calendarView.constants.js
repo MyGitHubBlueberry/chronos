@@ -1,5 +1,6 @@
 import { StatusCodes } from 'http-status-codes'
 import { KEY_CODES, KEYS } from '../../shared/keyboard/keys.constants.js'
+import { HOUR_CYCLES } from '../../shared/timeFormat/timeFormat.constants.js'
 import { DATE_UNITS } from './dates/dates.constants.js'
 
 export const EVENT_FALLBACK_COLOR = 'var(--color-border-strong)'
@@ -23,6 +24,12 @@ export const DATE_FORMATS = Object.freeze({
   hour: { hour: 'numeric', timeZone: 'UTC' },
   weekdayUtc: { weekday: 'long', timeZone: 'UTC' },
   monthDayUtc: { month: 'long', day: 'numeric', timeZone: 'UTC' },
+})
+
+export const DATE_FORMAT_OVERRIDES_BY_HOUR_CYCLE = Object.freeze({
+  [HOUR_CYCLES.h23]: Object.freeze({
+    hour: { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' },
+  }),
 })
 
 export const WEEK_STRIP_KEYS = Object.freeze({

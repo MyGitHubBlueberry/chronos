@@ -5,6 +5,7 @@ import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { resolveOccurrence, applyModification, resolveCalendarTimezone } from '../services/recurrence.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
+import { expireOccurrenceInvites } from '../services/occurrence-attendance.js';
 
 async function prepareModification(body, event, calendar, modification) {
   const occurrenceStartAt = modification?.occurrence_start_at ?? body.occurrence_start_at;
@@ -34,12 +35,13 @@ function resolvePersistedPatch(body, existing, updated) {
 }
 
 async function notifyModification(req, modification) {
+  if (modification.is_cancelled) await expireOccurrenceInvites(req.event._id, modification.occurrence_start_at);
   const occurrence = resolveOccurrence(req.event, modification.occurrence_start_at, await resolveCalendarTimezone(req.calendar));
   const source = { ...req.event.toObject(), ...applyModification(occurrence, modification) };
   await notify(modification.is_cancelled ? NotificationTypes.EventCancelled : NotificationTypes.EventUpdated, source, {
     calendar: req.calendar,
     actor: req.user.id,
-    payload: { occurrence_start_at: modification.occurrence_start_at },
+    payload: { occurrence_start_at: modification.occurrence_start_at, is_all_day: Boolean(req.event.is_all_day) },
   });
 }
 
@@ -58,7 +60,10 @@ export default class EventModificationController {
 
   static async getAll(req, res) {
     const { page, limit, skip } = req.pagination;
-    const filter = { event: req.event._id };
+    const filter = {
+      event: req.event._id,
+      ...(req.occurrenceDates && { occurrence_start_at: { $in: req.occurrenceDates } }),
+    };
     const [data, total] = await DbEventModification.findAndCount(filter, null, {
       sort: { occurrence_start_at: 1 },
       skip,

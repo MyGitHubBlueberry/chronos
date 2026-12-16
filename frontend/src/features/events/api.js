@@ -55,8 +55,10 @@ export const updateEvent = (calendarId, eventId, body, occurrence) =>
 export const deleteEvent = (calendarId, eventId, occurrence) =>
   apiRequest(`${EVENTS_API_PATHS.event(calendarId, eventId)}${toOccurrenceQuery(occurrence)}`, { method: 'DELETE' })
 
-export const removeAttendee = (calendarId, eventId, userId) =>
-  apiRequest(EVENTS_API_PATHS.eventAttendee(calendarId, eventId, userId), { method: 'DELETE' })
+export const removeAttendee = (calendarId, eventId, userId, occurrence) =>
+  apiRequest(`${EVENTS_API_PATHS.eventAttendee(calendarId, eventId, userId)}${toOccurrenceQuery(occurrence)}`, {
+    method: 'DELETE',
+  })
 
 export const listReminders = (calendarId, eventId) => apiRequest(EVENTS_API_PATHS.eventReminders(calendarId, eventId))
 

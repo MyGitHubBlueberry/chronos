@@ -61,6 +61,8 @@ export const NOTIFICATION_GROUP_BY_TYPE = Object.freeze({
   [NOTIFICATION_TYPES.eventUpcoming]: NOTIFICATION_GROUPS.reminders,
 })
 
+export const DATED_DESCRIPTION_NOTIFICATION_TYPES = new Set([NOTIFICATION_TYPES.eventCancelled])
+
 export const FALLBACK_NOTIFICATION_GROUP = NOTIFICATION_GROUPS.calendarUpdates
 
 export const NOTIFICATION_REF_TYPES = Object.freeze({
@@ -87,6 +89,8 @@ export const INVITE_FORBIDDEN_MESSAGES = Object.freeze({
   emailNotConfirmed: 'Please, verify your email.',
 })
 
+export const OCCURRENCE_UNAVAILABLE_CODE = 'OCCURRENCE_UNAVAILABLE'
+
 export const STALE_INVITE_FORBIDDEN_MESSAGES = Object.freeze([
   INVITE_FORBIDDEN_MESSAGES.calendarUnavailable,
   INVITE_FORBIDDEN_MESSAGES.senderCannotInvite,
@@ -101,7 +105,12 @@ export const NOTIFICATION_ERROR_KEYS = Object.freeze({
   calendarUnavailable: 'errors.calendarUnavailable',
   senderCannotInvite: 'errors.senderCannotInvite',
   emailNotConfirmed: 'errors.emailNotConfirmed',
+  dateUnavailable: 'errors.dateUnavailable',
   unknown: 'errors.unknown',
+})
+
+export const NOTIFICATION_ERROR_KEYS_BY_CODE = Object.freeze({
+  [OCCURRENCE_UNAVAILABLE_CODE]: NOTIFICATION_ERROR_KEYS.dateUnavailable,
 })
 
 export const NOTIFICATION_ERROR_KEYS_BY_STATUS = Object.freeze({

@@ -35,8 +35,8 @@ const useModalDialog = ({ open, onClose, dismissible = true, initialFocusRef }) 
     return () => unregisterModal(dialog)
   }, [open])
 
-  const handleClose = () => {
-    if (open) {
+  const handleClose = (event) => {
+    if (open && event.target === event.currentTarget) {
       onClose?.()
     }
   }

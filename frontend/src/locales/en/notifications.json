@@ -30,6 +30,10 @@
       "descriptionEventAnonymous": "You've been invited to “{{eventTitle}}” in {{calendar}}.",
       "descriptionEventUntitled": "{{actor}} invited you to an event in {{calendar}}.",
       "descriptionEventUntitledAnonymous": "You've been invited to an event in {{calendar}}.",
+      "descriptionEventDate": "{{actor}} invited you to “{{eventTitle}}” on {{date}} in {{calendar}}.",
+      "descriptionEventDateAnonymous": "You've been invited to “{{eventTitle}}” on {{date}} in {{calendar}}.",
+      "descriptionEventDateUntitled": "{{actor}} invited you to an event on {{date}} in {{calendar}}.",
+      "descriptionEventDateUntitledAnonymous": "You've been invited to an event on {{date}} in {{calendar}}.",
       "descriptionGeneric": "You've been invited to join a calendar."
     },
     "invite_accepted": {
@@ -38,6 +42,8 @@
       "description": "{{actor}} accepted your invitation to {{calendar}}.",
       "descriptionEvent": "{{actor}} accepted your invitation to “{{eventTitle}}” in {{calendar}}.",
       "descriptionEventUntitled": "{{actor}} accepted your invitation to an event in {{calendar}}.",
+      "descriptionEventDate": "{{actor}} accepted your invitation to “{{eventTitle}}” on {{date}} in {{calendar}}.",
+      "descriptionEventDateUntitled": "{{actor}} accepted your invitation to an event on {{date}} in {{calendar}}.",
       "descriptionGeneric": "Someone accepted your invitation."
     },
     "invite_declined": {
@@ -46,6 +52,8 @@
       "description": "{{actor}} declined your invitation to {{calendar}}.",
       "descriptionEvent": "{{actor}} declined your invitation to “{{eventTitle}}” in {{calendar}}.",
       "descriptionEventUntitled": "{{actor}} declined your invitation to an event in {{calendar}}.",
+      "descriptionEventDate": "{{actor}} declined your invitation to “{{eventTitle}}” on {{date}} in {{calendar}}.",
+      "descriptionEventDateUntitled": "{{actor}} declined your invitation to an event on {{date}} in {{calendar}}.",
       "descriptionGeneric": "Someone declined your invitation."
     },
     "invite_revoked": {
@@ -54,6 +62,8 @@
       "description": "Your invitation to {{calendar}} was withdrawn.",
       "descriptionEvent": "Your invitation to “{{eventTitle}}” in {{calendar}} was withdrawn.",
       "descriptionEventUntitled": "Your invitation to an event in {{calendar}} was withdrawn.",
+      "descriptionEventDate": "Your invitation to “{{eventTitle}}” on {{date}} in {{calendar}} was withdrawn.",
+      "descriptionEventDateUntitled": "Your invitation to an event on {{date}} in {{calendar}} was withdrawn.",
       "descriptionGeneric": "An invitation to you was withdrawn."
     },
     "member_joined": {
@@ -94,6 +104,7 @@
     "event_cancelled": {
       "title": "Event cancelled",
       "description": "“{{title}}” in {{calendar}} was cancelled.",
+      "descriptionDate": "“{{title}}” on {{date}} in {{calendar}} was cancelled.",
       "descriptionGeneric": "An event in a calendar was cancelled."
     },
     "reminder_due": {
@@ -145,7 +156,8 @@
     "unknown": "Something went wrong. Please try again.",
     "calendarUnavailable": "This calendar is archived or can't be joined anymore.",
     "senderCannotInvite": "The person who invited you can no longer add members to this calendar.",
-    "emailNotConfirmed": "Verify your email address before responding to invitations."
+    "emailNotConfirmed": "Verify your email address before responding to invitations.",
+    "dateUnavailable": "This date was cancelled or is no longer part of the event."
   },
   "markAllReadDone": "All notifications marked as read.",
   "hints": {

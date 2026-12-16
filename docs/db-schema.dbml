@@ -95,15 +95,32 @@ Table EventModification {
   }
 }
 
+Table EventOccurrenceAttendees {
+  event_id integer [not null]
+  user_id integer [not null]
+  occurrence_start_at datetime [not null, note: 'the occurrence unmodified start, same identity as EventModification.original_start_at']
+
+  indexes {
+    (event_id, user_id, occurrence_start_at) [unique]
+    user_id
+  }
+}
+
 Table Invitations {
   id integer [pk, increment]
   calendar_id integer [not null]
   invited_by integer [not null]
   invited_email varchar(255) [not null]
+  event_id integer [note: 'set for event invites']
+  occurrence_start_at datetime [note: 'set only with event_id: invites to a single occurrence of a recurring event']
   status invitation_status [default: 'pending']
   token_hash varchar(100) [unique]
   expires_at datetime
   created_at datetime
+
+  indexes {
+    (invited_email, calendar_id, event_id, occurrence_start_at) [unique, note: 'pending invites only']
+  }
 }
 
 Enum event_type {
@@ -150,6 +167,10 @@ Ref: Users.id < Events.author_id
 Ref: RecurrenceRules.id - Events.recurrence_id
 
 Ref: Events.id < EventModification.event_id
+
+Ref: Events.id < EventOccurrenceAttendees.event_id
+Ref: Users.id < EventOccurrenceAttendees.user_id
+Ref: Events.id < Invitations.event_id
 
 Ref: Users.id < Invitations.invited_by
 Ref: Calendars.id < Invitations.calendar_id

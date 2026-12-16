@@ -2,7 +2,7 @@ import { EVENT_TYPES } from '../events.constants.js'
 import { readFormDates } from './readFormDates.js'
 import { toRecurrence } from './toRecurrence.js'
 
-export const toCreateValues = (data) => {
+export const toCreateValues = (data, calendarTimeZone) => {
   const { start, end } = readFormDates(data)
 
   return {
@@ -14,6 +14,6 @@ export const toCreateValues = (data) => {
     end: data.type === EVENT_TYPES.arrangement ? end : undefined,
     categoryId: data.categoryId ?? undefined,
     color: data.color ?? undefined,
-    recurrence: toRecurrence(data.repeat, start, data.isAllDay),
+    recurrence: toRecurrence(data, calendarTimeZone),
   }
 }

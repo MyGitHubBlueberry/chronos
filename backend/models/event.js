@@ -46,6 +46,11 @@ const recurrenceSchema = new Schema({
     },
 }, { _id: false });
 
+const occurrenceAttendeeSchema = new Schema({
+    user: { type: Schema.Types.ObjectId, ref: ModelNames.User, required: true },
+    occurrence_start_at: { type: Date, required: true },
+}, { _id: false });
+
 const eventSchema = new Schema({
     title: { type: String, required: true },
     description: String,
@@ -58,12 +63,15 @@ const eventSchema = new Schema({
     category: { type: Schema.Types.ObjectId, ref: ModelNames.Category },
     recurrence: recurrenceSchema,
     attendees: [{ type: Schema.Types.ObjectId, ref: ModelNames.User, required: true }],
+    occurrence_attendees: [occurrenceAttendeeSchema],
     holiday_key: String,
     notified_at: { type: Date, default: null, select: false },
     notification_claimed_at: { type: Date, default: null, select: false },
 }, { discriminatorKey: 'type' });
 
 eventSchema.index({ calendar: 1, start_at: 1 });
+eventSchema.index({ attendees: 1 });
+eventSchema.index({ 'occurrence_attendees.user': 1 });
 eventSchema.index({ notified_at: 1, start_at: 1 });
 eventSchema.index({ calendar: 1, holiday_key: 1 }, { unique: true, partialFilterExpression: { holiday_key: { $type: 'string' } } });
 

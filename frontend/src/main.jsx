@@ -10,8 +10,10 @@ import { redirectToLoginOnSessionExpiry } from './app/routing/redirectToLoginOnS
 import { reloadOnPreloadError } from './app/routing/reloadOnPreloadError.js'
 import { queryClient } from './shared/query/index.js'
 import { startThemeSync } from './shared/theme/index.js'
+import { startTimeFormatSync } from './shared/timeFormat/index.js'
 
 startThemeSync()
+startTimeFormatSync()
 reloadOnPreloadError(router)
 redirectToLoginOnSessionExpiry(router)
 

@@ -9,6 +9,9 @@ import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import Input from '../../../shared/ui/Input/Input.jsx'
 import SegmentedControl from '../../../shared/ui/SegmentedControl/SegmentedControl.jsx'
 import DevLinkReveal from '../../../dev/DevLinkReveal.jsx'
+import EventScopeField from '../../events/components/EventScopeField.jsx'
+import { RECURRENCE_SCOPES } from '../../events/events.constants.js'
+import { dateFormatters } from '../../events/format/dateFormatters.js'
 import { INVITE_RECIPIENT_ERROR_KEYS, INVITE_TYPES, JOIN_LINK_PATH } from '../calendarSettings.constants.js'
 import { directInviteSchema, joinLinkSchema } from '../calendarSettings.schemas.js'
 import {
@@ -18,6 +21,9 @@ import {
   INVITE_LOGIN_MIN_LENGTH,
   INVITE_MODE_LABEL_KEYS,
   INVITE_MODES,
+  INVITE_SCOPE_HINT_KEYS,
+  INVITE_SCOPE_LABEL_KEYS,
+  INVITE_SCOPE_OPTIONS,
   JOIN_LINK_DEFAULT_DAYS,
 } from '../calendarSettingsView.constants.js'
 import { dayKeyFromToday } from '../forms/dayKeyFromToday.js'
@@ -26,7 +32,17 @@ import { toCalendarSettingsErrorKey } from '../toCalendarSettingsErrorKey.js'
 import JoinLinkResult from './JoinLinkResult.jsx'
 import styles from './InviteDialog.module.css'
 
-const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onClose, onInvited }) => {
+const InviteDialog = ({
+  open,
+  calendarId,
+  eventId,
+  eventTitle,
+  isRecurring,
+  occurrenceStart,
+  occurrenceDay,
+  onClose,
+  onInvited,
+}) => {
   const { t } = useTranslation('calendarSettings')
   const formId = useId()
   const recipientHintId = useId()
@@ -35,16 +51,26 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
   const expiresRef = useRef(null)
   const { mutateAsync, isPending } = useCreateInvite()
   const [mode, setMode] = useState(INVITE_TYPES.direct)
+  const [scope, setScope] = useState(RECURRENCE_SCOPES.this)
   const [fieldErrors, setFieldErrors] = useState({})
   const [formErrorKey, setFormErrorKey] = useState(null)
   const [joinUrl, setJoinUrl] = useState(null)
   const [devInviteUrl, setDevInviteUrl] = useState(null)
-  const [pendingRecipient, setPendingRecipient] = useState(null)
+  const [pendingInvite, setPendingInvite] = useState(null)
   const isEventInvite = Boolean(eventId)
+  const isSeriesInvite = isEventInvite && Boolean(isRecurring)
+  const canChooseScope = isSeriesInvite && Boolean(occurrenceStart && occurrenceDay)
+  const inviteScope = canChooseScope ? scope : RECURRENCE_SCOPES.all
   const isDirect = mode === INVITE_TYPES.direct
 
   const handleModeChange = (nextMode) => {
     setMode(nextMode)
+    setFieldErrors({})
+    setFormErrorKey(null)
+  }
+
+  const handleScopeChange = (nextScope) => {
+    setScope(nextScope)
     setFieldErrors({})
     setFormErrorKey(null)
   }
@@ -68,20 +94,29 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
 
     const recipient = parsed.data[INVITE_FORM_FIELDS.recipient]
 
-    const invite = await mutateAsync({ calendarId, values: { type: INVITE_TYPES.direct, recipient, eventId } })
+    const invite = await mutateAsync({
+      calendarId,
+      values: {
+        type: INVITE_TYPES.direct,
+        recipient,
+        eventId,
+        occurrenceStart: inviteScope === RECURRENCE_SCOPES.this ? occurrenceStart : undefined,
+      },
+    })
+    const sent = { recipient, scope: isSeriesInvite ? inviteScope : null }
 
     if (import.meta.env.DEV && invite.token) {
-      setPendingRecipient(recipient)
+      setPendingInvite(sent)
       setDevInviteUrl(new URL(JOIN_LINK_PATH(invite.token), window.location.origin).href)
       return
     }
 
-    onInvited(recipient)
+    onInvited(sent)
     onClose()
   }
 
   const handleDevContinue = () => {
-    onInvited(pendingRecipient)
+    onInvited(pendingInvite)
     onClose()
   }
 
@@ -137,6 +172,14 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
     fieldErrors[field] && t(fieldErrors[field], { min: INVITE_LOGIN_MIN_LENGTH, max: INVITE_LOGIN_MAX_LENGTH })
   const dialogTitle = isEventInvite ? t('eventInvite.title', { title: isolate(eventTitle) }) : t('inviteDialog.title')
   const modeOptions = INVITE_MODES.map((value) => ({ value, label: t(INVITE_MODE_LABEL_KEYS[value]) }))
+
+  const scopeOptions = canChooseScope
+    ? INVITE_SCOPE_OPTIONS.map((value) => ({
+        value,
+        label: t(INVITE_SCOPE_LABEL_KEYS[value], { date: dateFormatters.weekdayDate.format(occurrenceDay) }),
+        hint: t(INVITE_SCOPE_HINT_KEYS[value]),
+      }))
+    : []
 
   const formActions = (
     <>
@@ -203,7 +246,7 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
               <p id={recipientHintId} className={styles.hint}>
                 {t('inviteDialog.recipientHint')}
               </p>
-              {isEventInvite && isRecurring && <p className={styles.hint}>{t('eventInvite.recurringHint')}</p>}
+              {isSeriesInvite && !canChooseScope && <p className={styles.hint}>{t('eventInvite.scopeHints.all')}</p>}
             </div>
           ) : (
             <div className={styles.field}>
@@ -224,6 +267,14 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
                 {t('inviteDialog.expiresHint')}
               </p>
             </div>
+          )}
+          {canChooseScope && (
+            <EventScopeField
+              legend={t('eventInvite.scopeLegend')}
+              options={scopeOptions}
+              value={scope}
+              onChange={handleScopeChange}
+            />
           )}
           <FormError>{formErrorKey && t(formErrorKey)}</FormError>
         </form>

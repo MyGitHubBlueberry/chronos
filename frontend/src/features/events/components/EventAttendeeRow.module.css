@@ -7,13 +7,25 @@
   padding-inline: var(--spacing-lg);
 }
 
-.name {
+.text {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-xs);
   min-inline-size: 0;
+}
+
+.name {
   color: var(--color-text-primary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-base);
   overflow-wrap: anywhere;
+}
+
+.dates {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-footnote);
+  line-height: var(--line-height-base);
 }
 
 .remove {

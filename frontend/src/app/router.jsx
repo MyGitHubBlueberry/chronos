@@ -6,6 +6,7 @@ import { eventsRoutes } from '../features/events/events.routes.jsx'
 import { invitesRoutes } from '../features/invites/invites.routes.jsx'
 import { notificationsRoutes } from '../features/notifications/notifications.routes.jsx'
 import { settingsRoutes } from '../features/settings/settings.routes.jsx'
+import { welcomeRoutes } from '../features/welcome/welcome.routes.jsx'
 import { devRoutes } from '../dev/dev.routes.js'
 import AppLayout from './layout/AppLayout.jsx'
 import AppShellFallback from './layout/AppShellFallback.jsx'
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
   { path: ROUTES.root, element: null, loader: rootRedirectLoader },
   ...authRoutes,
   ...invitesRoutes,
+  ...welcomeRoutes,
   {
     Component: AppLayout,
     ErrorBoundary: AppRouteError,

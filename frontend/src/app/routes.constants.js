@@ -15,6 +15,7 @@ export const ROUTES = Object.freeze({
   resetPassword: '/reset-password',
   resetPasswordSuccess: '/reset-password/success',
   logout: '/logout',
+  welcome: '/welcome',
   invite: '/invite',
   notFound: '*',
 })

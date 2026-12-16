@@ -20,6 +20,7 @@ const userSchema = new Schema({
 
     country_code: String,
     timezone: String,
+    is_region_confirmed: Boolean,
     profile_picture_url: String,
 });
 
@@ -59,6 +60,10 @@ userSchema.pre('findOneAndDelete', async function() {
 
     await Calendar.updateMany({ 'members.user': user._id }, { $pull: { members: { user: user._id } } });
     await Event.updateMany({ attendees: user._id }, { $pull: { attendees: user._id } });
+    await Event.updateMany(
+        { 'occurrence_attendees.user': user._id },
+        { $pull: { occurrence_attendees: { user: user._id } } },
+    );
 
     await mongoose.model(ModelNames.DirectInvite).deleteMany({ created_by: user._id });
     await DbNotification.deleteMany({ user: user._id });

@@ -69,6 +69,12 @@ export const INVITE_CONFLICT_CODES = Object.freeze({
   alreadyAttendee: 'ALREADY_ATTENDEE',
 })
 
+export const INVITE_OCCURRENCE_CODES = Object.freeze({
+  notRecurring: 'EVENT_NOT_RECURRING',
+  notAnOccurrence: 'NOT_AN_OCCURRENCE',
+  cancelled: 'OCCURRENCE_CANCELLED',
+})
+
 export const CALENDAR_SETTINGS_ERROR_KEYS = Object.freeze({
   network: 'errors.network',
   invalid: 'errors.invalid',
@@ -83,6 +89,9 @@ export const CALENDAR_SETTINGS_ERROR_KEYS = Object.freeze({
   inviteAlreadyPending: 'errors.inviteAlreadyPending',
   alreadyMember: 'errors.alreadyMember',
   alreadyAttendee: 'errors.alreadyAttendee',
+  eventNotRecurring: 'errors.eventNotRecurring',
+  notAnOccurrence: 'errors.notAnOccurrence',
+  occurrenceCancelled: 'errors.occurrenceCancelled',
   unknown: 'errors.unknown',
 })
 
@@ -98,6 +107,9 @@ export const CALENDAR_SETTINGS_ERROR_KEYS_BY_CODE = Object.freeze({
   [INVITE_CONFLICT_CODES.alreadyPending]: CALENDAR_SETTINGS_ERROR_KEYS.inviteAlreadyPending,
   [INVITE_CONFLICT_CODES.alreadyMember]: CALENDAR_SETTINGS_ERROR_KEYS.alreadyMember,
   [INVITE_CONFLICT_CODES.alreadyAttendee]: CALENDAR_SETTINGS_ERROR_KEYS.alreadyAttendee,
+  [INVITE_OCCURRENCE_CODES.notRecurring]: CALENDAR_SETTINGS_ERROR_KEYS.eventNotRecurring,
+  [INVITE_OCCURRENCE_CODES.notAnOccurrence]: CALENDAR_SETTINGS_ERROR_KEYS.notAnOccurrence,
+  [INVITE_OCCURRENCE_CODES.cancelled]: CALENDAR_SETTINGS_ERROR_KEYS.occurrenceCancelled,
 })
 
 export const INVITE_RECIPIENT_ERROR_KEYS = Object.freeze([

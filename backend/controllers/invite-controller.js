@@ -12,6 +12,7 @@ import { getInviteeFilter } from '../utils/invitee-filter.js';
 import { markInviteNotificationsResponded, notify } from '../services/notification.js';
 import logger from '../utils/logger.js';
 import NotificationTypes from '../models/notificationTypes.js';
+import { addOccurrenceAttendee, ensureOccurrenceAvailable, releaseOccurrenceAttendance } from '../services/occurrence-attendance.js';
 
 async function getLiveInvite(token) {
     const token_hash = hashToken(token);
@@ -47,10 +48,14 @@ async function checkExpiration(invite) {
 async function resolveSiblingInvites(invite, userId, status) {
     const user = await DbUser.findById(userId).select('email is_email_confirmed');
     const coversWholeCalendar = !invite.event && status === InviteStatuses.Accepted;
+    const coversAllDates = Boolean(invite.event) && !invite.occurrence_start_at && status === InviteStatuses.Accepted;
     const siblings = await DirectInvite.find({
         _id: { $ne: invite._id },
         calendar: invite.calendar,
-        ...(coversWholeCalendar ? {} : { event: invite.event ?? null }),
+        ...(coversWholeCalendar ? {} : {
+            event: invite.event ?? null,
+            ...(coversAllDates ? {} : { occurrence_start_at: invite.occurrence_start_at ?? null }),
+        }),
         status: InviteStatuses.Pending,
         $and: [
             getInviteeFilter({ userId, email: user?.is_email_confirmed ? user.email : undefined }),
@@ -74,11 +79,14 @@ async function joinCalendarOrEvent(invite, userId) {
 
 async function addToCalendarOrEvent(invite, userId) {
     if (invite.event) {
+        if (invite.occurrence_start_at) return addOccurrenceAttendee(invite, userId);
+
         const result = await DbEvent.updateOne(
             { _id: invite.event, calendar: invite.calendar },
             { $addToSet: { attendees: userId } },
         );
         if (!result.matchedCount) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
+        await releaseOccurrenceAttendance(invite.event, userId);
         return;
     }
 
@@ -112,7 +120,7 @@ export default class InviteController {
             { path: 'calendar', select: 'title' },
             { path: 'created_by', select: 'display_name' },
         ];
-        if (invite.event) populatePaths.push({ path: 'event', select: 'title' });
+        if (invite.event) populatePaths.push({ path: 'event', select: 'title is_all_day' });
         await invite.populate(populatePaths);
 
         const { invited_email, invited_user, ...publicFields } = invite.getPublicFields();
@@ -155,6 +163,7 @@ export default class InviteController {
             await notify(NotificationTypes.InviteAccepted, invite, { actor: req.user.id });
             return res.json({ ...invite.getPublicFields(), already_responded: true });
         }
+        if (invite.occurrence_start_at && invite.status !== InviteStatuses.Declined) await ensureOccurrenceAvailable(invite);
         await checkExpiration(invite);
         if (![InviteStatuses.Pending, InviteStatuses.Accepting].includes(invite.status)) {
             throw new ConflictError('Invitation is already declined.');

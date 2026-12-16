@@ -13,6 +13,7 @@ import { useRowFocusFallback } from '../hooks/useRowFocusFallback.js'
 import { useRevokeInvite } from '../mutations/useRevokeInvite.js'
 import { invitesQueryOptions } from '../queries/invitesQueryOptions.js'
 import { toCalendarSettingsErrorKey } from '../toCalendarSettingsErrorKey.js'
+import { toInviteSentMessage } from '../toInviteSentMessage.js'
 import { isInviteOpen } from '../viewModels/isInviteOpen.js'
 import InviteDialog from './InviteDialog.jsx'
 import InviteRow from './InviteRow.jsx'
@@ -22,7 +23,7 @@ import styles from './InvitesSection.module.css'
 
 const fallbackProps = { [FOCUS_FALLBACK_ATTRIBUTE]: '' }
 
-const InvitesSection = ({ calendarId, canInvite, eventId, eventTitle, isRecurring }) => {
+const InvitesSection = ({ calendarId, canInvite, eventId, eventTitle, isRecurring, occurrenceStart, occurrenceDay }) => {
   const { t } = useTranslation('calendarSettings')
   const invitesQuery = useQuery(invitesQueryOptions(calendarId, { eventId }))
   const now = useNow(INVITE_EXPIRY_TICK_MS)
@@ -33,6 +34,10 @@ const InvitesSection = ({ calendarId, canInvite, eventId, eventTitle, isRecurrin
   const [status, setStatus] = useState('')
   const [revokingIds, setRevokingIds] = useState([])
   const openInvites = (invitesQuery.data ?? []).filter((invite) => isInviteOpen(invite, now))
+
+  const repeatingEventIds = new Set(
+    (invitesQuery.data ?? []).filter((invite) => invite.occurrenceStart).map((invite) => invite.eventId),
+  )
 
   const openDialog = () => {
     setStatus('')
@@ -58,6 +63,13 @@ const InvitesSection = ({ calendarId, canInvite, eventId, eventTitle, isRecurrin
       )
       .finally(() => setRevokingIds((current) => current.filter((id) => id !== inviteId)))
   }
+
+  const handleInvited = ({ recipient, scope }) =>
+    setStatus(
+      eventId
+        ? toInviteSentMessage(t, { recipient, scope, eventTitle, occurrenceDay })
+        : t('invites.sent', { recipient: isolate(recipient) }),
+    )
 
   const renderBody = () => {
     if (invitesQuery.isPending) return <p className={styles.empty}>{t('invites.loading')}</p>
@@ -87,6 +99,7 @@ const InvitesSection = ({ calendarId, canInvite, eventId, eventTitle, isRecurrin
           <InviteRow
             key={invite.id}
             invite={invite}
+            isRecurring={isRecurring || repeatingEventIds.has(invite.eventId)}
             isRevoking={revokingIds.includes(invite.id)}
             onRevoke={handleRevoke}
           />
@@ -119,8 +132,10 @@ const InvitesSection = ({ calendarId, canInvite, eventId, eventTitle, isRecurrin
             eventId={eventId}
             eventTitle={eventTitle}
             isRecurring={isRecurring}
+            occurrenceStart={occurrenceStart}
+            occurrenceDay={occurrenceDay}
             onClose={() => setDialogOpen(false)}
-            onInvited={(recipient) => setStatus(t('invites.sent', { recipient: isolate(recipient) }))}
+            onInvited={handleInvited}
           />
         )}
       </Disclosure>

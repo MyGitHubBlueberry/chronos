@@ -119,6 +119,8 @@ export const EVENTS_ROUTE_PARAMS = Object.freeze({
   calendarId: 'calendarId',
 })
 
+export const CALENDAR_FALLBACK_TIME_ZONE = 'UTC'
+
 export const OBJECT_ID_PATTERN = /^[a-f\d]{24}$/i
 
 export const CALENDAR_VIEW_PARAMS = Object.freeze({
@@ -152,4 +154,10 @@ export const EVENT_ERROR_KEYS_BY_STATUS = Object.freeze({
 
 export const END_BEFORE_START_MESSAGE = 'End must be after start.'
 
+export const RECURRENCE_START_MISMATCH_MESSAGE = 'start_at does not match the recurrence pattern.'
+
 export const CATEGORY_NOT_IN_CALENDAR_MESSAGE = 'Category does not belong to the calendar.'
+
+export const EVENT_ATTENDEE_ERROR_CODES = Object.freeze({
+  missing: 'MISSING_ATTENDEE',
+})

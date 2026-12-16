@@ -49,6 +49,7 @@ router.delete('/:event_id',
   event.delete);
 router.delete('/:event_id/attendees/:user_id',
   validate(eventAttendeeParamsSchema, 'params'),
+  validate(occurrenceQuerySchema, 'query'),
   either(authorizeSelf('user_id'), authorizeCalendar(CalendarPermissions.CanInviteUsers)),
   authorizeEvent('read'),
   event.removeAttendee);

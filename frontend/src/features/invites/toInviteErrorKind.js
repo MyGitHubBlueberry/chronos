@@ -2,6 +2,7 @@ import { StatusCodes } from 'http-status-codes'
 import { NetworkError } from '../../shared/api/index.js'
 import {
   INVITE_ERROR_KINDS,
+  INVITE_ERROR_KINDS_BY_CODE,
   INVITE_ERROR_KINDS_BY_MESSAGE,
   INVITE_ERROR_KINDS_BY_STATUS,
   INVITE_FORBIDDEN_KINDS_BY_MESSAGE,
@@ -18,6 +19,7 @@ export const toInviteErrorKind = (error) => {
   if (error?.status >= StatusCodes.INTERNAL_SERVER_ERROR) return INVITE_ERROR_KINDS.server
 
   return (
+    INVITE_ERROR_KINDS_BY_CODE[error?.code] ??
     kindByMessage(error?.status, error?.message) ??
     INVITE_ERROR_KINDS_BY_STATUS[error?.status] ??
     INVITE_ERROR_KINDS.unknown

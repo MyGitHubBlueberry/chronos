@@ -1,5 +1,5 @@
 import { StatusCodes } from 'http-status-codes'
-import { INVITE_FORBIDDEN_MESSAGES } from '../notifications/notifications.constants.js'
+import { INVITE_FORBIDDEN_MESSAGES, OCCURRENCE_UNAVAILABLE_CODE } from '../notifications/notifications.constants.js'
 
 export const INVITE_TOKEN_PARAM = 'token'
 
@@ -42,6 +42,7 @@ export const INVITE_STATUS_KINDS = Object.freeze({
   unavailable: 'unavailable',
   inviterLostAccess: 'inviterLostAccess',
   alreadyMember: 'alreadyMember',
+  dateUnavailable: 'dateUnavailable',
   network: 'network',
   server: 'server',
   unknown: 'unknown',
@@ -85,6 +86,7 @@ export const PENDING_INVITE_CLEAR_KINDS = Object.freeze([
   INVITE_STATUS_KINDS.unavailable,
   INVITE_STATUS_KINDS.inviterLostAccess,
   INVITE_STATUS_KINDS.alreadyMember,
+  INVITE_STATUS_KINDS.dateUnavailable,
 ])
 
 export const EVENT_AWARE_STATUS_KINDS = Object.freeze([
@@ -110,6 +112,8 @@ export const INVITE_PREVIEW_COPY_KEYS = Object.freeze({
   calendarBodyFrom: 'preview.calendarBodyFrom',
   eventBody: 'preview.eventBody',
   eventBodyFrom: 'preview.eventBodyFrom',
+  eventDateBody: 'preview.eventDateBody',
+  eventDateBodyFrom: 'preview.eventDateBodyFrom',
   expires: 'preview.expires',
   validUntil: 'preview.validUntil',
   join: 'preview.join',
@@ -132,6 +136,10 @@ export const INVITE_API_MESSAGES = Object.freeze({
   noLongerAvailable: 'Invitation is no longer available.',
   calendarNoLongerAvailable: 'Calendar is no longer available.',
   notRecipient: 'This invite was not sent to you.',
+})
+
+export const INVITE_ERROR_KINDS_BY_CODE = Object.freeze({
+  [OCCURRENCE_UNAVAILABLE_CODE]: INVITE_ERROR_KINDS.dateUnavailable,
 })
 
 export const INVITE_ERROR_KINDS_BY_MESSAGE = Object.freeze({

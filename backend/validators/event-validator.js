@@ -177,6 +177,7 @@ const eventQuerySchema = z.strictObject({
 });
 
 export {
+  dateSchema,
   eventCreateSchema,
   eventUpdateSchemas,
   calendarParamsSchema,

@@ -7,6 +7,9 @@ const toTitleKey = (preview) => {
 }
 
 const toBodyKey = (preview) => {
+  if (preview.isEventInvite && preview.occurrenceStart) {
+    return preview.inviterName ? KEYS.eventDateBodyFrom : KEYS.eventDateBody
+  }
   if (preview.isEventInvite) return preview.inviterName ? KEYS.eventBodyFrom : KEYS.eventBody
   if (preview.type === INVITE_TYPES.joinLink) return KEYS.joinLinkBody
 

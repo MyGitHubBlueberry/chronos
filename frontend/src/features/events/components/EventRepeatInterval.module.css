@@ -1,0 +1,12 @@
+.interval {
+  flex: 0 0 56px;
+}
+
+.interval input {
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  flex: 1 1 80px;
+  min-inline-size: 0;
+}

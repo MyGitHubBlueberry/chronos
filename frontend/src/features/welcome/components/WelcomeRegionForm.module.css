@@ -1,0 +1,65 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  inline-size: 100%;
+  text-align: start;
+}
+
+.pickers {
+  display: grid;
+  gap: var(--spacing-xl);
+}
+
+.pickers [role='radiogroup'] {
+  max-block-size: 176px;
+}
+
+.pickers input {
+  scroll-margin-block-end: 88px;
+}
+
+.footer {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding-block: var(--spacing-md) max(var(--spacing-md), env(safe-area-inset-bottom, 0px));
+  background-color: var(--color-background);
+}
+
+.formError {
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .form {
+    gap: var(--spacing-xl);
+    inline-size: min(100vw - 2 * var(--spacing-xxl), 760px);
+  }
+
+  .pickers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pickers [role='radiogroup'] {
+    max-block-size: clamp(220px, 100dvh - 536px, 308px);
+  }
+
+  .pickers input {
+    scroll-margin-block-end: 0;
+  }
+
+  .footer {
+    position: static;
+    align-items: center;
+    padding-block: 0;
+  }
+
+  .submit {
+    inline-size: 100%;
+    max-inline-size: 320px;
+  }
+}

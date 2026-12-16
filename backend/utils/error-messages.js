@@ -20,6 +20,7 @@ const ERROR_MESSAGES = Object.freeze({
     MISSING_MODIFICATION: 'Event modification not found.',
     MODIFICATION_EXISTS: 'This occurrence already has a modification.',
     MISSING_MEMBER: 'Member not found.',
+    MISSING_ATTENDEE: 'This user is not attending the event.',
     MISSING_INVITE: 'Invite not found.',
     MISSING_CATEGORY: 'Category not found.',
     CATEGORY_TITLE_IN_USE: 'A category with this title already exists in this calendar.',
@@ -32,6 +33,10 @@ const ERROR_MESSAGES = Object.freeze({
     INVITE_ALREADY_PENDING: 'This user already has a pending invitation to this calendar or event.',
     ALREADY_MEMBER: 'This user is already a member of the calendar.',
     ALREADY_ATTENDEE: 'This user is already attending the event or can already see it as a calendar member.',
+    EVENT_NOT_RECURRING: 'This event is not recurring.',
+    NOT_AN_OCCURRENCE: 'The date is not an occurrence of this event.',
+    OCCURRENCE_CANCELLED: 'This occurrence is cancelled.',
+    OCCURRENCE_UNAVAILABLE: 'This occurrence no longer exists or was cancelled.',
 });
 
 const ERROR_CODES = Object.freeze({
@@ -39,6 +44,11 @@ const ERROR_CODES = Object.freeze({
     INVITE_ALREADY_PENDING: 'INVITE_ALREADY_PENDING',
     ALREADY_MEMBER: 'ALREADY_MEMBER',
     ALREADY_ATTENDEE: 'ALREADY_ATTENDEE',
+    EVENT_NOT_RECURRING: 'EVENT_NOT_RECURRING',
+    NOT_AN_OCCURRENCE: 'NOT_AN_OCCURRENCE',
+    OCCURRENCE_CANCELLED: 'OCCURRENCE_CANCELLED',
+    OCCURRENCE_UNAVAILABLE: 'OCCURRENCE_UNAVAILABLE',
+    MISSING_ATTENDEE: 'MISSING_ATTENDEE',
 });
 
 export { ERROR_MESSAGES, ERROR_CODES };

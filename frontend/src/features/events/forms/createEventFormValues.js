@@ -6,6 +6,7 @@ import { toDayKey } from '../dates/toDayKey.js'
 import { toTimeKey } from '../dates/toTimeKey.js'
 import { EVENT_TYPES } from '../events.constants.js'
 import { EVENT_DEFAULT_DURATION_MINUTES, LAST_TIME_KEY_OF_DAY, REPEAT_NONE } from './eventForm.constants.js'
+import { REPEAT_DEFAULT_VALUES } from './repeat.constants.js'
 
 export const createEventFormValues = ({ day, now, categoryId = null, time = null, type = null }) => {
   const start = combineDayAndTime(toDayKey(day), time) ?? defaultEventStart(day, now)
@@ -23,6 +24,7 @@ export const createEventFormValues = ({ day, now, categoryId = null, time = null
     endDate: toDayKey(isClampedToDayEnd ? start : end),
     endTime: isClampedToDayEnd ? LAST_TIME_KEY_OF_DAY : toTimeKey(end),
     repeat: REPEAT_NONE,
+    ...REPEAT_DEFAULT_VALUES,
     categoryId,
     color: null,
     description: '',
