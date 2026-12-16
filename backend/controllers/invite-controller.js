@@ -1,5 +1,7 @@
 import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
 import DbEvent from '../models/event.js';
+import DbNotification from '../models/notification.js';
+import DbUser from '../models/user.js';
 import { DbCalendar } from '../models/calendar.js';
 import InviteStatuses from '../models/inviteStatuses.js';
 import CalendarPermissions from '../models/calendarPermissions.js';
@@ -7,8 +9,11 @@ import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from '.
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken } from '../utils/hasher.js';
 import getInviteStatusFilter from '../utils/invite-filter.js';
+import { getInviteeFilter } from '../utils/invitee-filter.js';
 import { notify } from '../services/notification.js';
+import logger from '../utils/logger.js';
 import NotificationTypes from '../models/notificationTypes.js';
+import ModelNames from '../models/modelNames.js';
 
 async function getLiveInvite(token) {
     const token_hash = hashToken(token);
@@ -41,7 +46,40 @@ async function checkExpiration(invite) {
     }
 }
 
+async function resolveSiblingInvites(invite, userId, status) {
+    const user = await DbUser.findById(userId).select('email is_email_confirmed');
+    const coversWholeCalendar = !invite.event && status === InviteStatuses.Accepted;
+    const siblings = await DirectInvite.find({
+        _id: { $ne: invite._id },
+        calendar: invite.calendar,
+        ...(coversWholeCalendar ? {} : { event: invite.event ?? null }),
+        status: InviteStatuses.Pending,
+        $and: [
+            getInviteeFilter({ userId, email: user?.is_email_confirmed ? user.email : undefined }),
+            { $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }] },
+        ],
+    }).select('_id');
+    if (!siblings.length) return;
+
+    const ids = siblings.map(sibling => sibling._id);
+    await DirectInvite.updateMany(
+        { _id: { $in: ids }, status: InviteStatuses.Pending },
+        { $set: { status, invited_user: userId } },
+    );
+    await DbNotification.deleteMany({
+        user: userId,
+        type: NotificationTypes.InviteReceived,
+        ref_type: ModelNames.Invite,
+        ref: { $in: ids },
+    });
+}
+
 async function joinCalendarOrEvent(invite, userId) {
+    await addToCalendarOrEvent(invite, userId);
+    await resolveSiblingInvites(invite, userId, InviteStatuses.Accepted);
+}
+
+async function addToCalendarOrEvent(invite, userId) {
     if (invite.event) {
         const result = await DbEvent.updateOne(
             { _id: invite.event, calendar: invite.calendar },
@@ -181,6 +219,11 @@ export default class InviteController {
             $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }],
         }, { $set: { status: InviteStatuses.Declined } }, { new: true });
         if (!invite) throw new ConflictError(ERROR_MESSAGES.INVITE_NOT_PENDING);
+        try {
+            await resolveSiblingInvites(invite, req.inviteRecipient._id, InviteStatuses.Declined);
+        } catch (err) {
+            logger.error({ err, inviteId: invite._id }, 'Failed to resolve sibling invites');
+        }
         await notify(NotificationTypes.InviteDeclined, invite, { actor: req.user.id });
         res.json(invite.getPublicFields());
     }

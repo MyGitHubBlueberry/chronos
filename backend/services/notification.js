@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import DbNotification from '../models/notification.js';
 import DbUser from '../models/user.js';
+import DbEvent from '../models/event.js';
 import { DirectInvite } from '../models/invite.js';
 import InviteStatuses from '../models/inviteStatuses.js';
 import { DbCalendar, DbCalendarPreferences } from '../models/calendar.js';
@@ -55,15 +56,25 @@ export async function resolveRecipients(type, source, calendar, users) {
     return ids.filter(id => !mutedIds.has(id));
 }
 
+async function getInviteEventPayload(source) {
+    if (!source.event) return {};
+    const eventId = source.event._id ?? source.event;
+    const event = source.event.title ? source.event : await DbEvent.findById(eventId).select('title');
+    return { event: eventId, ...(event ? { event_title: event.title } : {}) };
+}
+
 export async function createNotifications(type, source, { calendar, actor, users, payload = {}, key } = {}) {
     calendar ??= await DbCalendar.findById(source.calendar);
     if (!calendar) return;
 
     const recipients = await resolveRecipients(type, source, calendar, users);
+    if (!recipients.length) return;
     const ref_type = type.startsWith('invite_') ? ModelNames.Invite
         : type.startsWith('event_') || type === NotificationTypes.ReminderDue ? ModelNames.Event : ModelNames.Calendar;
     const ref = ref_type === ModelNames.Calendar ? calendar._id : source._id;
     key ??= type.startsWith('invite_') ? `${type}:${source._id}` : randomUUID();
+
+    const invitePayload = type.startsWith('invite_') ? await getInviteEventPayload(source) : {};
 
     const memberName = payload.member
         ? (await DbUser.findById(payload.member).select('display_name'))?.display_name
@@ -76,7 +87,7 @@ export async function createNotifications(type, source, { calendar, actor, users
                 user, key, calendar: calendar._id, type, ref_type, ref, actor,
                 payload: {
                     calendar_title: calendar.title, title: source.title,
-                    ...payload, ...(memberName ? { member_name: memberName } : {}),
+                    ...invitePayload, ...payload, ...(memberName ? { member_name: memberName } : {}),
                 },
                 read_at: null,
                 created_at: new Date(),
@@ -102,7 +113,7 @@ export async function notifyPendingInvites(user) {
                 { $or: [{ invited_user: user._id }, { invited_user: null, invited_email: email }] },
                 { $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }] },
             ],
-        });
+        }).populate('event', 'title');
         for (const invite of invites) {
             await createNotifications(NotificationTypes.InviteReceived, invite, { actor: invite.created_by, users: [user._id] });
         }

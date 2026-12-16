@@ -29,10 +29,16 @@ const ERROR_MESSAGES = Object.freeze({
     INVITE_NOT_PENDING: 'Invitation is no longer pending.',
     INVITE_BEING_ACCEPTED: 'Invitation is being accepted.',
     NOT_INVITE_RECIPIENT: 'This invite was not sent to you.',
+    INVITE_ALREADY_PENDING: 'This user already has a pending invitation to this calendar or event.',
+    ALREADY_MEMBER: 'This user is already a member of the calendar.',
+    ALREADY_ATTENDEE: 'This user is already attending the event or can already see it as a calendar member.',
 });
 
 const ERROR_CODES = Object.freeze({
     WRONG_PASSWORD: 'WRONG_PASSWORD',
+    INVITE_ALREADY_PENDING: 'INVITE_ALREADY_PENDING',
+    ALREADY_MEMBER: 'ALREADY_MEMBER',
+    ALREADY_ATTENDEE: 'ALREADY_ATTENDEE',
 });
 
 export { ERROR_MESSAGES, ERROR_CODES };

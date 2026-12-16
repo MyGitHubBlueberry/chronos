@@ -5,14 +5,34 @@ import DbUser from '../models/user.js';
 import DbEvent from '../models/event.js';
 import InviteTypes from '../models/inviteTypes.js';
 import InviteStatuses from '../models/inviteStatuses.js';
-import { NotFoundError, ForbiddenError, BadRequestError, ConflictError } from '../utils/error.js';
-import { ERROR_MESSAGES } from '../utils/error-messages.js';
+import { AppError, NotFoundError, ForbiddenError, BadRequestError, ConflictError } from '../utils/error.js';
+import { ERROR_MESSAGES, ERROR_CODES } from '../utils/error-messages.js';
+import { getInviteeFilter, matchEmail } from '../utils/invitee-filter.js';
 import { hashToken, generateRandomToken } from '../utils/hasher.js';
 import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import logger from '../utils/logger.js';
 import getInviteStatusFilter from '../utils/invite-filter.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
+
+const conflict = code => new AppError(ERROR_MESSAGES[code], 409, ERROR_CODES[code]);
+
+function isOwnerOrMember(calendar, userId) {
+  return calendar.owner.equals(userId) || calendar.members.some(member => member.user.equals(userId));
+}
+
+function assertNotAlreadyInvolved(calendar, eventDoc, invitee) {
+  if (!invitee) return;
+  if (!eventDoc) {
+    if (isOwnerOrMember(calendar, invitee._id)) throw conflict('ALREADY_MEMBER');
+    return;
+  }
+  if (isOwnerOrMember(calendar, invitee._id)
+    || eventDoc.author.equals(invitee._id)
+    || eventDoc.attendees.some(attendee => attendee.equals(invitee._id))) {
+    throw conflict('ALREADY_ATTENDEE');
+  }
+}
 
 export default class CalendarController {
   static async create(req, res) {
@@ -211,7 +231,6 @@ export default class CalendarController {
     }
 
     const { invited_email, invited_login, event } = req.body;
-    let invited_user;
     let eventDoc;
 
     if (event) {
@@ -219,28 +238,43 @@ export default class CalendarController {
       if (!eventDoc) throw new BadRequestError("Event doesn't belong to the calendar.");
     }
 
-    if (invited_login) {
-      const user = await DbUser.findOne({ login: invited_login });
-      if (!user) throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
-      invited_user = user._id;
-    }
+    const invitee = await DbUser.findOne(invited_login ? { login: invited_login } : { email: matchEmail(invited_email) });
+    if (invited_login && !invitee) throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
 
-    const filter = {
-      calendar: req.calendar._id,
-      event: event ?? null,
-      status: InviteStatuses.Pending,
-      ...(invited_user ? { invited_user } : { invited_email }),
-    };
+    assertNotAlreadyInvolved(req.calendar, eventDoc, invitee);
 
-    if (await DirectInvite.exists({ ...filter, status: InviteStatuses.Accepting })) {
+    const inviteeFilter = getInviteeFilter({ userId: invitee?._id, email: invitee?.email ?? invited_email });
+    const sameTarget = { calendar: req.calendar._id, event: event ?? null, ...inviteeFilter };
+
+    if (await DirectInvite.exists({ ...sameTarget, status: InviteStatuses.Accepting })) {
       throw new ConflictError(ERROR_MESSAGES.INVITE_BEING_ACCEPTED);
     }
 
-    const directInvite = await DirectInvite.findOneAndUpdate(
-      filter,
-      { $set: { token_hash, created_by: req.user.id, expires_at: new Date(Date.now() + 7 * 86400000) } },
-      { new: true, upsert: true },
-    );
+    const livePending = await DirectInvite.exists({
+      ...sameTarget,
+      status: InviteStatuses.Pending,
+      $and: [{ $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }] }],
+    });
+    if (livePending) throw conflict('INVITE_ALREADY_PENDING');
+
+    const reviveFilter = invitee ? inviteeFilter : { invited_email: matchEmail(invited_email) };
+    const filter = { calendar: req.calendar._id, event: event ?? null, status: InviteStatuses.Pending, ...reviveFilter };
+    const inviteeFields = invitee ? { invited_user: invitee._id } : { invited_email: invited_email.toLowerCase() };
+
+    let directInvite;
+    try {
+      directInvite = await DirectInvite.findOneAndUpdate(
+        filter,
+        {
+          $set: { token_hash, created_by: req.user.id, expires_at: new Date(Date.now() + 7 * 86400000) },
+          $setOnInsert: inviteeFields,
+        },
+        { new: true, upsert: true },
+      );
+    } catch (err) {
+      if (err.code === 11000) throw conflict('INVITE_ALREADY_PENDING');
+      throw err;
+    }
 
     await notify(NotificationTypes.InviteReceived, directInvite, { calendar: req.calendar, actor: req.user.id });
 
@@ -262,7 +296,10 @@ export default class CalendarController {
       sort: { created_at: -1, _id: -1 },
       limit,
       skip,
-      populate: { path: 'invited_user', select: 'display_name' },
+      populate: [
+        { path: 'invited_user', select: 'display_name' },
+        { path: 'event', select: 'title' },
+      ],
     });
 
     res.json({
