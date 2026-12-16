@@ -58,8 +58,8 @@ I designed components and then built pages for mobile and laptop views as someti
 they were different. After building the pages, we transferred them over to frontend,
 but with my teammate's design changes, which made them look better :)
 
-![Auth](./screenshots/pentop-auth-pages.png )
-![Home](./screenshots/pentop-home-pages.png )
-![Calendar](./screenshots/pentop-calendar-pages.png )
+![Auth](./screenshots/pentop-auth-pages.png)
+![Home](./screenshots/pentop-home-pages.png) 
+![Calendar](./screenshots/pentop-calendar-pages.png)
 
 Result: Working API and frontend for it.

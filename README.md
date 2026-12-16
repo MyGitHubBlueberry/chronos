@@ -91,5 +91,5 @@ docker compose -f compose.yaml -f compose.prod.yaml up --build
 ```
 ## Documentation
 
-- [Development process and next steps](docs/development-process.md)
+- [Development process](docs/development-process.md)
 - [How the application works](docs/how-it-works.md)
