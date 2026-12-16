@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { getSessionUser } from '../../../shared/api/index.js'
 import { isolate } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
@@ -14,6 +15,7 @@ import InviteDialog from '../../calendarSettings/components/InviteDialog.jsx'
 import AgendaEventList from './AgendaEventList.jsx'
 import EventCard from './EventCard.jsx'
 import InlineError from './InlineError.jsx'
+import LeaveEventDialog from './LeaveEventDialog.jsx'
 import hidden from './visuallyHidden.module.css'
 import styles from './EventPeekDialog.module.css'
 
@@ -49,10 +51,12 @@ const EventPeekDialog = ({
   const isOpening = (kind) => isSingle && opening?.key === event.key && opening.kind === kind
   const isBusy = isSingle && opening?.key === event.key
   const canInvite = isSingle && canInviteToEvent(context.calendar, event)
-  const hasActions = Boolean(display?.canEdit || display?.canDelete || canInvite)
+  const canLeave = isSingle && Boolean(event?.attendeeIds?.includes(getSessionUser()?._id))
+  const hasActions = Boolean(display?.canEdit || display?.canDelete || canInvite || canLeave)
   const [invite, setInvite] = useState(EVENT_INVITE_CLOSED)
   const closeInviteState = (current) => ({ ...EVENT_INVITE_CLOSED, sentId: current.sentId })
   const inviteScopeKey = open && isSingle ? event.key : null
+  const [isLeaveOpen, setLeaveOpen] = useState(false)
 
   if (invite.key !== null && invite.key !== inviteScopeKey) setInvite(closeInviteState)
 
@@ -88,6 +92,7 @@ const EventPeekDialog = ({
 
   const handleClose = () => {
     setInvite(closeInviteState)
+    setLeaveOpen(false)
     onClose()
   }
 
@@ -120,6 +125,16 @@ const EventPeekDialog = ({
           onClick={runAction(onEdit)}
         >
           {isOpening(EVENT_DIALOG_KINDS.edit) ? t('peek.opening') : t('peek.edit')}
+        </Button>
+      )}
+      {canLeave && (
+        <Button
+          variant="destructive"
+          aria-haspopup="dialog"
+          aria-disabled={isBusy || undefined}
+          onClick={runAction(() => setLeaveOpen(true))}
+        >
+          {t('peek.leave')}
         </Button>
       )}
     </>
@@ -181,6 +196,14 @@ const EventPeekDialog = ({
           onInvited={(recipient) =>
             setInvite((current) => ({ ...current, sentTo: recipient, sentId: current.sentId + 1 }))
           }
+        />
+      )}
+      {canLeave && (
+        <LeaveEventDialog
+          open={isLeaveOpen}
+          event={event}
+          onClose={() => setLeaveOpen(false)}
+          onLeft={handleClose}
         />
       )}
     </>

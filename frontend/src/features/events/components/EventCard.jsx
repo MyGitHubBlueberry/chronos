@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Card from '../../../shared/ui/Card/Card.jsx'
 import Checkbox from '../../../shared/ui/Checkbox/Checkbox.jsx'
-import { BellIcon, ICON_SIZES, RepeatIcon } from '../../../shared/ui/icons/index.js'
+import { BellIcon, ICON_SIZES, PersonIcon, RepeatIcon } from '../../../shared/ui/icons/index.js'
 import { TIMELINE_STYLE_PROPERTIES } from '../calendarView.constants.js'
 import { EVENT_TYPE_LABEL_KEYS, EVENT_TYPES } from '../events.constants.js'
 import { EVENT_ID_ATTRIBUTE, EVENT_KEY_ATTRIBUTE } from '../forms/eventForm.constants.js'
@@ -108,6 +108,13 @@ const EventCard = ({
                 <span className={styles.categoryDot} style={{ '--category-color': category.color }} aria-hidden="true" />
               )}
               <bdi>{category.title}</bdi>
+            </span>
+          )}
+          {event.attendeeIds.length > 0 && (
+            <span className={styles.metaItem}>
+              <EventMetaSeparator />
+              <PersonIcon size={ICON_SIZES.small} />
+              {t('card.inviteesCount', { count: event.attendeeIds.length })}
             </span>
           )}
         </p>

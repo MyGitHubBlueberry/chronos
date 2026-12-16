@@ -9,6 +9,8 @@ export const EVENTS_API_PATHS = Object.freeze({
   preferences: (calendarId) => `/calendar/${encodeURIComponent(calendarId)}/preferences`,
   events: (calendarId) => `/calendar/${encodeURIComponent(calendarId)}/events`,
   event: (calendarId, eventId) => `/calendar/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`,
+  eventAttendee: (calendarId, eventId, userId) =>
+    `/calendar/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}/attendees/${encodeURIComponent(userId)}`,
   categories: (calendarId) => `/calendar/${encodeURIComponent(calendarId)}/categories`,
   category: (calendarId, categoryId) =>
     `/calendar/${encodeURIComponent(calendarId)}/categories/${encodeURIComponent(categoryId)}`,

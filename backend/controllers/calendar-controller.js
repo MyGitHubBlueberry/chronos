@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { DbCalendar, DbCalendarPreferences } from '../models/calendar.js';
 import { assertCalendarMutable } from '../middlewares/calendar-middleware.js';
 import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
@@ -292,7 +293,11 @@ export default class CalendarController {
 
   static async getInvites(req, res) {
     const { page, limit, skip } = req.pagination;
-    const filter = { calendar: req.params.id, ...getInviteStatusFilter(req.validatedQuery.status) };
+    const filter = {
+      calendar: req.params.id,
+      ...(req.validatedQuery.event && { event: new mongoose.Types.ObjectId(req.validatedQuery.event) }),
+      ...getInviteStatusFilter(req.validatedQuery.status),
+    };
     const [invites, total] = await DbInvite.findAndCount(filter, null, {
       sort: { created_at: -1, _id: -1 },
       limit,

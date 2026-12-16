@@ -36,11 +36,12 @@ export const updateMemberPermissions = (calendarId, userId, patch) =>
 export const removeMember = (calendarId, userId) =>
   apiRequest(CALENDAR_SETTINGS_API_PATHS.member(calendarId, userId), { method: 'DELETE' })
 
-export const listInvites = (calendarId, { status } = {}) =>
+export const listInvites = (calendarId, { status, event } = {}) =>
   fetchAllPages((page) =>
     apiRequest(
       `${CALENDAR_SETTINGS_API_PATHS.invites(calendarId)}${toQueryString({
         [CALENDAR_SETTINGS_QUERY_PARAMS.status]: status,
+        [CALENDAR_SETTINGS_QUERY_PARAMS.event]: event,
         [CALENDAR_SETTINGS_QUERY_PARAMS.page]: page,
         [CALENDAR_SETTINGS_QUERY_PARAMS.limit]: INVITES_PAGE_LIMIT,
       })}`,

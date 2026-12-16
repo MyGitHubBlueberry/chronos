@@ -3,6 +3,7 @@ import InviteStatuses from '../models/inviteStatuses.js';
 
 const inviteQuerySchema = z.object({
     status: z.enum(Object.values(InviteStatuses)).optional(),
+    event: z.string().regex(/^[a-f\d]{24}$/i, 'Invalid identifier format.').optional(),
 });
 
 const inviteParamsSchema = z.object({

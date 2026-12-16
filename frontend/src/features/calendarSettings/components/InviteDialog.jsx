@@ -94,6 +94,7 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
 
   const handleSubmit = async (event) => {
     event.preventDefault()
+    event.stopPropagation()
 
     if (isPending) return
 

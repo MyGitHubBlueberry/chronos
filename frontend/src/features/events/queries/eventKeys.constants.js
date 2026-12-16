@@ -14,6 +14,7 @@ export const eventMutationKeys = Object.freeze({
   create: ['events', 'create'],
   update: ['events', 'update'],
   remove: ['events', 'remove'],
+  removeAttendee: ['events', 'removeAttendee'],
   createCategory: ['events', 'createCategory'],
   updateCategory: ['events', 'updateCategory'],
   deleteCategory: ['events', 'deleteCategory'],

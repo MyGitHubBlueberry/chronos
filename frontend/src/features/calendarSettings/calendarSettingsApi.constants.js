@@ -17,4 +17,5 @@ export const CALENDAR_SETTINGS_QUERY_PARAMS = Object.freeze({
   page: 'page',
   limit: 'limit',
   status: 'status',
+  event: 'event',
 })

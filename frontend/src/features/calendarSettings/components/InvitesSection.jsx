@@ -22,9 +22,9 @@ import styles from './InvitesSection.module.css'
 
 const fallbackProps = { [FOCUS_FALLBACK_ATTRIBUTE]: '' }
 
-const InvitesSection = ({ calendarId, canInvite }) => {
+const InvitesSection = ({ calendarId, canInvite, eventId, eventTitle, isRecurring }) => {
   const { t } = useTranslation('calendarSettings')
-  const invitesQuery = useQuery(invitesQueryOptions(calendarId))
+  const invitesQuery = useQuery(invitesQueryOptions(calendarId, { eventId }))
   const now = useNow(INVITE_EXPIRY_TICK_MS)
   const revokeInvite = useRevokeInvite()
   const { containerRef, rememberFallback, restoreFocus } = useRowFocusFallback()
@@ -116,6 +116,9 @@ const InvitesSection = ({ calendarId, canInvite }) => {
             key={dialogKey}
             open={isDialogOpen}
             calendarId={calendarId}
+            eventId={eventId}
+            eventTitle={eventTitle}
+            isRecurring={isRecurring}
             onClose={() => setDialogOpen(false)}
             onInvited={(recipient) => setStatus(t('invites.sent', { recipient: isolate(recipient) }))}
           />

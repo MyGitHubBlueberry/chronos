@@ -32,6 +32,7 @@ import { toStartSnapshot } from '../forms/toStartSnapshot.js'
 import { toUpdateValues } from '../forms/toUpdateValues.js'
 import { useCreateEvent } from '../mutations/useCreateEvent.js'
 import { useUpdateEvent } from '../mutations/useUpdateEvent.js'
+import { canInviteToEvent } from '../permissions/canInviteToEvent.js'
 import { calendarDetailQueryOptions } from '../queries/calendarDetailQueryOptions.js'
 import { resolveEventColor } from '../viewModels/resolveEventColor.js'
 
@@ -217,6 +218,9 @@ export const useEventForm = ({
     values,
     locks,
     isEdit,
+    event,
+    calendarId,
+    canManageInvitees: Boolean(calendar && event && canInviteToEvent(calendar, event)),
     isRecurring,
     isPending,
     isDirty,

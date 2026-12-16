@@ -1,7 +1,8 @@
 export const calendarSettingsKeys = Object.freeze({
   calendar: (calendarId) => ['calendarSettings', calendarId],
   members: (calendarId) => ['calendarSettings', calendarId, 'members'],
-  invites: (calendarId) => ['calendarSettings', calendarId, 'invites'],
+  invites: (calendarId, eventId) =>
+    eventId ? ['calendarSettings', calendarId, 'invites', eventId] : ['calendarSettings', calendarId, 'invites'],
 })
 
 export const calendarSettingsMutationKeys = Object.freeze({

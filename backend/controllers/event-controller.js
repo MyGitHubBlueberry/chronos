@@ -1,9 +1,11 @@
+import mongoose from 'mongoose';
 import DbEvent, { Arrangement, Task, Reminder } from '../models/event.js';
 import { DbCalendar } from '../models/calendar.js';
 import DbCategory from '../models/category.js';
 import DbEventModification from '../models/eventModification.js';
 import EventModificationController from './event-modification-controller.js';
-import '../models/invite.js';
+import { DirectInvite } from '../models/invite.js';
+import InviteStatuses from '../models/inviteStatuses.js';
 import EventTypes from '../models/eventTypes.js';
 import RecurrenceEndModes from '../models/recurrenceEndModes.js';
 import { eventCreateSchema } from '../validators/event-validator.js';
@@ -15,6 +17,7 @@ import { expandOccurrences, resolveOccurrence, applyModification, recurrenceIncl
 import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
 import ReminderAnchors from '../models/reminderAnchors.js';
 import { resolveReminder } from '../services/reminder.js';
+import { assertCalendarMutable } from '../middlewares/calendar-middleware.js';
 
 const eventModels = {
   [EventTypes.Arrangement]: Arrangement,
@@ -148,10 +151,19 @@ export default class EventController {
       for (const calendarId of sharedCalendarIds) {
         const sharedCalendar = await DbCalendar.findById(calendarId);
         if (!sharedCalendar) continue;
-        occurrences = occurrences.concat(await fetchOccurrences(
+        const sharedOccurrences = await fetchOccurrences(
           { calendar: sharedCalendar._id, attendees: req.user.id, ...typeFilter }, from, to,
           () => resolveCalendarTimezone(sharedCalendar),
-        ));
+        );
+        const sharedCategories = await DbCategory.find({ calendar: sharedCalendar._id });
+        const sharedCategoriesById = new Map(sharedCategories.map(category => [String(category._id), category]));
+        for (const occurrence of sharedOccurrences) {
+          if (!occurrence.color) {
+            const category = occurrence.category && sharedCategoriesById.get(String(occurrence.category));
+            occurrence.color = category?.color || sharedCalendar.color || null;
+          }
+        }
+        occurrences = occurrences.concat(sharedOccurrences);
       }
     }
 
@@ -267,6 +279,21 @@ export default class EventController {
     const event = await DbEvent.findOneAndDelete({ _id: req.event._id, calendar: req.calendar._id });
     if (!event) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
     await notify(NotificationTypes.EventCancelled, event, { calendar: req.calendar, actor: req.user.id });
+    res.status(204).end();
+  }
+
+  static async removeAttendee(req, res) {
+    assertCalendarMutable(req.calendar);
+    await DbEvent.updateOne({ _id: req.event._id }, { $pull: { attendees: req.params.user_id } });
+    await DirectInvite.updateMany(
+      {
+        calendar: req.calendar._id,
+        event: req.event._id,
+        invited_user: new mongoose.Types.ObjectId(req.params.user_id),
+        status: InviteStatuses.Accepted,
+      },
+      { $set: { status: InviteStatuses.Declined } },
+    );
     res.status(204).end();
   }
 }

@@ -149,6 +149,7 @@ const eventUpdateSchemas = Object.fromEntries(Object.entries(eventSchemas).map((
 
 const calendarParamsSchema = z.object({ id: objectIdSchema });
 const eventParamsSchema = calendarParamsSchema.extend({ event_id: objectIdSchema });
+const eventAttendeeParamsSchema = eventParamsSchema.extend({ user_id: objectIdSchema });
 const occurrenceQuerySchema = z.strictObject({ occurrence_start_at: dateSchema.optional() });
 const occurrenceScopeQuerySchema = z.strictObject({
   occurrence_start_at: dateSchema.optional(),
@@ -171,4 +172,13 @@ const eventQuerySchema = z.strictObject({
   }
 });
 
-export { eventCreateSchema, eventUpdateSchemas, calendarParamsSchema, eventParamsSchema, eventQuerySchema, occurrenceQuerySchema, occurrenceScopeQuerySchema };
+export {
+  eventCreateSchema,
+  eventUpdateSchemas,
+  calendarParamsSchema,
+  eventParamsSchema,
+  eventAttendeeParamsSchema,
+  eventQuerySchema,
+  occurrenceQuerySchema,
+  occurrenceScopeQuerySchema,
+};

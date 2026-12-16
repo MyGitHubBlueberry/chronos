@@ -16,6 +16,8 @@ import {
   EVENT_TITLE_MAX_LENGTH,
 } from '../forms/eventForm.constants.js'
 import { toRepeatHints } from '../forms/toRepeatHints.js'
+import InvitesSection from '../../calendarSettings/components/InvitesSection.jsx'
+import EventAttendeesSection from './EventAttendeesSection.jsx'
 import EventCategoryField from './EventCategoryField.jsx'
 import EventColorField from './EventColorField.jsx'
 import EventDateFields from './EventDateFields.jsx'
@@ -26,9 +28,9 @@ import styles from './EventForm.module.css'
 
 const EventForm = ({ form, formRef, titleRef, formErrorRef, categories }) => {
   const { t } = useTranslation('events')
-  const { values, locks, isEdit, fieldError, setField } = form
+  const { values, locks, isEdit, event, calendarId, canManageInvitees, fieldError, setField } = form
 
-  return (
+  const formElement = (
     <form id={form.formId} ref={formRef} noValidate className={styles.form} onSubmit={form.handleSubmit}>
       <Input
         ref={titleRef}
@@ -107,6 +109,22 @@ const EventForm = ({ form, formRef, titleRef, formErrorRef, categories }) => {
         <FormError>{form.formErrorKey && t(form.formErrorKey)}</FormError>
       </div>
     </form>
+  )
+
+  return isEdit && event && canManageInvitees ? (
+    <>
+      {formElement}
+      <EventAttendeesSection calendarId={calendarId} eventId={event.id} />
+      <InvitesSection
+        calendarId={calendarId}
+        canInvite={canManageInvitees}
+        eventId={event.id}
+        eventTitle={event.title}
+        isRecurring={form.isRecurring}
+      />
+    </>
+  ) : (
+    formElement
   )
 }
 
