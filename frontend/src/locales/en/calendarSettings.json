@@ -132,7 +132,7 @@
     "title": "Invitations",
     "add": "Invite people",
     "empty": "No pending invitations.",
-    "unavailable": "You can't invite people to a holiday or archived calendar.",
+    "unavailable": "You can't invite people to your personal, holiday, or archived calendar.",
     "joinLink": "Join link",
     "unknownRecipient": "Invited user",
     "pendingSent": "Sent {{date}}",

@@ -217,6 +217,7 @@ export default class CalendarController {
 
   static async invite(req, res) {
     assertCalendarMutable(req.calendar);
+    if (req.calendar.is_default) throw new ForbiddenError('Cannot invite to your personal calendar.');
     const token = generateRandomToken();
     const token_hash = hashToken(token);
 

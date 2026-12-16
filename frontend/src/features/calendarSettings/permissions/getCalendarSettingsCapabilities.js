@@ -13,7 +13,7 @@ export const getCalendarSettingsCapabilities = (calendar) => {
     canViewMembers: isMember,
     canManageMembers: has(PERMISSIONS.canManageMembers),
     canListInvites: has(PERMISSIONS.canInviteUsers),
-    canInvite: has(PERMISSIONS.canInviteUsers) && isActive,
+    canInvite: has(PERMISSIONS.canInviteUsers) && isActive && !isDefault,
     canViewCategories: isMember,
     canManageCategories: has(PERMISSIONS.canManageCategories),
     canArchive: isOwner && !isDefault && !isHoliday && !isArchived,

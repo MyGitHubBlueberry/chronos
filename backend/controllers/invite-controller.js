@@ -88,11 +88,12 @@ async function addToCalendarOrEvent(invite, userId) {
         'members.user': { $ne: userId },
         is_archived: false,
         is_holiday: false,
+        is_default: false,
     }, {
         $push: { members: { user: userId, permissions: { [CalendarPermissions.CanCreateEvents]: true } } },
     }, { runValidators: true });
 
-    if (!await DbCalendar.exists({ _id: invite.calendar, is_archived: false, is_holiday: false })) {
+    if (!await DbCalendar.exists({ _id: invite.calendar, is_archived: false, is_holiday: false, is_default: false })) {
         throw new ConflictError('Calendar is no longer available.');
     }
     if (result.modifiedCount) {
@@ -161,7 +162,7 @@ export default class InviteController {
 
         const calendar = await DbCalendar.findById(invite.calendar);
         if (!calendar) throw new NotFoundError(ERROR_MESSAGES.MISSING_CALENDAR);
-        if (calendar.is_holiday || calendar.is_archived) {
+        if (calendar.is_holiday || calendar.is_archived || calendar.is_default) {
             throw new ForbiddenError('Cannot join holiday or archived calendars.');
         }
         const inviter = calendar.members.find(member => member.user.equals(invite.created_by));
