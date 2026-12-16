@@ -28,8 +28,8 @@
 }
 
 .box {
-  --checkbox-bg: transparent;
-  --checkbox-border: var(--color-border-strong);
+  --checkbox-bg: var(--checkbox-rest-bg, transparent);
+  --checkbox-border: var(--checkbox-rest-border, var(--color-border-strong));
 
   display: inline-flex;
   align-items: center;
