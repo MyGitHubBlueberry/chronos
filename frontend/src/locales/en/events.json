@@ -337,9 +337,6 @@
     "dayLabel_other": "{{date}}, {{count}} events",
     "dayLabelNoEvents": "{{date}}, no events"
   },
-  "eventInvite": {
-    "sent": "Invitation sent to {{recipient}}."
-  },
   "invitees": {
     "title": "External attendees",
     "empty": "No external attendees yet.",
@@ -347,7 +344,6 @@
     "loadError": "Couldn't load attendees.",
     "retry": "Try again",
     "actionError": "Something went wrong. Try again.",
-    "unknownRecipient": "Invited user",
     "remove": "Remove",
     "removing": "Removing…",
     "removeLabel": "Remove {{name}} from this event"

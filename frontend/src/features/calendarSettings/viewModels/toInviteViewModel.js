@@ -24,6 +24,8 @@ export const toInviteViewModel = (raw, now = Date.now()) => {
     invitedEmail: raw.invited_email ?? null,
     eventId: populatedEvent?._id ?? (typeof raw.event === 'string' ? raw.event : null),
     eventTitle,
+    occurrenceStart: raw.occurrence_start_at ?? null,
+    isAllDay: populatedEvent?.is_all_day === true,
     createdBy: raw.created_by ?? null,
     createdAt: raw.created_at ?? null,
     expiresAt,

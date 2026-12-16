@@ -9,8 +9,8 @@ import InviteStatuses from '../models/inviteStatuses.js';
 import EventTypes from '../models/eventTypes.js';
 import RecurrenceEndModes from '../models/recurrenceEndModes.js';
 import { eventCreateSchema } from '../validators/event-validator.js';
-import { BadRequestError, ValidationError, NotFoundError } from '../utils/error.js';
-import { ERROR_MESSAGES } from '../utils/error-messages.js';
+import { BadRequestError, ValidationError, NotFoundError, ForbiddenError } from '../utils/error.js';
+import { ERROR_MESSAGES, ERROR_CODES } from '../utils/error-messages.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
 import { expandOccurrences, resolveOccurrence, applyModification, recurrenceIncludes, resolveCalendarTimezone, resolveSeriesTimezone } from '../services/recurrence.js';
@@ -18,6 +18,9 @@ import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
 import ReminderAnchors from '../models/reminderAnchors.js';
 import { resolveReminder } from '../services/reminder.js';
 import { assertCalendarMutable } from '../middlewares/calendar-middleware.js';
+import {
+  attendanceSince, declineUnbackedDatedInvites, discardOccurrenceAttendance, presentAttendance, removeOccurrenceAttendee, transferOccurrenceAttendance,
+} from '../services/occurrence-attendance.js';
 
 const eventModels = {
   [EventTypes.Arrangement]: Arrangement,
@@ -25,7 +28,7 @@ const eventModels = {
   [EventTypes.Reminder]: Reminder,
 };
 
-async function fetchOccurrences(filter, from, to, resolveTimezone) {
+async function fetchOccurrences(filter, from, to, resolveTimezone, viewer) {
   const nonRecurring = await DbEvent.find({
     ...filter,
     recurrence: null,
@@ -36,10 +39,12 @@ async function fetchOccurrences(filter, from, to, resolveTimezone) {
     ],
   });
 
-  const occurrences = nonRecurring.map(event => {
-    const data = event.toObject();
-    return { ...data, occurrence_start_at: data.start_at, is_recurring: false };
-  });
+  const occurrences = nonRecurring
+    .map(event => {
+      const data = event.toObject();
+      return presentAttendance({ ...data, occurrence_start_at: data.start_at, is_recurring: false }, viewer.id, { restrict: viewer.restrict });
+    })
+    .filter(Boolean);
 
   const recurring = await DbEvent.find({ ...filter, recurrence: { $ne: null } });
   if (!recurring.length) return occurrences;
@@ -51,7 +56,8 @@ async function fetchOccurrences(filter, from, to, resolveTimezone) {
     for (const occurrence of expandOccurrences(event, from, to, overrides, timezone)) {
       const data = event.toObject();
       delete data.recurrence;
-      occurrences.push({ ...data, is_recurring: true, ...occurrence });
+      const presented = presentAttendance(data, viewer.id, { occurrenceStartAt: occurrence.occurrence_start_at, restrict: viewer.restrict });
+      if (presented) occurrences.push({ ...presented, is_recurring: true, ...occurrence });
     }
   }
   return occurrences;
@@ -124,13 +130,16 @@ export default class EventController {
     if (!req.calendar.is_holiday) {
       await notify(NotificationTypes.EventCreated, event, { calendar: req.calendar, actor: req.user.id });
     }
-    res.status(201).json(event);
+    res.status(201).json(presentAttendance(event.toObject(), req.user.id));
   }
 
   static async get(req, res) {
     const { occurrence_start_at } = req.validatedQuery;
+    if (req.occurrenceDates && !req.occurrenceDates.some(date => date.getTime() === occurrence_start_at?.getTime())) {
+      throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+    }
     if (!occurrence_start_at || !req.event.recurrence) {
-      return res.json({ ...req.event.toObject(), is_recurring: Boolean(req.event.recurrence) });
+      return res.json({ ...presentAttendance(req.event.toObject(), req.user.id), is_recurring: Boolean(req.event.recurrence) });
     }
 
     const timezone = await resolveCalendarTimezone(req.calendar);
@@ -141,7 +150,11 @@ export default class EventController {
     if (modification?.is_cancelled) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
     const data = req.event.toObject();
     delete data.recurrence;
-    res.json({ ...data, is_recurring: true, ...applyModification(occurrence, modification) });
+    res.json({
+      ...presentAttendance(data, req.user.id, { occurrenceStartAt: occurrence_start_at }),
+      is_recurring: true,
+      ...applyModification(occurrence, modification),
+    });
   }
 
   static async listReminders(req, res) {
@@ -149,8 +162,9 @@ export default class EventController {
       calendar: req.calendar._id,
       type: EventTypes.Reminder,
       related_event: req.event._id,
+      ...(req.occurrenceDates && { related_occurrence_start_at: { $in: req.occurrenceDates } }),
     }).sort({ start_at: 1 });
-    res.json(reminders.map(reminder => reminder.toObject()));
+    res.json(reminders.map(reminder => presentAttendance(reminder.toObject(), req.user.id)));
   }
 
   static async getAll(req, res) {
@@ -158,20 +172,21 @@ export default class EventController {
     const typeFilter = type !== undefined ? { type } : {};
 
     let occurrences = await fetchOccurrences(
-      { calendar: req.calendar._id, ...typeFilter }, from, to, () => resolveCalendarTimezone(req.calendar),
+      { calendar: req.calendar._id, ...typeFilter }, from, to, () => resolveCalendarTimezone(req.calendar), { id: req.user.id },
     );
 
     if (req.calendar.is_default) {
+      const attendingFilter = [{ attendees: req.user.id }, { 'occurrence_attendees.user': req.user.id }];
       const sharedEventIds = await DbEvent.find(
-        { attendees: req.user.id, calendar: { $ne: req.calendar._id }, ...typeFilter }, '_id calendar',
+        { $or: attendingFilter, calendar: { $ne: req.calendar._id }, ...typeFilter }, '_id calendar',
       );
       const sharedCalendarIds = [...new Set(sharedEventIds.map(event => String(event.calendar)))];
       for (const calendarId of sharedCalendarIds) {
         const sharedCalendar = await DbCalendar.findById(calendarId);
         if (!sharedCalendar) continue;
         const sharedOccurrences = await fetchOccurrences(
-          { calendar: sharedCalendar._id, attendees: req.user.id, ...typeFilter }, from, to,
-          () => resolveCalendarTimezone(sharedCalendar),
+          { calendar: sharedCalendar._id, $and: [{ $or: attendingFilter }], ...typeFilter }, from, to,
+          () => resolveCalendarTimezone(sharedCalendar), { id: req.user.id, restrict: true },
         );
         const sharedCategories = await DbCategory.find({ calendar: sharedCalendar._id });
         const sharedCategoriesById = new Map(sharedCategories.map(category => [String(category._id), category]));
@@ -229,17 +244,21 @@ export default class EventController {
         });
         await DbEventModification.deleteMany({ event: req.event._id, occurrence_start_at: { $gte: occurrence_start_at } });
 
-        const newEvent = await eventModels[newData.type].create({
+        const created = await eventModels[newData.type].create({
           ...newData,
           author: req.event.author,
           calendar: req.calendar._id,
           recurrence: newRecurrence,
           attendees: req.event.attendees,
         });
+        await transferOccurrenceAttendance({
+          from: req.event.toObject(), to: created, since: occurrence_start_at, calendar: req.calendar, actor: req.user.id,
+        });
+        const newEvent = await DbEvent.findById(created._id);
         await notify(NotificationTypes.EventUpdated, newEvent, {
           calendar: req.calendar, actor: req.user.id, payload: { changes: { scope } },
         });
-        return res.status(201).json(newEvent);
+        return res.status(201).json(presentAttendance(newEvent.toObject(), req.user.id));
       }
     }
 
@@ -259,14 +278,22 @@ export default class EventController {
       req.event.notified_at = null;
       req.event.notification_claimed_at = null;
     }
+    const before = req.event.toObject();
     Object.assign(req.event, data);
     await req.event.save();
+    const scheduleShapeChanged = before.start_at.getTime() !== req.event.start_at.getTime()
+      || Boolean(before.is_all_day) !== Boolean(req.event.is_all_day)
+      || JSON.stringify(before.recurrence ?? null) !== JSON.stringify(req.event.toObject().recurrence ?? null);
+    if (scheduleShapeChanged) {
+      await transferOccurrenceAttendance({ from: before, to: req.event, calendar: req.calendar, actor: req.user.id });
+      req.event = await DbEvent.findById(req.event._id);
+    }
     if (Object.keys(changes).length) {
       await notify(NotificationTypes.EventUpdated, req.event, {
         calendar: req.calendar, actor: req.user.id, payload: { changes },
       });
     }
-    res.json(req.event);
+    res.json(presentAttendance(req.event.toObject(), req.user.id));
   }
 
   static async delete(req, res) {
@@ -287,7 +314,10 @@ export default class EventController {
         }, { new: true });
         if (!event) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
         await DbEventModification.deleteMany({ event: event._id, occurrence_start_at: { $gte: occurrence_start_at } });
-        await notify(NotificationTypes.EventCancelled, event, { calendar: req.calendar, actor: req.user.id });
+        await notify(NotificationTypes.EventCancelled, attendanceSince(event, occurrence_start_at), {
+          calendar: req.calendar, actor: req.user.id,
+        });
+        await discardOccurrenceAttendance(event._id, occurrence_start_at);
         return res.status(204).end();
       }
     }
@@ -300,16 +330,25 @@ export default class EventController {
 
   static async removeAttendee(req, res) {
     assertCalendarMutable(req.calendar);
-    await DbEvent.updateOne({ _id: req.event._id }, { $pull: { attendees: req.params.user_id } });
-    await DirectInvite.updateMany(
+    const { occurrence_start_at } = req.validatedQuery;
+    const userId = new mongoose.Types.ObjectId(req.params.user_id);
+    const declined = await DirectInvite.updateMany(
       {
         calendar: req.calendar._id,
         event: req.event._id,
-        invited_user: new mongoose.Types.ObjectId(req.params.user_id),
+        occurrence_start_at: occurrence_start_at ?? null,
+        invited_user: userId,
         status: InviteStatuses.Accepted,
       },
       { $set: { status: InviteStatuses.Declined } },
     );
+    const removal = occurrence_start_at
+      ? await removeOccurrenceAttendee(req.event._id, userId, occurrence_start_at)
+      : await DbEvent.updateOne({ _id: req.event._id }, { $pull: { attendees: userId } });
+    const unbacked = occurrence_start_at ? null : await declineUnbackedDatedInvites(req.event._id, userId);
+    if (!removal.modifiedCount && !declined.modifiedCount && !unbacked?.modifiedCount) {
+      throw new NotFoundError(ERROR_MESSAGES.MISSING_ATTENDEE, ERROR_CODES.MISSING_ATTENDEE);
+    }
     res.status(204).end();
   }
 }

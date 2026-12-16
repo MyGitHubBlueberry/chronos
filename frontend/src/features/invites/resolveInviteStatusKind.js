@@ -4,7 +4,7 @@ import { toInviteStatusKind } from './toInviteStatusKind.js'
 import { toPreviewStatusKind } from './toPreviewStatusKind.js'
 
 const resolveLiveKind = ({ preview, isAlreadyMember, isMembershipPending }) => {
-  const kind = toPreviewStatusKind(preview.status)
+  const kind = preview.isDateUnavailable ? INVITE_STATUS_KINDS.dateUnavailable : toPreviewStatusKind(preview.status)
 
   if (kind !== INVITE_STATUS_KINDS.used && kind !== null) return kind
   if (isMembershipPending) return null

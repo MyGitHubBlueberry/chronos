@@ -40,10 +40,14 @@ export async function authorizeEventRead(req, res, next) {
     const event = await DbEvent.findOne({ _id: req.params.event_id, calendar: calendar._id });
     if (!event) throw new NotFoundError(ERROR_MESSAGES.MISSING_EVENT);
 
-    const allowed = calendar.owner.equals(req.user.id)
+    const occurrenceDates = event.occurrence_attendees
+        .filter(entry => entry.user.equals(req.user.id))
+        .map(entry => entry.occurrence_start_at);
+    const hasFullAccess = calendar.owner.equals(req.user.id)
         || calendar.members.some(member => member.user.equals(req.user.id))
         || event.attendees.some(user => user.equals(req.user.id));
-    if (!allowed) throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+    if (!hasFullAccess && !occurrenceDates.length) throw new ForbiddenError(ERROR_MESSAGES.INSUFFICIENT_PRIVILEGES);
+    if (!hasFullAccess) req.occurrenceDates = occurrenceDates;
 
     req.calendar = calendar;
     req.event = event;

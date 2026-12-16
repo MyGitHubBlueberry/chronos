@@ -12,7 +12,9 @@ import { useTransientStatus } from '../hooks/useTransientStatus.js'
 import { canInviteToEvent } from '../permissions/canInviteToEvent.js'
 import { resolveEventDisplay } from '../viewModels/resolveEventDisplay.js'
 import InviteDialog from '../../calendarSettings/components/InviteDialog.jsx'
+import { toInviteSentMessage } from '../../calendarSettings/toInviteSentMessage.js'
 import AgendaEventList from './AgendaEventList.jsx'
+import { NOT_LEFT, VIEW_HEADING_SELECTOR } from './EventPeekDialog.constants.js'
 import EventCard from './EventCard.jsx'
 import InlineError from './InlineError.jsx'
 import LeaveEventDialog from './LeaveEventDialog.jsx'
@@ -43,6 +45,7 @@ const EventPeekDialog = ({
   onPrepareToggle,
 }) => {
   const { t } = useTranslation('events')
+  const { t: tInvite } = useTranslation('calendarSettings')
   const [event] = events
   const isSingle = !isGroup && Boolean(event)
   const display = isSingle ? resolveEventDisplay(event, context) : null
@@ -57,14 +60,16 @@ const EventPeekDialog = ({
   const closeInviteState = (current) => ({ ...EVENT_INVITE_CLOSED, sentId: current.sentId })
   const inviteScopeKey = open && isSingle ? event.key : null
   const [isLeaveOpen, setLeaveOpen] = useState(false)
+  const [left, setLeft] = useState(NOT_LEFT)
+  const leftMessage = useTransientStatus(left)
 
   if (invite.key !== null && invite.key !== inviteScopeKey) setInvite(closeInviteState)
 
   const sentTo = invite.key === inviteScopeKey ? invite.sentTo : null
-  const sentMessage = useTransientStatus({
-    id: invite.sentId,
-    message: sentTo ? t('eventInvite.sent', { recipient: isolate(sentTo) }) : '',
-  })
+  const sentText = sentTo
+    ? toInviteSentMessage(tInvite, { ...sentTo, eventTitle: event.title, occurrenceDay: event.start })
+    : ''
+  const sentMessage = useTransientStatus({ id: invite.sentId, message: sentText })
   const contentRef = useRef(null)
   const singleKey = isSingle ? event.key : null
 
@@ -75,6 +80,12 @@ const EventPeekDialog = ({
 
     dialog.querySelector(PEEK_SELECTORS.firstButton)?.focus()
   }, [open, singleKey])
+
+  useEffect(() => {
+    if (left.id === 0 || document.activeElement !== document.body) return
+
+    document.querySelector(VIEW_HEADING_SELECTOR)?.focus()
+  }, [left.id])
 
   const runAction = (action) => (clickEvent) => {
     if (isBusy) {
@@ -94,6 +105,11 @@ const EventPeekDialog = ({
     setInvite(closeInviteState)
     setLeaveOpen(false)
     onClose()
+  }
+
+  const handleLeft = (message) => {
+    handleClose()
+    setLeft((current) => ({ id: current.id + 1, message }))
   }
 
   const actions = hasActions ? (
@@ -142,6 +158,9 @@ const EventPeekDialog = ({
 
   return (
     <>
+      <div role="status" className={hidden.visuallyHidden}>
+        {leftMessage && <span key={left.id}>{leftMessage}</span>}
+      </div>
       <Dialog
         open={open}
         onClose={handleClose}
@@ -174,7 +193,7 @@ const EventPeekDialog = ({
               onToggleDone={onToggleDone}
               onPrepareToggle={onPrepareToggle}
             />
-            {sentTo && <p className={styles.status}>{t('eventInvite.sent', { recipient: isolate(sentTo) })}</p>}
+            {sentText && <p className={styles.status}>{sentText}</p>}
             {errorKey && <InlineError>{t('agenda.taskError', { reason: t(errorKey) })}</InlineError>}
             {actionErrorKey && (
               <InlineError>
@@ -191,10 +210,12 @@ const EventPeekDialog = ({
           calendarId={event.calendarId}
           eventId={event.id}
           eventTitle={event.title}
-        isRecurring={display.isRecurring}
+          isRecurring={display.isRecurring}
+          occurrenceStart={event.occurrenceStart}
+          occurrenceDay={event.start}
           onClose={closeInvite}
-          onInvited={(recipient) =>
-            setInvite((current) => ({ ...current, sentTo: recipient, sentId: current.sentId + 1 }))
+          onInvited={(sent) =>
+            setInvite((current) => ({ ...current, sentTo: sent, sentId: current.sentId + 1 }))
           }
         />
       )}
@@ -203,7 +224,7 @@ const EventPeekDialog = ({
           open={isLeaveOpen}
           event={event}
           onClose={() => setLeaveOpen(false)}
-          onLeft={handleClose}
+          onLeft={handleLeft}
         />
       )}
     </>

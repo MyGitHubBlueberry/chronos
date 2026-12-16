@@ -8,6 +8,7 @@ import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError, NotF
 import { ensureUserCalendars, loadUserHolidays, reloadUserHolidays } from '../services/user-calendars.js';
 import logger from '../utils/logger.js';
 import { notifyPendingInvites } from '../services/notification.js';
+import { remapOwnedCalendarsTimezone } from '../services/occurrence-attendance.js';
 
 const REFRESH_TOKEN_LIFETIME_MS = 24 * 60 * 60 * 1000;
 const EMAIL_TOKEN_LIFETIME_MS = 10 * 60 * 60 * 1000;
@@ -273,6 +274,11 @@ export default class AuthController {
         if (country_code !== undefined && country_code !== previous.country_code) {
             await reloadUserHolidays(user)
                 .catch(err => logger.error({ err, userId: user.id }, 'Failed to reload user holidays'));
+        }
+
+        if (timezone !== undefined && (user.timezone || 'UTC') !== (previous.timezone || 'UTC')) {
+            await remapOwnedCalendarsTimezone(user._id, previous.timezone || 'UTC')
+                .catch(err => logger.error({ err, userId: user.id }, 'Failed to remap occurrence attendance after timezone change'));
         }
 
         res.json(user.getPublicFields());

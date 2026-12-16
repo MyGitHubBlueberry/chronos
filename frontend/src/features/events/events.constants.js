@@ -157,3 +157,7 @@ export const END_BEFORE_START_MESSAGE = 'End must be after start.'
 export const RECURRENCE_START_MISMATCH_MESSAGE = 'start_at does not match the recurrence pattern.'
 
 export const CATEGORY_NOT_IN_CALENDAR_MESSAGE = 'Category does not belong to the calendar.'
+
+export const EVENT_ATTENDEE_ERROR_CODES = Object.freeze({
+  missing: 'MISSING_ATTENDEE',
+})

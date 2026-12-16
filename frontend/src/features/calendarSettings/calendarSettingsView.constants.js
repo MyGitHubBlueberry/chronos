@@ -1,5 +1,6 @@
 import { StatusCodes } from 'http-status-codes'
 import { CALENDAR_COLORS } from '../calendar/calendar.constants.js'
+import { RECURRENCE_SCOPES } from '../events/events.constants.js'
 import { INVITE_TYPES, PERMISSIONS } from './calendarSettings.constants.js'
 
 export const SETTINGS_MISSING_STATUSES = Object.freeze([StatusCodes.BAD_REQUEST, StatusCodes.FORBIDDEN, StatusCodes.NOT_FOUND])
@@ -48,6 +49,24 @@ export const INVITE_MODES = Object.freeze([INVITE_TYPES.direct, INVITE_TYPES.joi
 export const INVITE_MODE_LABEL_KEYS = Object.freeze({
   [INVITE_TYPES.direct]: 'inviteDialog.modes.direct',
   [INVITE_TYPES.joinLink]: 'inviteDialog.modes.joinLink',
+})
+
+export const INVITE_SCOPE_OPTIONS = Object.freeze([RECURRENCE_SCOPES.this, RECURRENCE_SCOPES.all])
+
+export const INVITE_SCOPE_LABEL_KEYS = Object.freeze({
+  [RECURRENCE_SCOPES.this]: 'eventInvite.scopes.this',
+  [RECURRENCE_SCOPES.all]: 'eventInvite.scopes.all',
+})
+
+export const INVITE_SCOPE_HINT_KEYS = Object.freeze({
+  [RECURRENCE_SCOPES.this]: 'eventInvite.scopeHints.this',
+  [RECURRENCE_SCOPES.all]: 'eventInvite.scopeHints.all',
+})
+
+export const INVITE_SENT_KEYS = Object.freeze({
+  once: 'eventInvite.sent.once',
+  [RECURRENCE_SCOPES.this]: 'eventInvite.sent.this',
+  [RECURRENCE_SCOPES.all]: 'eventInvite.sent.all',
 })
 
 export const INVITE_LOGIN_MIN_LENGTH = 3

@@ -4,6 +4,7 @@ import cors from "cors";
 import { appConfig } from "./config/app.js";
 import { connectDatabase } from "./database/connect.js";
 import DbRefreshToken from "./models/refreshToken.js";
+import { DirectInvite } from "./models/invite.js";
 import authRouter from "./routers/auth-router.js";
 import calendarRouter from "./routers/calendar-router.js";
 import inviteRouter from "./routers/invite-router.js";
@@ -37,6 +38,8 @@ async function start() {
     await connectDatabase();
     await DbRefreshToken.init();
     await DbRefreshToken.syncIndexes();
+    await DirectInvite.init();
+    await DirectInvite.syncIndexes();
     await startNotificationJob();
 
     app.listen(appConfig.port, "0.0.0.0", () => {

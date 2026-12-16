@@ -33,6 +33,10 @@ inviteSchema.methods.getPublicFields = function() {
     delete publicFields.event;
   }
 
+  if (publicFields.occurrence_start_at === null) {
+    delete publicFields.occurrence_start_at;
+  }
+
   return publicFields;
 }
 
@@ -47,6 +51,7 @@ const directInviteSchema = new Schema({
 
     // invite to event only if set
     event: { type: Schema.Types.ObjectId, ref: ModelNames.Event },
+    occurrence_start_at: Date,
 
     status: { type: String, enum: Object.values(InviteStatuses), default: InviteStatuses.Pending },
 
@@ -55,11 +60,11 @@ const directInviteSchema = new Schema({
 
 directInviteSchema.index({ event: 1 });
 directInviteSchema.index(
-    { invited_user: 1, calendar: 1, event: 1 },
+    { invited_user: 1, calendar: 1, event: 1, occurrence_start_at: 1 },
     { unique: true, partialFilterExpression: { invited_user: { $exists: true }, status: InviteStatuses.Pending } },
 );
 directInviteSchema.index(
-    { invited_email: 1, calendar: 1, event: 1 },
+    { invited_email: 1, calendar: 1, event: 1, occurrence_start_at: 1 },
     { unique: true, partialFilterExpression: { invited_email: { $exists: true }, status: InviteStatuses.Pending } },
 );
 

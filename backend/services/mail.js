@@ -21,10 +21,10 @@ export const EMAIL_PRESETS = Object.freeze({
             url: '/invite',
         }
     },
-    eventInvite: (whoInvited, eventName) => {
+    eventInvite: (whoInvited, eventName, occurrenceLabel) => {
         return {
             subject: 'You are invited to Chronos event',
-            aboutTheLink: `You got invited to Chronos event '${eventName}' by '${whoInvited}'.\n Click this link to join the event (registration is required): `,
+            aboutTheLink: `You got invited to Chronos event '${eventName}'${occurrenceLabel ? ` (${occurrenceLabel})` : ''} by '${whoInvited}'.\n Click this link to join the event (registration is required): `,
             url: '/invite',
         }
     },

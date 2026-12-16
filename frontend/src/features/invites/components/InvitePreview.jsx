@@ -5,6 +5,7 @@ import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import { CalendarIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
 import statusStyles from '../../auth/authStatus.module.css'
 import AuthStatusLayout from '../../auth/layouts/AuthStatusLayout.jsx'
+import { formatOccurrenceDate } from '../../events/recurrence/formatOccurrenceDate.js'
 import { formatInviteExpiry } from '../formatInviteExpiry.js'
 import { INVITE_ERROR_COPY_SECTIONS, INVITE_INTENTS, INVITE_PREVIEW_STATUSES, INVITE_TYPES } from '../invites.constants.js'
 import { toInvitePreviewCopyKeys } from '../toInvitePreviewCopyKeys.js'
@@ -24,6 +25,7 @@ const InvitePreview = ({ preview, isGuest, pendingIntent, failure, onJoin, onDec
     calendar: preview.calendarTitle,
     event: preview.eventTitle,
     inviter: preview.inviterName,
+    date: formatOccurrenceDate(preview.occurrenceStart, preview.isAllDay),
   })
 
   return (

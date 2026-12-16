@@ -13,6 +13,9 @@
     "inviteAlreadyPending": "This person already has a pending invitation.",
     "alreadyMember": "This person is already a member of this calendar.",
     "alreadyAttendee": "This person is already part of this event or can already see it.",
+    "eventNotRecurring": "This event no longer repeats. Close this window and open the event again.",
+    "notAnOccurrence": "This event no longer takes place on this date. Reload and choose another date.",
+    "occurrenceCancelled": "This date was cancelled, so you can't invite anyone to it.",
     "unknown": "Something went wrong. Please try again."
   },
   "fieldErrors": {
@@ -241,6 +244,28 @@
     "title": "Invite to {{title}}",
     "forEvent": "For an event",
     "forEventTitled": "For “{{title}}”",
-    "recurringHint": "This event repeats. The invitation covers every occurrence."
+    "scopeLegend": "Invite to",
+    "scopes": {
+      "this": "Only this date ({{date}})",
+      "all": "Every date"
+    },
+    "scopeHints": {
+      "this": "They'll see just this date in their calendar.",
+      "all": "They'll see the event every time it repeats."
+    },
+    "sent": {
+      "once": "Invited {{recipient}} to “{{title}}”.",
+      "this": "Invited {{recipient}} to “{{title}}” on {{date}}.",
+      "all": "Invited {{recipient}} to every date of “{{title}}”."
+    },
+    "everyDate": "Every date",
+    "revokeLabel": "Revoke invitation for {{name}}: {{dates}}",
+    "removeLabel": "Remove {{name}}: {{dates}}",
+    "removed": "{{name}} was removed from the event.",
+    "removedDates": "{{name}} was removed: {{dates}}.",
+    "leaveDate": "You'll leave only {{date}}. To come back, you'll need a new invitation.",
+    "leaveEveryDate": "You'll leave every date of this event. To come back, you'll need a new invitation.",
+    "left": "You left “{{title}}”.",
+    "leftDate": "You left “{{title}}” on {{date}}."
   }
 }

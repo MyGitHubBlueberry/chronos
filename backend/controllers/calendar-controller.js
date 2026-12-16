@@ -15,6 +15,7 @@ import logger from '../utils/logger.js';
 import getInviteStatusFilter from '../utils/invite-filter.js';
 import { notify } from '../services/notification.js';
 import { resolveCalendarTimezone } from '../services/recurrence.js';
+import { assertInvitableOccurrence, formatOccurrenceStart } from '../services/occurrence-attendance.js';
 import NotificationTypes from '../models/notificationTypes.js';
 
 const conflict = code => new AppError(ERROR_MESSAGES[code], 409, ERROR_CODES[code]);
@@ -23,7 +24,7 @@ function isOwnerOrMember(calendar, userId) {
   return calendar.owner.equals(userId) || calendar.members.some(member => member.user.equals(userId));
 }
 
-function assertNotAlreadyInvolved(calendar, eventDoc, invitee) {
+function assertNotAlreadyInvolved(calendar, eventDoc, invitee, occurrenceStartAt) {
   if (!invitee) return;
   if (!eventDoc) {
     if (isOwnerOrMember(calendar, invitee._id)) throw conflict('ALREADY_MEMBER');
@@ -31,7 +32,9 @@ function assertNotAlreadyInvolved(calendar, eventDoc, invitee) {
   }
   if (isOwnerOrMember(calendar, invitee._id)
     || eventDoc.author.equals(invitee._id)
-    || eventDoc.attendees.some(attendee => attendee.equals(invitee._id))) {
+    || eventDoc.attendees.some(attendee => attendee.equals(invitee._id))
+    || (occurrenceStartAt && eventDoc.occurrence_attendees.some(entry => entry.user.equals(invitee._id)
+      && entry.occurrence_start_at.getTime() === occurrenceStartAt.getTime()))) {
     throw conflict('ALREADY_ATTENDEE');
   }
 }
@@ -233,21 +236,23 @@ export default class CalendarController {
       return res.status(201).json({ ...joinLink.getPublicFields(), token });
     }
 
-    const { invited_email, invited_login, event } = req.body;
+    const { invited_email, invited_login, event, occurrence_start_at } = req.body;
     let eventDoc;
+    let occurrence;
 
     if (event) {
       eventDoc = await DbEvent.findOne({ _id: event, calendar: req.calendar._id });
       if (!eventDoc) throw new BadRequestError("Event doesn't belong to the calendar.");
+      if (occurrence_start_at) occurrence = await assertInvitableOccurrence(eventDoc, occurrence_start_at, req.calendar);
     }
 
     const invitee = await DbUser.findOne(invited_login ? { login: invited_login } : { email: matchEmail(invited_email) });
     if (invited_login && !invitee) throw new NotFoundError(ERROR_MESSAGES.USER_NOT_FOUND);
 
-    assertNotAlreadyInvolved(req.calendar, eventDoc, invitee);
+    assertNotAlreadyInvolved(req.calendar, eventDoc, invitee, occurrence_start_at);
 
     const inviteeFilter = getInviteeFilter({ userId: invitee?._id, email: invitee?.email ?? invited_email });
-    const sameTarget = { calendar: req.calendar._id, event: event ?? null, ...inviteeFilter };
+    const sameTarget = { calendar: req.calendar._id, event: event ?? null, occurrence_start_at: occurrence_start_at ?? null, ...inviteeFilter };
 
     if (await DirectInvite.exists({ ...sameTarget, status: InviteStatuses.Accepting })) {
       throw new ConflictError(ERROR_MESSAGES.INVITE_BEING_ACCEPTED);
@@ -261,7 +266,7 @@ export default class CalendarController {
     if (livePending) throw conflict('INVITE_ALREADY_PENDING');
 
     const reviveFilter = invitee ? inviteeFilter : { invited_email: matchEmail(invited_email) };
-    const filter = { calendar: req.calendar._id, event: event ?? null, status: InviteStatuses.Pending, ...reviveFilter };
+    const filter = { calendar: req.calendar._id, event: event ?? null, occurrence_start_at: occurrence_start_at ?? null, status: InviteStatuses.Pending, ...reviveFilter };
     const inviteeFields = invitee ? { invited_user: invitee._id } : { invited_email: invited_email.toLowerCase() };
 
     let directInvite;
@@ -283,8 +288,9 @@ export default class CalendarController {
 
     if (invited_email) {
       const inviter = await DbUser.findById(req.user.id);
+      const occurrenceLabel = occurrence && formatOccurrenceStart(eventDoc, occurrence.start_at, inviter.timezone);
       sendMail(invited_email, token, eventDoc
-        ? EMAIL_PRESETS.eventInvite(inviter.display_name, eventDoc.title)
+        ? EMAIL_PRESETS.eventInvite(inviter.display_name, eventDoc.title, occurrenceLabel)
         : EMAIL_PRESETS.calendarInvite(inviter.display_name, req.calendar.title))
         .catch(err => logger.error({ err }, 'Failed to send invite email'));
     }
@@ -305,7 +311,7 @@ export default class CalendarController {
       skip,
       populate: [
         { path: 'invited_user', select: 'display_name' },
-        { path: 'event', select: 'title' },
+        { path: 'event', select: 'title is_all_day' },
       ],
     });
 

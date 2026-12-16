@@ -13,6 +13,14 @@ function calendarMemberIds(calendar) {
     return [calendar.owner, ...calendar.members.map(member => member.user)];
 }
 
+function occurrenceAttendeeIds(source) {
+    const entries = source.occurrence_attendees ?? [];
+    const scoped = source.occurrence_start_at
+        ? entries.filter(entry => new Date(entry.occurrence_start_at).getTime() === new Date(source.occurrence_start_at).getTime())
+        : entries;
+    return scoped.map(entry => entry.user);
+}
+
 export async function resolveRecipients(type, source, calendar, users) {
     if (!users) {
         switch (type) {
@@ -41,10 +49,10 @@ export async function resolveRecipients(type, source, calendar, users) {
                 break;
             case NotificationTypes.EventUpcoming:
             case NotificationTypes.EventCancelled:
-                users = [...calendarMemberIds(calendar), ...(source.attendees || [])];
+                users = [...calendarMemberIds(calendar), ...(source.attendees || []), ...occurrenceAttendeeIds(source)];
                 break;
             default:
-                users = [...calendarMemberIds(calendar), source.author, ...(source.attendees || [])];
+                users = [...calendarMemberIds(calendar), source.author, ...(source.attendees || []), ...occurrenceAttendeeIds(source)];
         }
     }
 
@@ -59,8 +67,12 @@ export async function resolveRecipients(type, source, calendar, users) {
 async function getInviteEventPayload(source) {
     if (!source.event) return {};
     const eventId = source.event._id ?? source.event;
-    const event = source.event.title ? source.event : await DbEvent.findById(eventId).select('title');
-    return { event: eventId, ...(event ? { event_title: event.title } : {}) };
+    const event = source.event.title ? source.event : await DbEvent.findById(eventId).select('title is_all_day');
+    return {
+        event: eventId,
+        ...(event ? { event_title: event.title, is_all_day: Boolean(event.is_all_day) } : {}),
+        ...(source.occurrence_start_at ? { occurrence_start_at: source.occurrence_start_at } : {}),
+    };
 }
 
 export async function createNotifications(type, source, { calendar, actor, users, payload = {}, key } = {}) {
@@ -113,7 +125,7 @@ export async function notifyPendingInvites(user) {
                 { $or: [{ invited_user: user._id }, { invited_user: null, invited_email: email }] },
                 { $or: [{ expires_at: null }, { expires_at: { $gt: new Date() } }] },
             ],
-        }).populate('event', 'title');
+        }).populate('event', 'title is_all_day');
         for (const invite of invites) {
             await createNotifications(NotificationTypes.InviteReceived, invite, { actor: invite.created_by, users: [user._id] });
         }

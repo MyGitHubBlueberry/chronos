@@ -121,13 +121,15 @@ const EventForm = ({ form, formRef, titleRef, formErrorRef, categories }) => {
       {formElement}
       {showInvites && (
         <>
-          <EventAttendeesSection calendarId={calendarId} eventId={event.id} />
+          <EventAttendeesSection calendarId={calendarId} eventId={event.id} isRecurring={form.isRecurring} />
           <InvitesSection
             calendarId={calendarId}
             canInvite={canManageInvitees}
             eventId={event.id}
             eventTitle={event.title}
             isRecurring={form.isRecurring}
+            occurrenceStart={event.occurrenceStart}
+            occurrenceDay={event.start}
           />
         </>
       )}
