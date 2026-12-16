@@ -15,7 +15,7 @@ export const eventsRoutes = [
         loader: calendarViewLoader,
         shouldRevalidate: shouldRevalidateCalendarView,
         ErrorBoundary: CalendarViewError,
-        lazy: { Component: lazyComponent(() => import('./pages/CalendarViewPage.jsx')) },
+        lazy: { Component: lazyComponent(() => import('./pages/CalendarViewRoute.jsx')) },
       },
       {
         path: ROUTES.newEvent,

@@ -1,5 +1,6 @@
 import { isolateValues } from '../../../shared/i18n/isolate.js'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
+import { useTimeFormat } from '../../../shared/timeFormat/index.js'
 import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import { CalendarIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
 import statusStyles from '../../auth/authStatus.module.css'
@@ -13,7 +14,8 @@ import InviteMessage from './InviteMessage.jsx'
 
 const InvitePreview = ({ preview, isGuest, pendingIntent, failure, onJoin, onDecline, onDismiss }) => {
   const { t } = useTranslation('invites')
-  const expiry = formatInviteExpiry(preview.expiresAt)
+  const { hourCycle } = useTimeFormat()
+  const expiry = formatInviteExpiry(preview.expiresAt, hourCycle)
   const copyKeys = toInvitePreviewCopyKeys(preview)
   const isDeclinable =
     preview.type === INVITE_TYPES.direct &&

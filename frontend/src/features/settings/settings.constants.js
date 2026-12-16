@@ -1,10 +1,19 @@
 import { StatusCodes } from 'http-status-codes'
 import { FORM_ERROR_KEYS } from '../../shared/forms/index.js'
 import { THEME_PREFERENCES } from '../../shared/theme/index.js'
+import { TIME_FORMAT_PREFERENCES } from '../../shared/timeFormat/index.js'
 
 export const APPEARANCE_FIELD_NAME = 'appearance'
 
 export const APPEARANCE_PREFERENCES = [THEME_PREFERENCES.system, THEME_PREFERENCES.light, THEME_PREFERENCES.dark]
+
+export const TIME_FORMAT_FIELD_NAME = 'timeFormat'
+
+export const TIME_FORMAT_OPTIONS = [
+  TIME_FORMAT_PREFERENCES.system,
+  TIME_FORMAT_PREFERENCES.twelveHour,
+  TIME_FORMAT_PREFERENCES.twentyFourHour,
+]
 
 export const SETTINGS_DIALOGS = Object.freeze({
   none: 'none',

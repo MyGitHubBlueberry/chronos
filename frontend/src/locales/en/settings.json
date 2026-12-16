@@ -22,6 +22,15 @@
         "dark": "Dark"
       },
       "footer": "System matches the appearance set on your device."
+    },
+    "timeFormat": {
+      "legend": "Time format",
+      "options": {
+        "system": "System",
+        "12h": "12-hour",
+        "24h": "24-hour"
+      },
+      "footer": "System follows your device. Time pickers always follow your device and can't be changed here."
     }
   },
   "general": {
