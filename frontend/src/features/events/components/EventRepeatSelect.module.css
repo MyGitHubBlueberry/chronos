@@ -25,17 +25,17 @@
   transition: border-color 150ms ease;
 }
 
-.select[aria-invalid="true"] {
-  --select-border: var(--color-error);
-}
-
 .select:focus {
   --select-border: var(--color-accent);
 }
 
 .select:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline: 2px solid var(--select-border);
+  outline-offset: -1px;
+}
+
+.select[aria-invalid="true"] {
+  --select-border: var(--color-error);
 }
 
 @media (hover: hover) {
