@@ -7,6 +7,7 @@ import events from '../../locales/en/events.json'
 import invites from '../../locales/en/invites.json'
 import notifications from '../../locales/en/notifications.json'
 import settings from '../../locales/en/settings.json'
+import welcome from '../../locales/en/welcome.json'
 
 /**
 * This logic is like a placeholder before i18n (internationalization) integration.
@@ -15,4 +16,4 @@ import settings from '../../locales/en/settings.json'
 * future development, if it'll happen.
 * @author capynq
 */
-export const messages = { app, auth, brand, calendar, calendarSettings, events, invites, notifications, settings }
+export const messages = { app, auth, brand, calendar, calendarSettings, events, invites, notifications, settings, welcome }

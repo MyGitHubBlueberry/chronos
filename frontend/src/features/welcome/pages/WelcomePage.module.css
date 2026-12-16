@@ -1,0 +1,9 @@
+.heading:focus {
+  outline: none;
+}
+
+@media (min-width: 768px) {
+  .intro {
+    inline-size: min(100vw - 2 * var(--spacing-xxl), 760px);
+  }
+}

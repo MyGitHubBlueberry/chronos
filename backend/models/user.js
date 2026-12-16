@@ -20,6 +20,7 @@ const userSchema = new Schema({
 
     country_code: String,
     timezone: String,
+    is_region_confirmed: Boolean,
     profile_picture_url: String,
 });
 
