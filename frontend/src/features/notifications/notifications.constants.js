@@ -74,6 +74,11 @@ export const INVITE_DECISIONS = Object.freeze({
   decline: 'decline',
 })
 
+export const INVITE_RESPONSE_DECISIONS = Object.freeze({
+  accepted: INVITE_DECISIONS.accept,
+  declined: INVITE_DECISIONS.decline,
+})
+
 export const STALE_INVITE_STATUSES = Object.freeze([StatusCodes.NOT_FOUND, StatusCodes.CONFLICT])
 
 export const INVITE_FORBIDDEN_MESSAGES = Object.freeze({

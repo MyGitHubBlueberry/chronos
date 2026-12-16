@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import { isEventInviteNotification } from '../isEventInviteNotification.js'
 import { isStaleInviteError } from '../isStaleInviteError.js'
-import { INVITE_DECISIONS, NOTIFICATION_TYPES } from '../notifications.constants.js'
+import { INVITE_DECISIONS, INVITE_RESPONSE_DECISIONS, NOTIFICATION_TYPES } from '../notifications.constants.js'
 import { pickFocusTarget } from '../pickFocusTarget.js'
 import { useMarkNotificationRead } from '../queries/useMarkNotificationRead.js'
 import { useRespondToInvite } from '../queries/useRespondToInvite.js'
@@ -37,7 +37,11 @@ const NotificationItem = ({ notification, now, onNavigate, onRetain, onRequestFo
   const hasHint = isUnread && (href !== null || isActionable)
   const pendingDecision = respond.isPending ? respond.variables.decision : null
   const markReadError = markRead.error ? { text: t(toNotificationErrorKey(markRead.error)), isError: true } : null
-  const rowMessage = feedback ?? markReadError
+  const respondedDecision = Object.hasOwn(INVITE_RESPONSE_DECISIONS, notification.response)
+    ? INVITE_RESPONSE_DECISIONS[notification.response]
+    : null
+  const respondedMessage = respondedDecision ? { text: t(toRespondedKey(notification, respondedDecision)) } : null
+  const rowMessage = feedback ?? markReadError ?? respondedMessage
 
   const handleOpen = () => {
     if (href) {
