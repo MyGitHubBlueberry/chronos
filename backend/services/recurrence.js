@@ -13,6 +13,10 @@ export async function resolveCalendarTimezone(calendar) {
   return owner?.timezone || 'UTC';
 }
 
+export function resolveSeriesTimezone(event, timezone) {
+  return event.is_all_day ? 'UTC' : timezone;
+}
+
 const RRULE_FREQUENCY = {
   [RecurrenceFrequencies.Daily]: RRule.DAILY,
   [RecurrenceFrequencies.Weekly]: RRule.WEEKLY,
@@ -113,9 +117,11 @@ export function resolveOccurrence(event, occurrence_start_at, timezone = 'UTC') 
     .find(occurrence => occurrence.occurrence_start_at.getTime() === occurrence_start_at.getTime()) ?? null;
 }
 
-export function expandOccurrences(event, from, to, modifications = [], timezone = 'UTC') {
+export function expandOccurrences(event, from, to, modifications = [], calendarTimezone = 'UTC') {
   const { recurrence, start_at, end_at, is_done } = event;
   if (!recurrence) return [];
+
+  const timezone = resolveSeriesTimezone(event, calendarTimezone);
 
   const durationMs = end_at ? end_at.getTime() - start_at.getTime() : 0;
   const rule = new RRule(toRRuleOptions(recurrence, start_at, timezone));

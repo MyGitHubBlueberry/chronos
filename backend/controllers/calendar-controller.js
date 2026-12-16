@@ -14,6 +14,7 @@ import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
 import logger from '../utils/logger.js';
 import getInviteStatusFilter from '../utils/invite-filter.js';
 import { notify } from '../services/notification.js';
+import { resolveCalendarTimezone } from '../services/recurrence.js';
 import NotificationTypes from '../models/notificationTypes.js';
 
 const conflict = code => new AppError(ERROR_MESSAGES[code], 409, ERROR_CODES[code]);
@@ -45,7 +46,7 @@ export default class CalendarController {
   }
 
   static async get(req, res) {
-    res.json(req.calendar);
+    res.json({ ...req.calendar.toJSON(), timezone: await resolveCalendarTimezone(req.calendar) });
   }
 
   static async getAll(req, res) {

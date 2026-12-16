@@ -13,7 +13,7 @@ import { BadRequestError, ValidationError, NotFoundError } from '../utils/error.
 import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { notify } from '../services/notification.js';
 import NotificationTypes from '../models/notificationTypes.js';
-import { expandOccurrences, resolveOccurrence, applyModification, recurrenceIncludes, resolveCalendarTimezone } from '../services/recurrence.js';
+import { expandOccurrences, resolveOccurrence, applyModification, recurrenceIncludes, resolveCalendarTimezone, resolveSeriesTimezone } from '../services/recurrence.js';
 import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
 import ReminderAnchors from '../models/reminderAnchors.js';
 import { resolveReminder } from '../services/reminder.js';
@@ -108,9 +108,18 @@ async function prepareEvent(body, calendar, event) {
   return result.data;
 }
 
+async function assertStartMatchesRecurrence(data, calendar) {
+  if (!data.recurrence) return;
+  const timezone = resolveSeriesTimezone(data, await resolveCalendarTimezone(calendar));
+  if (!recurrenceIncludes(data.recurrence, data.start_at, timezone)) {
+    throw new BadRequestError('start_at does not match the recurrence pattern.');
+  }
+}
+
 export default class EventController {
   static async create(req, res) {
     const data = await prepareEvent(req.body, req.calendar);
+    await assertStartMatchesRecurrence(data, req.calendar);
     const event = await eventModels[data.type].create({ ...data, author: req.user.id, calendar: req.calendar._id });
     if (!req.calendar.is_holiday) {
       await notify(NotificationTypes.EventCreated, event, { calendar: req.calendar, actor: req.user.id });
@@ -209,7 +218,7 @@ export default class EventController {
 
         const newData = await prepareEvent(req.body, req.calendar, occurrenceAsEvent);
         const newRecurrence = { ...newData.recurrence, end };
-        if (!recurrenceIncludes(newRecurrence, newData.start_at, timezone)) {
+        if (!recurrenceIncludes(newRecurrence, newData.start_at, resolveSeriesTimezone(newData, timezone))) {
           throw new BadRequestError('start_at does not match the recurrence pattern.');
         }
 
@@ -235,9 +244,7 @@ export default class EventController {
     }
 
     const data = await prepareEvent(req.body, req.calendar, req.event);
-    if (data.recurrence && !recurrenceIncludes(data.recurrence, data.start_at, await resolveCalendarTimezone(req.calendar))) {
-      throw new BadRequestError('start_at does not match the recurrence pattern.');
-    }
+    await assertStartMatchesRecurrence(data, req.calendar);
     const changes = {};
     for (const field of ['start_at', 'end_at', 'is_all_day']) {
       const from = req.event[field];
