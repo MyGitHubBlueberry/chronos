@@ -10,6 +10,9 @@ import styles from './InviteRow.module.css'
 const inviteTitle = (invite, t) =>
   invite.isJoinLink ? t('invites.joinLink') : invite.invitedEmail || invite.invitedName || t('invites.unknownRecipient')
 
+const inviteEventLabel = (invite, t) =>
+  invite.eventTitle ? t('eventInvite.forEventTitled', { title: isolate(invite.eventTitle) }) : t('eventInvite.forEvent')
+
 const inviteMetaParts = (invite, t) => {
   const expires = formatSettingsDate(invite.expiresAt)
 
@@ -20,7 +23,7 @@ const inviteMetaParts = (invite, t) => {
   return [
     t('invites.pending'),
     sent && t('invites.pendingSent', { date: sent }),
-    invite.eventId && t('eventInvite.forEvent'),
+    invite.eventId && inviteEventLabel(invite, t),
   ]
 }
 

@@ -8,7 +8,7 @@ import Dialog from '../../../shared/ui/Dialog/Dialog.jsx'
 import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import Input from '../../../shared/ui/Input/Input.jsx'
 import SegmentedControl from '../../../shared/ui/SegmentedControl/SegmentedControl.jsx'
-import { CALENDAR_SETTINGS_ERROR_KEYS, INVITE_TYPES } from '../calendarSettings.constants.js'
+import { INVITE_RECIPIENT_ERROR_KEYS, INVITE_TYPES } from '../calendarSettings.constants.js'
 import { directInviteSchema, joinLinkSchema } from '../calendarSettings.schemas.js'
 import {
   INVITE_EMAIL_MAX_LENGTH,
@@ -106,7 +106,7 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
     } catch (error) {
       const errorKey = toCalendarSettingsErrorKey(error)
 
-      if (isDirect && errorKey === CALENDAR_SETTINGS_ERROR_KEYS.userNotFound) {
+      if (isDirect && INVITE_RECIPIENT_ERROR_KEYS.includes(errorKey)) {
         showFieldError({ [INVITE_FORM_FIELDS.recipient]: errorKey })
       } else {
         setFormErrorKey(errorKey)

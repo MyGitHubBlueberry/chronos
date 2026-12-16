@@ -8,6 +8,8 @@ export const toInviteViewModel = (raw, now = Date.now()) => {
   const isLive = isJoinLink || raw.status === INVITE_STATUSES.pending
   const isExpired = raw.status === INVITE_STATUSES.expired || (isLive && expiresAt !== null && Date.parse(expiresAt) <= now)
   const token = raw.token ?? null
+  const populatedEvent = isRecord(raw.event) ? raw.event : null
+  const eventTitle = typeof populatedEvent?.title === 'string' && populatedEvent.title.trim() !== '' ? populatedEvent.title : null
 
   return {
     id: raw._id,
@@ -20,7 +22,8 @@ export const toInviteViewModel = (raw, now = Date.now()) => {
     invitedUserId: invitedUser?._id ?? raw.invited_user ?? null,
     invitedName: invitedUser?.display_name ?? null,
     invitedEmail: raw.invited_email ?? null,
-    eventId: raw.event ?? null,
+    eventId: populatedEvent?._id ?? (typeof raw.event === 'string' ? raw.event : null),
+    eventTitle,
     createdBy: raw.created_by ?? null,
     createdAt: raw.created_at ?? null,
     expiresAt,

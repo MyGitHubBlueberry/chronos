@@ -63,6 +63,12 @@ export const MEMBER_NOT_FOUND_MESSAGE = 'Member not found.'
 
 export const INVITE_BEING_ACCEPTED_MESSAGE = 'Invitation is being accepted.'
 
+export const INVITE_CONFLICT_CODES = Object.freeze({
+  alreadyPending: 'INVITE_ALREADY_PENDING',
+  alreadyMember: 'ALREADY_MEMBER',
+  alreadyAttendee: 'ALREADY_ATTENDEE',
+})
+
 export const CALENDAR_SETTINGS_ERROR_KEYS = Object.freeze({
   network: 'errors.network',
   invalid: 'errors.invalid',
@@ -74,6 +80,9 @@ export const CALENDAR_SETTINGS_ERROR_KEYS = Object.freeze({
   userNotFound: 'errors.userNotFound',
   memberNotFound: 'errors.memberNotFound',
   inviteBeingAccepted: 'errors.inviteBeingAccepted',
+  inviteAlreadyPending: 'errors.inviteAlreadyPending',
+  alreadyMember: 'errors.alreadyMember',
+  alreadyAttendee: 'errors.alreadyAttendee',
   unknown: 'errors.unknown',
 })
 
@@ -84,6 +93,19 @@ export const CALENDAR_SETTINGS_ERROR_KEYS_BY_MESSAGE = Object.freeze({
   [MEMBER_NOT_FOUND_MESSAGE]: CALENDAR_SETTINGS_ERROR_KEYS.memberNotFound,
   [INVITE_BEING_ACCEPTED_MESSAGE]: CALENDAR_SETTINGS_ERROR_KEYS.inviteBeingAccepted,
 })
+
+export const CALENDAR_SETTINGS_ERROR_KEYS_BY_CODE = Object.freeze({
+  [INVITE_CONFLICT_CODES.alreadyPending]: CALENDAR_SETTINGS_ERROR_KEYS.inviteAlreadyPending,
+  [INVITE_CONFLICT_CODES.alreadyMember]: CALENDAR_SETTINGS_ERROR_KEYS.alreadyMember,
+  [INVITE_CONFLICT_CODES.alreadyAttendee]: CALENDAR_SETTINGS_ERROR_KEYS.alreadyAttendee,
+})
+
+export const INVITE_RECIPIENT_ERROR_KEYS = Object.freeze([
+  CALENDAR_SETTINGS_ERROR_KEYS.userNotFound,
+  CALENDAR_SETTINGS_ERROR_KEYS.inviteAlreadyPending,
+  CALENDAR_SETTINGS_ERROR_KEYS.alreadyMember,
+  CALENDAR_SETTINGS_ERROR_KEYS.alreadyAttendee,
+])
 
 export const CALENDAR_SETTINGS_ERROR_KEYS_BY_STATUS = Object.freeze({
   [StatusCodes.BAD_REQUEST]: CALENDAR_SETTINGS_ERROR_KEYS.invalid,

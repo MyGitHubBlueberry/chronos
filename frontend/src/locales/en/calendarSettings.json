@@ -10,6 +10,9 @@
     "userNotFound": "No user with that login was found.",
     "memberNotFound": "This person is no longer a member of the calendar.",
     "inviteBeingAccepted": "This invitation is being accepted right now. Try again in a moment.",
+    "inviteAlreadyPending": "This person already has a pending invitation.",
+    "alreadyMember": "This person is already a member of this calendar.",
+    "alreadyAttendee": "This person is already part of this event or can already see it.",
     "unknown": "Something went wrong. Please try again."
   },
   "fieldErrors": {
@@ -237,6 +240,7 @@
   "eventInvite": {
     "title": "Invite to {{title}}",
     "forEvent": "For an event",
+    "forEventTitled": "For “{{title}}”",
     "recurringHint": "This event repeats. The invitation covers every occurrence."
   }
 }
