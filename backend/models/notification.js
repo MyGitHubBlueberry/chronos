@@ -19,6 +19,7 @@ const notificationSchema = new Schema({
 
 notificationSchema.index({ user: 1, created_at: -1, _id: -1 });
 notificationSchema.index({ user: 1, read_at: 1 });
+notificationSchema.index({ user: 1, type: 1, read_at: 1 });
 notificationSchema.index({ user: 1, key: 1 }, { unique: true });
 
 export default mongoose.model(ModelNames.Notification, notificationSchema);

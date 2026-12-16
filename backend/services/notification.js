@@ -121,3 +121,42 @@ export async function notifyPendingInvites(user) {
         logger.error({ err, userId: user._id }, 'Failed to create pending invite notifications');
     }
 }
+
+export async function markInviteNotificationsResponded(userId, inviteIds, response) {
+    try {
+        const filter = {
+            user: userId,
+            type: NotificationTypes.InviteReceived,
+            ref_type: ModelNames.Invite,
+            ref: { $in: inviteIds },
+        };
+        await DbNotification.updateMany(filter, [{
+            $set: { 'payload.response': response, read_at: { $ifNull: ['$read_at', new Date()] } },
+        }], { updatePipeline: true });
+    } catch (err) {
+        logger.error({ err, userId, inviteIds }, 'Failed to mark invite notifications as responded');
+    }
+}
+
+export async function reconcileInviteNotifications(userId) {
+    try {
+        const stale = await DbNotification.find({
+            user: userId,
+            type: NotificationTypes.InviteReceived,
+            ref_type: ModelNames.Invite,
+            read_at: null,
+        }).select('ref').limit(200).lean();
+        if (!stale.length) return;
+
+        const answered = await DirectInvite.find({
+            _id: { $in: stale.map(notification => notification.ref) },
+            status: { $in: [InviteStatuses.Accepted, InviteStatuses.Declined] },
+        }).select('status').lean();
+        for (const response of [InviteStatuses.Accepted, InviteStatuses.Declined]) {
+            const ids = answered.filter(invite => invite.status === response).map(invite => invite._id);
+            if (ids.length) await markInviteNotificationsResponded(userId, ids, response);
+        }
+    } catch (err) {
+        logger.error({ err, userId }, 'Failed to reconcile invite notifications');
+    }
+}

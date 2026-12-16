@@ -1,6 +1,5 @@
 import DbInvite, { DirectInvite, JoinLink } from '../models/invite.js';
 import DbEvent from '../models/event.js';
-import DbNotification from '../models/notification.js';
 import DbUser from '../models/user.js';
 import { DbCalendar } from '../models/calendar.js';
 import InviteStatuses from '../models/inviteStatuses.js';
@@ -10,10 +9,9 @@ import { ERROR_MESSAGES } from '../utils/error-messages.js';
 import { hashToken } from '../utils/hasher.js';
 import getInviteStatusFilter from '../utils/invite-filter.js';
 import { getInviteeFilter } from '../utils/invitee-filter.js';
-import { notify } from '../services/notification.js';
+import { markInviteNotificationsResponded, notify } from '../services/notification.js';
 import logger from '../utils/logger.js';
 import NotificationTypes from '../models/notificationTypes.js';
-import ModelNames from '../models/modelNames.js';
 
 async function getLiveInvite(token) {
     const token_hash = hashToken(token);
@@ -66,12 +64,7 @@ async function resolveSiblingInvites(invite, userId, status) {
         { _id: { $in: ids }, status: InviteStatuses.Pending },
         { $set: { status, invited_user: userId } },
     );
-    await DbNotification.deleteMany({
-        user: userId,
-        type: NotificationTypes.InviteReceived,
-        ref_type: ModelNames.Invite,
-        ref: { $in: ids },
-    });
+    await markInviteNotificationsResponded(userId, ids, status);
 }
 
 async function joinCalendarOrEvent(invite, userId) {
@@ -157,8 +150,9 @@ export default class InviteController {
     static async accept(req, res) {
         let invite = req.invite;
         if (invite.status === InviteStatuses.Accepted) {
+            await markInviteNotificationsResponded(req.inviteRecipient._id, [invite._id], InviteStatuses.Accepted);
             await notify(NotificationTypes.InviteAccepted, invite, { actor: req.user.id });
-            return res.json(invite.getPublicFields());
+            return res.json({ ...invite.getPublicFields(), already_responded: true });
         }
         await checkExpiration(invite);
         if (![InviteStatuses.Pending, InviteStatuses.Accepting].includes(invite.status)) {
@@ -188,8 +182,9 @@ export default class InviteController {
             invite = claimed ?? await DirectInvite.findById(invite._id);
             if (!invite) throw new NotFoundError(ERROR_MESSAGES.MISSING_INVITE);
             if (invite.status === InviteStatuses.Accepted) {
+                await markInviteNotificationsResponded(req.inviteRecipient._id, [invite._id], InviteStatuses.Accepted);
                 await notify(NotificationTypes.InviteAccepted, invite, { calendar, actor: req.user.id });
-                return res.json(invite.getPublicFields());
+                return res.json({ ...invite.getPublicFields(), already_responded: true });
             }
             if (invite.status !== InviteStatuses.Accepting) throw new ConflictError(ERROR_MESSAGES.INVITE_NOT_PENDING);
         }
@@ -203,14 +198,16 @@ export default class InviteController {
             $set: { status: InviteStatuses.Accepted, invited_user: req.inviteRecipient._id },
         }, { new: true });
         if (!invite) throw new ConflictError('Invitation is no longer available.');
+        await markInviteNotificationsResponded(req.inviteRecipient._id, [invite._id], InviteStatuses.Accepted);
         await notify(NotificationTypes.InviteAccepted, invite, { calendar, actor: req.user.id });
         res.json(invite.getPublicFields());
     }
 
     static async decline(req, res) {
         if (req.invite.status === InviteStatuses.Declined) {
+            await markInviteNotificationsResponded(req.inviteRecipient._id, [req.invite._id], InviteStatuses.Declined);
             await notify(NotificationTypes.InviteDeclined, req.invite, { actor: req.user.id });
-            return res.json(req.invite.getPublicFields());
+            return res.json({ ...req.invite.getPublicFields(), already_responded: true });
         }
         await checkExpiration(req.invite);
         const invite = await DirectInvite.findOneAndUpdate({
@@ -224,6 +221,7 @@ export default class InviteController {
         } catch (err) {
             logger.error({ err, inviteId: invite._id }, 'Failed to resolve sibling invites');
         }
+        await markInviteNotificationsResponded(req.inviteRecipient._id, [invite._id], InviteStatuses.Declined);
         await notify(NotificationTypes.InviteDeclined, invite, { actor: req.user.id });
         res.json(invite.getPublicFields());
     }

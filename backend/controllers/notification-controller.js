@@ -1,8 +1,11 @@
 import DbNotification from '../models/notification.js';
 import { NotFoundError } from '../utils/error.js';
+import { reconcileInviteNotifications } from '../services/notification.js';
 
 export default class NotificationController {
     static async getAll(req, res) {
+        await reconcileInviteNotifications(req.user.id);
+
         const { page, limit, skip } = req.pagination;
         const { calendar, is_read, type } = req.validatedQuery;
         const filter = { user: req.user.id };
