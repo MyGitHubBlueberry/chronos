@@ -8,7 +8,8 @@ import Dialog from '../../../shared/ui/Dialog/Dialog.jsx'
 import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import Input from '../../../shared/ui/Input/Input.jsx'
 import SegmentedControl from '../../../shared/ui/SegmentedControl/SegmentedControl.jsx'
-import { INVITE_RECIPIENT_ERROR_KEYS, INVITE_TYPES } from '../calendarSettings.constants.js'
+import DevLinkReveal from '../../../dev/DevLinkReveal.jsx'
+import { INVITE_RECIPIENT_ERROR_KEYS, INVITE_TYPES, JOIN_LINK_PATH } from '../calendarSettings.constants.js'
 import { directInviteSchema, joinLinkSchema } from '../calendarSettings.schemas.js'
 import {
   INVITE_EMAIL_MAX_LENGTH,
@@ -37,6 +38,8 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
   const [fieldErrors, setFieldErrors] = useState({})
   const [formErrorKey, setFormErrorKey] = useState(null)
   const [joinUrl, setJoinUrl] = useState(null)
+  const [devInviteUrl, setDevInviteUrl] = useState(null)
+  const [pendingRecipient, setPendingRecipient] = useState(null)
   const isEventInvite = Boolean(eventId)
   const isDirect = mode === INVITE_TYPES.direct
 
@@ -65,8 +68,20 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
 
     const recipient = parsed.data[INVITE_FORM_FIELDS.recipient]
 
-    await mutateAsync({ calendarId, values: { type: INVITE_TYPES.direct, recipient, eventId } })
+    const invite = await mutateAsync({ calendarId, values: { type: INVITE_TYPES.direct, recipient, eventId } })
+
+    if (import.meta.env.DEV && invite.token) {
+      setPendingRecipient(recipient)
+      setDevInviteUrl(new URL(JOIN_LINK_PATH(invite.token), window.location.origin).href)
+      return
+    }
+
     onInvited(recipient)
+    onClose()
+  }
+
+  const handleDevContinue = () => {
+    onInvited(pendingRecipient)
     onClose()
   }
 
@@ -140,14 +155,24 @@ const InviteDialog = ({ open, calendarId, eventId, eventTitle, isRecurring, onCl
     <Dialog
       open={open}
       onClose={onClose}
-      title={joinUrl ? t('inviteDialog.linkCreatedTitle') : dialogTitle}
+      title={joinUrl ? t('inviteDialog.linkCreatedTitle') : devInviteUrl ? 'Invite sent (dev)' : dialogTitle}
       closeLabel={t('common.close')}
-      dismissible={!joinUrl && !isPending}
+      dismissible={!joinUrl && !devInviteUrl && !isPending}
       initialFocusRef={recipientRef}
-      actions={joinUrl ? <Button onClick={onClose}>{t('common.done')}</Button> : formActions}
+      actions={
+        joinUrl ? (
+          <Button onClick={onClose}>{t('common.done')}</Button>
+        ) : devInviteUrl ? (
+          <Button onClick={handleDevContinue}>{t('common.done')}</Button>
+        ) : (
+          formActions
+        )
+      }
     >
       {joinUrl ? (
         <JoinLinkResult url={joinUrl} />
+      ) : devInviteUrl ? (
+        <DevLinkReveal url={devInviteUrl} label="Dev: skip waiting for the invite email, use this link instead" />
       ) : (
         <form id={formId} noValidate className={styles.form} onSubmit={handleSubmit}>
           {!isEventInvite && (

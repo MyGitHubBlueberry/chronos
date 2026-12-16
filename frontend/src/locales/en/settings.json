@@ -2,6 +2,8 @@
   "title": "Settings",
   "close": "Close",
   "cancel": "Cancel",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
   "notSet": "Not set",
   "profile": {
     "title": "Profile information",

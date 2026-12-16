@@ -66,6 +66,8 @@ const DeleteAccountDialog = ({ open, login, onClose }) => {
           required
           readOnly={isPending}
           error={passwordErrorKey && t(`errors.${passwordErrorKey}`)}
+          showPasswordLabel={t('showPassword')}
+          hidePasswordLabel={t('hidePassword')}
         />
         <FormError>{result?.formError && t(`errors.${result.formError}`)}</FormError>
       </form>

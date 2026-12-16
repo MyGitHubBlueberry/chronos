@@ -9,7 +9,8 @@ import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import Input from '../../../shared/ui/Input/Input.jsx'
 import SurfaceCard from '../../../shared/ui/SurfaceCard/SurfaceCard.jsx'
 import { ShieldEnvelopeIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
-import { EMAIL_FIELD, EMAIL_RESENT_PARAM, EMAIL_RESENT_VALUE } from '../auth.constants.js'
+import DevLinkReveal from '../../../dev/DevLinkReveal.jsx'
+import { DEV_LINK_PARAM, EMAIL_FIELD, EMAIL_RESENT_PARAM, EMAIL_RESENT_VALUE } from '../auth.constants.js'
 import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
 import { withRedirectTarget } from '../redirectTarget.js'
 import styles from '../authStatus.module.css'
@@ -29,6 +30,7 @@ const VerifyEmailPage = () => {
   const fieldErrors = actionData?.fieldErrors ?? {}
   const formError = actionData?.formError && t(`errors.${actionData.formError}`, { defaultValue: t('errors.unknown') })
   const needsEmailField = !email || Boolean(fieldErrors.email)
+  const devLink = import.meta.env.DEV ? searchParams.get(DEV_LINK_PARAM) : null
 
   useFocusInvalidField(formRef, submitRef, [EMAIL_FIELD], actionData)
 
@@ -52,6 +54,7 @@ const VerifyEmailPage = () => {
         )}
       </div>
       <SurfaceCard>{t('status.verifyEmail.hint')}</SurfaceCard>
+      {devLink && <DevLinkReveal url={devLink} label="Dev: skip waiting for the confirmation email, use this link instead" />}
       <Form ref={formRef} method="post" noValidate className={styles.form} aria-busy={isSubmitting || undefined}>
         {needsEmailField ? (
           <Input

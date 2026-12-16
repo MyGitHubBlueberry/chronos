@@ -1,7 +1,10 @@
 import nodemailer from 'nodemailer';
 import { AppError } from '../utils/error.js';
+import logger from '../utils/logger.js';
 
 const ignoreNotice = "If you did not request this, you can ignore this email.";
+
+export const isDevMode = process.env.NODE_ENV !== 'production';
 
 export const EMAIL_PRESETS = Object.freeze({
     emailConfirm: {
@@ -30,15 +33,25 @@ export const EMAIL_PRESETS = Object.freeze({
     },
 });
 
+export function buildMailLink(token, emailPreset) {
+    const baseUrl = process.env.FRONTEND_PUBLIC_URL?.trim() || 'http://localhost:5173';
+    const link = new URL(emailPreset.url, baseUrl);
+    link.hash = new URLSearchParams({ token }).toString();
+    return link;
+}
+
 export async function sendMail(to, token, emailPreset) {
+    const link = buildMailLink(token, emailPreset);
+
+    if (isDevMode) {
+        logger.info({ to, token, link: link.href }, 'Dev: email link (bypass real inbox)');
+    }
+
     const { ETHEREAL_USER, ETHEREAL_PASS } = process.env;
     if (!ETHEREAL_USER || !ETHEREAL_PASS) {
         throw new AppError('Email delivery is unavailable.', 503);
     }
 
-    const baseUrl = process.env.FRONTEND_PUBLIC_URL?.trim() || 'http://localhost:5173';
-    const link = new URL(emailPreset.url, baseUrl);
-    link.hash = new URLSearchParams({ token }).toString();
     const htmlLink = link.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
     const transport = nodemailer.createTransport({
         host: 'smtp.ethereal.email',

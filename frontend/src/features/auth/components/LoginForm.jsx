@@ -49,6 +49,8 @@ const LoginForm = () => {
             required
             minLength={PASSWORD_MIN_LENGTH}
             error={fieldErrors.password && t(`errors.${fieldErrors.password}`, { min: PASSWORD_MIN_LENGTH, defaultValue: t('errors.unknown') })}
+            showPasswordLabel={t('showPassword')}
+            hidePasswordLabel={t('hidePassword')}
           />
           <Link as={RouterLink} to={ROUTES.forgotPassword} className={styles.forgot}>
             {t('login.forgotPassword')}

@@ -43,6 +43,22 @@
   opacity: 1;
 }
 
+.inputWrapper {
+  position: relative;
+  display: flex;
+}
+
+.inputWithToggle {
+  padding-inline-end: calc(var(--spacing-xs) + 32px + var(--spacing-sm));
+}
+
+.toggle {
+  position: absolute;
+  inset-inline-end: var(--spacing-xs);
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+
 @media (hover: hover) {
   .input:hover:not(:disabled, :focus, [aria-invalid="true"]) {
     --input-border: color-mix(in oklab, var(--color-border-strong) 60%, var(--color-text-primary));

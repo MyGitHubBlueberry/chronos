@@ -3,7 +3,7 @@ import DbRefreshToken from '../models/refreshToken.js';
 import { ERROR_MESSAGES, ERROR_CODES } from '../utils/error-messages.js';
 import { hash, matchHash, hashToken, generateRandomToken } from '../utils/hasher.js';
 import { generateToken } from '../utils/jwt.js';
-import { sendMail, EMAIL_PRESETS } from '../services/mail.js';
+import { sendMail, EMAIL_PRESETS, isDevMode, buildMailLink } from '../services/mail.js';
 import { ForbiddenError, ConflictError, UnauthorizedError, BadRequestError, NotFoundError } from '../utils/error.js';
 import { ensureUserCalendars, loadUserHolidays, reloadUserHolidays } from '../services/user-calendars.js';
 import logger from '../utils/logger.js';
@@ -65,7 +65,10 @@ export default class AuthController {
 
         return res.status(201).json({
             message: "User registered. " +
-                "Please, check your email for verification."
+                "Please, check your email for verification.",
+            ...(isDevMode && {
+                dev: { token: email_verification_token, link: buildMailLink(email_verification_token, EMAIL_PRESETS.emailConfirm).href }
+            }),
         });
     }
 
@@ -157,7 +160,12 @@ export default class AuthController {
             sendMail(user.email, token, EMAIL_PRESETS.passwordReset)
                 .catch(err => logger.error({ err }, 'Failed to send mail'));
         }
-        return res.status(202).json({ message: 'If eligible, the account will receive a password reset email.' });
+        return res.status(202).json({
+            message: 'If eligible, the account will receive a password reset email.',
+            ...(isDevMode && user && {
+                dev: { token, link: buildMailLink(token, EMAIL_PRESETS.passwordReset).href }
+            }),
+        });
     }
 
     static async requestEmailVerification(req, res) {
@@ -175,7 +183,12 @@ export default class AuthController {
             sendMail(user.email, token, EMAIL_PRESETS.emailConfirm)
                 .catch(err => logger.error({ err }, 'Failed to send mail'));
         }
-        return res.status(202).json({ message: 'If eligible, the account will receive a verification email.' });
+        return res.status(202).json({
+            message: 'If eligible, the account will receive a verification email.',
+            ...(isDevMode && user && {
+                dev: { token, link: buildMailLink(token, EMAIL_PRESETS.emailConfirm).href }
+            }),
+        });
     }
 
     static async confirmEmail(req, res) {

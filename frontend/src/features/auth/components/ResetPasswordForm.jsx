@@ -36,6 +36,8 @@ const ResetPasswordForm = ({ token }) => {
           required
           minLength={PASSWORD_MIN_LENGTH}
           error={fieldErrors.new_password && t(`errors.${fieldErrors.new_password}`, { min: PASSWORD_MIN_LENGTH, defaultValue: t('errors.unknown') })}
+          showPasswordLabel={t('showPassword')}
+          hidePasswordLabel={t('hidePassword')}
         />
         <Input
           label={t('status.resetPassword.confirmPasswordLabel')}
@@ -45,6 +47,8 @@ const ResetPasswordForm = ({ token }) => {
           required
           minLength={PASSWORD_MIN_LENGTH}
           error={fieldErrors.confirm_password && t(`errors.${fieldErrors.confirm_password}`, { defaultValue: t('errors.unknown') })}
+          showPasswordLabel={t('showPassword')}
+          hidePasswordLabel={t('hidePassword')}
         />
       </div>
 

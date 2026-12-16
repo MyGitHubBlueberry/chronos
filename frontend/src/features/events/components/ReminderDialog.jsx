@@ -11,13 +11,13 @@ import {
   REMINDER_ANCHORS,
   REMINDER_OFFSET_UNITS,
 } from '../events.constants.js'
-import { REMINDER_SCOPE_HINT_KEYS, REMINDER_SCOPE_OPTIONS } from '../forms/eventForm.constants.js'
+import { REMINDER_SCOPE_HINT_KEYS } from '../forms/eventForm.constants.js'
 import EventScopeField from './EventScopeField.jsx'
 import styles from './ReminderDialog.module.css'
 
 const UNIT_OPTIONS = Object.values(REMINDER_OFFSET_UNITS)
 
-const ReminderDialog = ({ open, showScope, reminderTitle, onSubmit, onClose }) => {
+const ReminderDialog = ({ open, showScope, scopeOptions, reminderTitle, onSubmit, onClose }) => {
   const { t } = useTranslation('events')
   const formId = useId()
   const unitSelectId = useId()
@@ -123,7 +123,7 @@ const ReminderDialog = ({ open, showScope, reminderTitle, onSubmit, onClose }) =
         {showScope && (
           <EventScopeField
             legend={t('reminders.scopeLegend')}
-            options={REMINDER_SCOPE_OPTIONS.map((value) => ({
+            options={scopeOptions.map((value) => ({
               value,
               label: t(RECURRENCE_SCOPE_LABEL_KEYS[value]),
               hint: t(REMINDER_SCOPE_HINT_KEYS[value]),

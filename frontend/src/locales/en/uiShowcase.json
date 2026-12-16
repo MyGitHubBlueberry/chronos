@@ -13,7 +13,9 @@
     "password": {
       "label": "Password:",
       "placeholder": "Enter your password",
-      "error": "Incorrect login or password"
+      "error": "Incorrect login or password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password"
     },
     "disabled": {
       "label": "Disabled:",

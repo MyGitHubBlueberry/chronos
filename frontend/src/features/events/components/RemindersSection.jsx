@@ -8,7 +8,7 @@ import IconButton from '../../../shared/ui/IconButton/IconButton.jsx'
 import { PlusIcon } from '../../../shared/ui/icons/index.js'
 import SettingsList from '../../calendarSettings/components/SettingsList.jsx'
 import { RECURRENCE_SCOPES } from '../events.constants.js'
-import { EVENT_TITLE_MAX_LENGTH } from '../forms/eventForm.constants.js'
+import { EVENT_TITLE_MAX_LENGTH, REMINDER_SCOPE_OPTIONS } from '../forms/eventForm.constants.js'
 import { useCreateReminder } from '../mutations/useCreateReminder.js'
 import { useDeleteReminder } from '../mutations/useDeleteReminder.js'
 import { remindersQueryOptions } from '../queries/remindersQueryOptions.js'
@@ -37,7 +37,11 @@ const RemindersSection = ({ calendarId, eventId, eventTitle, isRecurring, occurr
     return createReminder.mutateAsync({
       calendarId,
       eventId,
-      body: { ...rest, related_occurrence_start_at: scope === RECURRENCE_SCOPES.all ? undefined : occurrenceStart },
+      body: {
+        ...rest,
+        occurrence_scope: scope,
+        related_occurrence_start_at: scope === RECURRENCE_SCOPES.all ? undefined : occurrenceStart,
+      },
     })
   }
 
@@ -97,6 +101,7 @@ const RemindersSection = ({ calendarId, eventId, eventTitle, isRecurring, occurr
         key={dialogKey}
         open={isDialogOpen}
         showScope={isRecurring}
+        scopeOptions={REMINDER_SCOPE_OPTIONS}
         reminderTitle={`Reminder: ${eventTitle}`.slice(0, EVENT_TITLE_MAX_LENGTH)}
         onSubmit={handleCreate}
         onClose={() => setDialogOpen(false)}

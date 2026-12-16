@@ -17,6 +17,8 @@ export const EMAIL_FIELD = 'email'
 export const EMAIL_RESENT_PARAM = 'resent'
 export const EMAIL_RESENT_VALUE = '1'
 
+export const DEV_LINK_PARAM = 'dev_link'
+
 export const REGISTER_FIELDS = Object.freeze({
   login: 'login',
   email: 'email',

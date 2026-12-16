@@ -39,6 +39,8 @@ const UiShowcase = () => (
         placeholder={inputs.password.placeholder}
         autoComplete="current-password"
         error={inputs.password.error}
+        showPasswordLabel={inputs.password.showPassword}
+        hidePasswordLabel={inputs.password.hidePassword}
       />
       <Input label={inputs.disabled.label} placeholder={inputs.disabled.placeholder} disabled />
     </div>

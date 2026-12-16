@@ -3,8 +3,7 @@ import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Disclosure from '../../../shared/ui/Disclosure/Disclosure.jsx'
 import IconButton from '../../../shared/ui/IconButton/IconButton.jsx'
 import { PlusIcon } from '../../../shared/ui/icons/index.js'
-import { RECURRENCE_SCOPES } from '../events.constants.js'
-import { EVENT_TITLE_MAX_LENGTH } from '../forms/eventForm.constants.js'
+import { EVENT_TITLE_MAX_LENGTH, STAGED_REMINDER_SCOPE_OPTIONS } from '../forms/eventForm.constants.js'
 import SettingsList from '../../calendarSettings/components/SettingsList.jsx'
 import ReminderDialog from './ReminderDialog.jsx'
 import ReminderRow from './ReminderRow.jsx'
@@ -21,7 +20,7 @@ const StagedRemindersSection = ({ reminders, isRecurring, eventTitle, onAdd, onR
   }
 
   const handleAdd = (body) => {
-    onAdd({ offset: body.offset, offsetUnit: body.offset_unit, isSeries: body.scope === RECURRENCE_SCOPES.all })
+    onAdd({ offset: body.offset, offsetUnit: body.offset_unit, occurrenceScope: body.scope })
   }
 
   return (
@@ -43,7 +42,7 @@ const StagedRemindersSection = ({ reminders, isRecurring, eventTitle, onAdd, onR
                   id: reminder.localId,
                   offset: reminder.offset,
                   offsetUnit: reminder.offsetUnit,
-                  relatedOccurrenceStart: reminder.isSeries ? null : new Date(),
+                  occurrenceScope: reminder.occurrenceScope,
                 }}
                 isRemoving={false}
                 isHostRecurring={isRecurring}
@@ -57,6 +56,7 @@ const StagedRemindersSection = ({ reminders, isRecurring, eventTitle, onAdd, onR
         key={dialogKey}
         open={isDialogOpen}
         showScope={isRecurring}
+        scopeOptions={STAGED_REMINDER_SCOPE_OPTIONS}
         reminderTitle={`Reminder: ${eventTitle}`.slice(0, EVENT_TITLE_MAX_LENGTH)}
         onSubmit={handleAdd}
         onClose={() => setDialogOpen(false)}

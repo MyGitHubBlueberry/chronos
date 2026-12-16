@@ -7,7 +7,8 @@ import Button from '../../../shared/ui/Button/Button.jsx'
 import FormError from '../../../shared/ui/FormError/FormError.jsx'
 import SurfaceCard from '../../../shared/ui/SurfaceCard/SurfaceCard.jsx'
 import { MailBadgeIcon, ICON_SIZES, ICON_STROKE_WIDTHS } from '../../../shared/ui/icons/index.js'
-import { EMAIL_FIELD } from '../auth.constants.js'
+import DevLinkReveal from '../../../dev/DevLinkReveal.jsx'
+import { DEV_LINK_PARAM, EMAIL_FIELD } from '../auth.constants.js'
 import AuthStatusLayout from '../layouts/AuthStatusLayout.jsx'
 import styles from '../authStatus.module.css'
 
@@ -22,6 +23,7 @@ const ForgotPasswordSentPage = () => {
   const isSubmitting = fetcher.state === 'submitting'
   const errorKey = fetcher.data?.formError ?? fetcher.data?.fieldErrors?.[EMAIL_FIELD]
   const errorMessage = errorKey && t(`errors.${errorKey}`, { defaultValue: t('errors.unknown') })
+  const devLink = import.meta.env.DEV ? searchParams.get(DEV_LINK_PARAM) : null
 
   useFocusInvalidField(formRef, submitRef, [], fetcher.data)
 
@@ -36,6 +38,7 @@ const ForgotPasswordSentPage = () => {
         </h1>
       </div>
       <SurfaceCard>{t('status.forgotPasswordSent.hint')}</SurfaceCard>
+      {devLink && <DevLinkReveal url={devLink} label="Dev: skip waiting for the password reset email, use this link instead" />}
       <fetcher.Form
         ref={formRef}
         method="post"

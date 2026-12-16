@@ -138,6 +138,8 @@ const PasswordDialog = ({ open, login, onClose, onChanged }) => {
             required
             readOnly={isPending}
             error={fieldError(PASSWORD_FIELDS.currentPassword)}
+            showPasswordLabel={t('showPassword')}
+            hidePasswordLabel={t('hidePassword')}
           />
         ) : (
           <>
@@ -151,6 +153,8 @@ const PasswordDialog = ({ open, login, onClose, onChanged }) => {
               minLength={PASSWORD_MIN_LENGTH}
               readOnly={isPending}
               error={fieldError(PASSWORD_FIELDS.newPassword)}
+              showPasswordLabel={t('showPassword')}
+              hidePasswordLabel={t('hidePassword')}
             />
             <Input
               label={t('changePassword.confirmPasswordLabel')}
@@ -160,6 +164,8 @@ const PasswordDialog = ({ open, login, onClose, onChanged }) => {
               required
               readOnly={isPending}
               error={fieldError(PASSWORD_FIELDS.confirmPassword)}
+              showPasswordLabel={t('showPassword')}
+              hidePasswordLabel={t('hidePassword')}
             />
           </>
         )}

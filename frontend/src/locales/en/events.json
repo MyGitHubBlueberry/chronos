@@ -294,10 +294,12 @@
     "scopeLegend": "Repeat reminder for",
     "scopeHints": {
       "this": "Only fires before this occurrence.",
+      "thisAndFuture": "Fires before this occurrence and every one after it.",
       "all": "Fires before every occurrence."
     },
     "scope": {
-      "series": " · every occurrence"
+      "series": " · every occurrence",
+      "seriesFromHere": " · this occurrence and later ones"
     },
     "staged": {
       "someFailed_one": "Event created, but a reminder could not be added.",

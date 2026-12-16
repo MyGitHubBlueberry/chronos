@@ -16,7 +16,7 @@ import NotificationTypes from '../models/notificationTypes.js';
 import { expandOccurrences, resolveOccurrence, applyModification, recurrenceIncludes, resolveCalendarTimezone } from '../services/recurrence.js';
 import RecurrenceEditScopes from '../models/recurrenceEditScopes.js';
 import ReminderAnchors from '../models/reminderAnchors.js';
-import { resolveReminder } from '../services/reminder.js';
+import { resolveReminder, offsetToMs } from '../services/reminder.js';
 import { assertCalendarMutable } from '../middlewares/calendar-middleware.js';
 
 const eventModels = {
@@ -25,11 +25,24 @@ const eventModels = {
   [EventTypes.Reminder]: Reminder,
 };
 
+// A reminder tracking "all occurrences" or "this and following" of its related event has no
+// recurrence of its own (it borrows the host's), so it must be excluded here and instead expanded
+// into one virtual row per host occurrence below, alongside the host's own expansion.
+const seriesReminderFilter = {
+  type: EventTypes.Reminder,
+  anchor: { $ne: ReminderAnchors.Absolute },
+  $or: [
+    { occurrence_scope: { $in: [RecurrenceEditScopes.ThisAndFuture, RecurrenceEditScopes.All] } },
+    { occurrence_scope: null, related_occurrence_start_at: null },
+  ],
+};
+
 async function fetchOccurrences(filter, from, to, resolveTimezone) {
   const nonRecurring = await DbEvent.find({
     ...filter,
     recurrence: null,
     start_at: { $lt: to },
+    $nor: [seriesReminderFilter],
     $or: [
       { end_at: { $gt: from } },
       { end_at: null, start_at: { $gte: from } },
@@ -46,20 +59,44 @@ async function fetchOccurrences(filter, from, to, resolveTimezone) {
 
   const modifications = await DbEventModification.find({ event: { $in: recurring.map(event => event._id) } });
   const timezone = await resolveTimezone();
+  const hostsById = new Map();
   for (const event of recurring) {
     const overrides = modifications.filter(modification => modification.event.equals(event._id));
+    hostsById.set(String(event._id), { event, overrides });
     for (const occurrence of expandOccurrences(event, from, to, overrides, timezone)) {
       const data = event.toObject();
       delete data.recurrence;
       occurrences.push({ ...data, is_recurring: true, ...occurrence });
     }
   }
+
+  const seriesReminders = await DbEvent.find({
+    ...filter,
+    ...seriesReminderFilter,
+    related_event: { $in: recurring.map(event => event._id) },
+  });
+  for (const reminder of seriesReminders) {
+    const host = hostsById.get(String(reminder.related_event));
+    if (!host) continue;
+
+    const offsetMs = offsetToMs(reminder.offset, reminder.offset_unit);
+    const anchor = reminder.occurrence_scope === RecurrenceEditScopes.ThisAndFuture ? reminder.related_occurrence_start_at : null;
+    const hostOccurrences = expandOccurrences(host.event, from, new Date(to.getTime() + offsetMs), host.overrides, timezone);
+    const data = reminder.toObject();
+    for (const hostOccurrence of hostOccurrences) {
+      if (anchor && hostOccurrence.occurrence_start_at < anchor) continue;
+      const shiftedStart = new Date(hostOccurrence.start_at.getTime() - offsetMs);
+      if (shiftedStart < from || shiftedStart >= to) continue;
+      occurrences.push({ ...data, is_recurring: true, occurrence_start_at: shiftedStart, start_at: shiftedStart, end_at: undefined });
+    }
+  }
+
   return occurrences;
 }
 
 async function prepareEvent(body, calendar, event) {
   const fields = ['type', 'title', 'description', 'start_at', 'end_at', 'is_all_day', 'color', 'category', 'duration_minutes', 'is_done',
-    'recurrence', 'related_event', 'related_occurrence_start_at', 'anchor', 'offset', 'offset_unit'];
+    'recurrence', 'related_event', 'related_occurrence_start_at', 'occurrence_scope', 'anchor', 'offset', 'offset_unit'];
   const data = event ? Object.fromEntries(fields.filter(field => event[field] !== undefined && event[field] !== null)
     .map(field => [field, event[field]])) : {};
   Object.assign(data, body);
@@ -71,6 +108,14 @@ async function prepareEvent(body, calendar, event) {
   } else if (data.type === EventTypes.Reminder && data.related_event) {
     const related = await DbEvent.exists({ _id: data.related_event, calendar: calendar._id, type: { $ne: EventTypes.Reminder } });
     if (!related) throw new BadRequestError('Related event must be an arrangement or task in the same calendar.');
+  }
+
+  if (data.type === EventTypes.Reminder && data.related_event && !data.color) {
+    const related = await DbEvent.findOne({ _id: data.related_event, calendar: calendar._id });
+    if (related) {
+      const category = related.category ? await DbCategory.findById(related.category) : null;
+      data.color = related.color ?? category?.color ?? calendar.color ?? null;
+    }
   }
 
   if (data.is_all_day && !data.end_at && data.type !== EventTypes.Arrangement) {

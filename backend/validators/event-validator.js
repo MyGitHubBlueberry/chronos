@@ -106,6 +106,7 @@ const eventSchemas = {
     start_at: dateSchema.optional(),
     related_event: objectIdSchema.nullable().optional(),
     related_occurrence_start_at: dateSchema.nullable().optional(),
+    occurrence_scope: z.enum(Object.values(RecurrenceEditScopes)).nullable().optional(),
     anchor: z.enum(Object.values(ReminderAnchors)).optional(),
     offset: z.number().int().min(0).max(527040).nullable().optional(),
     offset_unit: z.enum(Object.values(ReminderOffsetUnits)).nullable().optional(),
@@ -135,6 +136,9 @@ const eventCreateSchema = z.discriminatedUnion('type', Object.values(eventSchema
   }
   for (const field of ['related_event', 'offset', 'offset_unit']) {
     if (data[field] == null) ctx.addIssue({ code: 'custom', path: [field], message: 'Required for relative reminders.' });
+  }
+  if (data.occurrence_scope === RecurrenceEditScopes.ThisAndFuture && data.related_occurrence_start_at == null) {
+    ctx.addIssue({ code: 'custom', path: ['related_occurrence_start_at'], message: 'Required for the "this and following" scope.' });
   }
   if (data.recurrence || data.is_all_day) {
     ctx.addIssue({ code: 'custom', path: ['anchor'], message: 'Relative reminders target one occurrence and cannot be recurring or all-day.' });

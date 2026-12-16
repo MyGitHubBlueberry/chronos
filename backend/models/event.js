@@ -7,6 +7,7 @@ import RecurrenceFrequencies from './recurrenceFrequencies.js';
 import RecurrenceModes from './recurrenceModes.js';
 import RecurrenceEndModes from './recurrenceEndModes.js';
 import RecurrenceOrdinals from './recurrenceOrdinals.js';
+import RecurrenceEditScopes from './recurrenceEditScopes.js';
 import ReminderAnchors from './reminderAnchors.js';
 import ReminderOffsetUnits from './reminderOffsetUnits.js';
 
@@ -73,6 +74,7 @@ eventSchema.pre('findOneAndDelete', async function () {
     await mongoose.model(ModelNames.EventModification).deleteMany({ event: event._id });
     await mongoose.model(ModelNames.DirectInvite).deleteMany({ event: event._id });
     await mongoose.model(ModelNames.Notification).deleteMany({ ref: event._id, ref_type: ModelNames.Event });
+    await this.model.deleteMany({ related_event: event._id, type: EventTypes.Reminder });
 });
 
 const Event = mongoose.model(ModelNames.Event, eventSchema);
@@ -88,6 +90,8 @@ const Task = Event.discriminator(EventTypes.Task, new Schema({
 const Reminder = Event.discriminator(EventTypes.Reminder, new Schema({
     related_event: { type: Schema.Types.ObjectId, ref: ModelNames.Event },
     related_occurrence_start_at: Date,
+    // Absent: inferred from related_occurrence_start_at (set -> 'this', null -> 'all') for documents created before this field existed.
+    occurrence_scope: { type: String, enum: Object.values(RecurrenceEditScopes) },
     anchor: {
         type: String,
         enum: Object.values(ReminderAnchors),
