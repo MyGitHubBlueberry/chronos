@@ -36,7 +36,7 @@ Then the backend structure and Docker were setup. Those tools are used in the pr
 As a part of investigation stage a Trello board was created. And general responsibilities
 and initial tasks were spread amongst team members according to their preferences.
 
-//todo trello screenshots
+![Trello](./screenshots/trello.png )
 
 Result: a data plan and service structure were created.
 
@@ -58,6 +58,8 @@ I designed components and then built pages for mobile and laptop views as someti
 they were different. After building the pages, we transferred them over to frontend,
 but with my teammate's design changes, which made them look better :)
 
-//todo penpot screenshots
+![Auth](./screenshots/pentop-auth-pages.png )
+![Home](./screenshots/pentop-home-pages.png )
+![Calendar](./screenshots/pentop-calendar-pages.png )
 
 Result: Working API and frontend for it.

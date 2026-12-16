@@ -17,11 +17,16 @@ calendar pages, which calendar settings, event views and calendar scoped notific
 
 Here are some screenshots from our application.
 
-// TODO add screenshot table with mobile and desktop views on some pages.
-
-![Chronos login page](docs/screenshots/login.png)
-
-![Chronos registration page](docs/screenshots/register.png)
+| Mobile | Desktop |
+| --- | --- |
+| ![Mobile Registration](./docs/screenshots/register-mobile.png) | ![Desktop Registration](./docs/screenshots/register-desktop.png) |
+| ![Mobile Login](./docs/screenshots/login-mobile.png) | ![Desktop Login](./docs/screenshots/login-desktop.png) |
+| ![Mobile Calendars](./docs/screenshots/calendars-mobile.png) | ![Desktop Calendars](./docs/screenshots/calendars-desktop.png) |
+| ![Mobile Calendar Month View](./docs/screenshots/calendar-month-mobile.png) | ![Desktop Calendar Month View](./docs/screenshots/calendar-month-desktop.png) |
+| ![Mobile Calendar Agenda View](./docs/screenshots/calendar-agenda-mobile.png) | ![Desktop Calendar Agenda View](./docs/screenshots/calendar-agenda-desktop.png) |
+| ![Mobile Calendar Settings](./docs/screenshots/calendar-settings-mobile.png) | ![Desktop Calendar Settings](./docs/screenshots/calendar-settings-desktop.png) |
+| ![Mobile Notifications](./docs/screenshots/notifications-mobile.png) | ![Desktop Notifications](./docs/screenshots/notifications-desktop.png) |
+| ![Mobile Settings](./docs/screenshots/settings-mobile.png) | ![Desktop Settings](./docs/screenshots/settings-desktop.png) |
 
 ## Stack
 
@@ -88,4 +93,3 @@ docker compose -f compose.yaml -f compose.prod.yaml up --build
 
 - [Development process and next steps](docs/development-process.md)
 - [How the application works](docs/how-it-works.md)
-- [Database plan](docs/db-schema.dbml)
