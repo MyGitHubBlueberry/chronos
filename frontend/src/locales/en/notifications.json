@@ -24,22 +24,36 @@
   "types": {
     "invite_received": {
       "title": "Calendar invitation",
+      "titleEvent": "Event invitation",
       "description": "You've been invited to join {{calendar}}.",
+      "descriptionEvent": "{{actor}} invited you to “{{eventTitle}}” in {{calendar}}.",
+      "descriptionEventAnonymous": "You've been invited to “{{eventTitle}}” in {{calendar}}.",
+      "descriptionEventUntitled": "{{actor}} invited you to an event in {{calendar}}.",
+      "descriptionEventUntitledAnonymous": "You've been invited to an event in {{calendar}}.",
       "descriptionGeneric": "You've been invited to join a calendar."
     },
     "invite_accepted": {
       "title": "Invitation accepted",
+      "titleEvent": "Event invitation accepted",
       "description": "{{actor}} accepted your invitation to {{calendar}}.",
+      "descriptionEvent": "{{actor}} accepted your invitation to “{{eventTitle}}” in {{calendar}}.",
+      "descriptionEventUntitled": "{{actor}} accepted your invitation to an event in {{calendar}}.",
       "descriptionGeneric": "Someone accepted your invitation."
     },
     "invite_declined": {
       "title": "Invitation declined",
+      "titleEvent": "Event invitation declined",
       "description": "{{actor}} declined your invitation to {{calendar}}.",
+      "descriptionEvent": "{{actor}} declined your invitation to “{{eventTitle}}” in {{calendar}}.",
+      "descriptionEventUntitled": "{{actor}} declined your invitation to an event in {{calendar}}.",
       "descriptionGeneric": "Someone declined your invitation."
     },
     "invite_revoked": {
       "title": "Invitation withdrawn",
+      "titleEvent": "Event invitation withdrawn",
       "description": "Your invitation to {{calendar}} was withdrawn.",
+      "descriptionEvent": "Your invitation to “{{eventTitle}}” in {{calendar}} was withdrawn.",
+      "descriptionEventUntitled": "Your invitation to an event in {{calendar}} was withdrawn.",
       "descriptionGeneric": "An invitation to you was withdrawn."
     },
     "member_joined": {
@@ -99,6 +113,7 @@
     "accepting": "Accepting…",
     "declining": "Declining…",
     "accepted": "Invitation accepted.",
+    "acceptedEvent": "Invitation accepted. You joined the event.",
     "declined": "Invitation declined."
   },
   "empty": {

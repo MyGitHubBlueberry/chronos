@@ -1,8 +1,9 @@
 import { useId, useRef, useState } from 'react'
 import clsx from 'clsx'
 import { useTranslation } from '../../../shared/i18n/useTranslation.js'
+import { isEventInviteNotification } from '../isEventInviteNotification.js'
 import { isStaleInviteError } from '../isStaleInviteError.js'
-import { INVITE_DECISIONS } from '../notifications.constants.js'
+import { INVITE_DECISIONS, NOTIFICATION_TYPES } from '../notifications.constants.js'
 import { pickFocusTarget } from '../pickFocusTarget.js'
 import { useMarkNotificationRead } from '../queries/useMarkNotificationRead.js'
 import { useRespondToInvite } from '../queries/useRespondToInvite.js'
@@ -13,6 +14,12 @@ import NotificationInviteActions from './NotificationInviteActions.jsx'
 import NotificationTime from './NotificationTime.jsx'
 import NotificationTitle from './NotificationTitle.jsx'
 import styles from './NotificationItem.module.css'
+
+const toRespondedKey = (notification, decision) => {
+  if (decision !== INVITE_DECISIONS.accept) return 'actions.declined'
+
+  return notification.type === NOTIFICATION_TYPES.inviteReceived && isEventInviteNotification(notification) ? 'actions.acceptedEvent' : 'actions.accepted'
+}
 
 const NotificationItem = ({ notification, now, onNavigate, onRetain, onRequestFocus }) => {
   const { t } = useTranslation('notifications')
@@ -55,7 +62,7 @@ const NotificationItem = ({ notification, now, onNavigate, onRetain, onRequestFo
     respond
       .mutateAsync({ notificationId: notification.id, inviteId: notification.refId, decision })
       .then(() => {
-        setFeedback({ text: t(decision === INVITE_DECISIONS.accept ? 'actions.accepted' : 'actions.declined') })
+        setFeedback({ text: t(toRespondedKey(notification, decision)) })
         onRequestFocus(focusTarget)
       })
       .catch((error) => {
