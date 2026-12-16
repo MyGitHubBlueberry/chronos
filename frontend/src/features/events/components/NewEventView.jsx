@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import Card from '../../../shared/ui/Card/Card.jsx'
+import { utcToZonedFloating } from '../dates/timeZoneConversion.js'
+import { getViewerTimeZone } from '../dates/viewerTimeZone.js'
 import { createEventFormValues } from '../forms/createEventFormValues.js'
 import { EVENT_DIALOG_KINDS } from '../forms/eventForm.constants.js'
 import { useEventForm } from '../hooks/useEventForm.js'
@@ -22,7 +24,9 @@ const NewEventView = ({ calendar, categories, searchParams }) => {
   const [params] = useState(() => parseNewEventParams(searchParams))
   const { date: day, time, type, view } = params
   const category = resolveActiveCategory(categories, params.category)
-  const [initialValues] = useState(() => createEventFormValues({ day, now: new Date(), time, type, categoryId: category }))
+  const [initialValues] = useState(() =>
+    createEventFormValues({ day, now: utcToZonedFloating(new Date(), getViewerTimeZone()), time, type, categoryId: category }),
+  )
   const backTo = toCalendarViewPath(calendar.id, { date: day, view, category, type })
 
   useEffect(() => headingRef.current?.focus(), [])

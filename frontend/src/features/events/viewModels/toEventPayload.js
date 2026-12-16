@@ -5,11 +5,13 @@ import {
   PAYLOAD_NON_NULLABLE_KEYS,
 } from '../events.constants.js'
 import { localDayToUtcIso } from '../dates/localDayToUtcIso.js'
+import { zonedFloatingToUtc } from '../dates/timeZoneConversion.js'
+import { getViewerTimeZone } from '../dates/viewerTimeZone.js'
 
 const toApiDate = (value, isAllDay) => {
   if (value === undefined || value === null) return undefined
 
-  return isAllDay ? localDayToUtcIso(value) : new Date(value).toISOString()
+  return isAllDay ? localDayToUtcIso(value) : zonedFloatingToUtc(value, getViewerTimeZone()).toISOString()
 }
 
 const resolveIsAllDay = (values, mode, originalEvent) => {

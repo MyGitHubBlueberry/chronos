@@ -12,14 +12,21 @@ import { searchWindowFor } from '../search/searchWindowFor.js'
 import { toSearchStatus } from '../search/toSearchStatus.js'
 import { toSearchTokens } from '../search/toSearchTokens.js'
 import { toDayKey } from '../dates/toDayKey.js'
+import { utcToZonedFloating, zonedFloatingToUtc } from '../dates/timeZoneConversion.js'
+import { getViewerTimeZone } from '../dates/viewerTimeZone.js'
 import { toEventErrorKey } from '../toEventErrorKey.js'
 
 export const useEventSearch = (calendarId, query, { enabled }) => {
-  const now = useNow(EVENT_SEARCH_NOW_REFRESH_MS)
+  const timeZone = getViewerTimeZone()
+  const now = utcToZonedFloating(new Date(useNow(EVENT_SEARCH_NOW_REFRESH_MS)), timeZone)
   const searchWindow = searchWindowFor(now)
+  const apiSearchWindow = {
+    from: zonedFloatingToUtc(searchWindow.from, timeZone).toISOString(),
+    to: zonedFloatingToUtc(searchWindow.to, timeZone).toISOString(),
+  }
   const debouncedQuery = useDebouncedValue(query, EVENT_SEARCH_DEBOUNCE_MS)
   const eventsQuery = useQuery({
-    ...eventsRangeQueryOptions(calendarId, searchWindow),
+    ...eventsRangeQueryOptions(calendarId, apiSearchWindow),
     enabled,
     staleTime: EVENT_SEARCH_STALE_MS,
     refetchOnWindowFocus: false,
@@ -34,7 +41,7 @@ export const useEventSearch = (calendarId, query, { enabled }) => {
     result,
     query: debouncedQuery,
     searchWindow,
-    todayKey: toDayKey(new Date(now)),
+    todayKey: toDayKey(now),
     errorKey: eventsQuery.isError ? toEventErrorKey(eventsQuery.error) : null,
     isSettling: query !== debouncedQuery,
     isRefreshing: hasData && eventsQuery.isFetching,

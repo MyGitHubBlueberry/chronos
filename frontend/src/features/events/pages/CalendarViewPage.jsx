@@ -34,7 +34,9 @@ import { getIsoWeekNumber } from '../dates/getIsoWeekNumber.js'
 import { isSameDay } from '../dates/isSameDay.js'
 import { isSupportedCalendarDate } from '../dates/isSupportedCalendarDate.js'
 import { stepDateByUnit } from '../dates/stepDateByUnit.js'
+import { utcToZonedFloating } from '../dates/timeZoneConversion.js'
 import { toDayKey } from '../dates/toDayKey.js'
+import { getViewerTimeZone } from '../dates/viewerTimeZone.js'
 import { EVENTS_ROUTE_PARAMS } from '../events.constants.js'
 import { dateFormatters } from '../format/dateFormatters.js'
 import { formatPeriodLabel } from '../format/formatPeriodLabel.js'
@@ -63,7 +65,7 @@ const CalendarViewPage = () => {
   const arrival = useLocation().state?.[EVENT_ARRIVAL_STATE_KEY] ?? null
   const monthHeadingId = useId()
   const agendaHeadingId = useId()
-  const today = new Date(useNow(TODAY_REFRESH_INTERVAL_MS))
+  const today = utcToZonedFloating(new Date(useNow(TODAY_REFRESH_INTERVAL_MS)), getViewerTimeZone())
   const { date, category, type, view, selectDay, selectCategory, clearFilters, selectView, showDate } =
     useCalendarViewParams(today)
   const calendarQuery = useSuspenseQuery(calendarDetailQueryOptions(calendarId))
