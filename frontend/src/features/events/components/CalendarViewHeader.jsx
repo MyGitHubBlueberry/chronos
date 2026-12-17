@@ -4,7 +4,7 @@ import { useTranslation } from '../../../shared/i18n/useTranslation.js'
 import Button from '../../../shared/ui/Button/Button.jsx'
 import { ChevronLeftIcon, ICON_SIZES, PlusIcon } from '../../../shared/ui/icons/index.js'
 import CalendarSettingsLink from '../../calendarSettings/components/CalendarSettingsLink.jsx'
-import { CREATE_SHORTCUT, EVENT_FALLBACK_COLOR } from '../calendarView.constants.js'
+import { CALENDAR_VIEW_MODES, CREATE_SHORTCUT, EVENT_FALLBACK_COLOR } from '../calendarView.constants.js'
 import EventSearch from './EventSearch.jsx'
 import styles from './CalendarViewHeader.module.css'
 
@@ -15,9 +15,12 @@ const readOnlyNoteKey = (calendar) => {
   return null
 }
 
-const CalendarViewHeader = ({ calendar, canCreate, newButtonRef, newEventTo, displayContext, onOpenSearchResult }) => {
+const COMPACT_VIEWS = new Set([CALENDAR_VIEW_MODES.agenda, CALENDAR_VIEW_MODES.timeline])
+
+const CalendarViewHeader = ({ calendar, canCreate, view, newButtonRef, newEventTo, displayContext, onOpenSearchResult }) => {
   const { t } = useTranslation('events')
   const noteKey = readOnlyNoteKey(calendar)
+  const expandSearch = !canCreate && COMPACT_VIEWS.has(view)
 
   return (
     <header className={styles.header}>
@@ -38,6 +41,7 @@ const CalendarViewHeader = ({ calendar, canCreate, newButtonRef, newEventTo, dis
           <EventSearch
             key={calendar.id}
             displayContext={displayContext}
+            expanded={expandSearch}
             onOpenEvent={onOpenSearchResult}
           />
           {canCreate && (

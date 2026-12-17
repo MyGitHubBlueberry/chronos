@@ -212,6 +212,7 @@ const CalendarViewPage = () => {
         <CalendarViewHeader
           calendar={calendar}
           canCreate={canCreate}
+          view={view}
           newButtonRef={newButtonRef}
           newEventTo={newEventTo}
           displayContext={displayContext}

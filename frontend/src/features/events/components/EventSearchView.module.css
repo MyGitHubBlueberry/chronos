@@ -103,7 +103,16 @@
 
 @media (min-width: 1024px) {
   .field {
-    inline-size: min(420px, calc(100vw - 2 * var(--spacing-xl)));
+    /* 100cqi tracks .page's actual rendered width (it's the query container),
+       not the raw viewport — .page is centered with its own max-inline-size,
+       which is usually much narrower than 100vw. */
+    inline-size: min(420px, 100cqi);
+  }
+
+  .expanded .field {
+    /* Reserves room for the settings gear button (40px) and the gap before it,
+       since expanded search has no "New event" button to share that space with. */
+    inline-size: min(640px, calc(100cqi - 40px - var(--spacing-md)));
   }
 }
 

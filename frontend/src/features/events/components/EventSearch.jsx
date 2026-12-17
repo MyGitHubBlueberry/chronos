@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useEventSearch } from '../hooks/useEventSearch.js'
 import EventSearchView from './EventSearchView.jsx'
 
-const EventSearch = ({ displayContext, onOpenEvent, className }) => {
+const EventSearch = ({ displayContext, onOpenEvent, className, expanded }) => {
   const [query, setQuery] = useState('')
   const [isOpen, setIsOpen] = useState(false)
   const search = useEventSearch(displayContext.calendar.id, query, { enabled: isOpen })
@@ -14,6 +14,7 @@ const EventSearch = ({ displayContext, onOpenEvent, className }) => {
       displayContext={displayContext}
       isOpen={isOpen}
       className={className}
+      expanded={expanded}
       onOpenChange={setIsOpen}
       onQueryChange={setQuery}
       onOpenEvent={onOpenEvent}

@@ -16,6 +16,7 @@ const EventSearchView = ({
   displayContext,
   isOpen,
   className,
+  expanded,
   onOpenChange,
   onQueryChange,
   onOpenEvent,
@@ -80,7 +81,7 @@ const EventSearchView = ({
   )
 
   return (
-    <div ref={rootRef} className={clsx(styles.search, className)} onBlur={handleBlur}>
+    <div ref={rootRef} className={clsx(styles.search, expanded && styles.expanded, className)} onBlur={handleBlur}>
       {isWide ? (
         <>
           {field}
